@@ -36,13 +36,13 @@ impl Debug for Kaspa {
 }
 
 impl From<Kaspa> for Sompi {
-    fn from(dnc: Kaspa) -> Self {
+    fn from(kaspa: Kaspa) -> Self {
         Sompi(kaspa_to_sompi(kaspa.0))
     }
 }
 
 impl From<&Kaspa> for Sompi {
-    fn from(dnc: &Kaspa) -> Self {
+    fn from(kaspa: &Kaspa) -> Self {
         Sompi(kaspa_to_sompi(kaspa.0))
     }
 }

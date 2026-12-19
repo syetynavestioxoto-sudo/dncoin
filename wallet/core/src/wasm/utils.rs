@@ -18,7 +18,7 @@ extern "C" {
 /// can be used to parse user input.
 /// @category Wallet SDK
 #[wasm_bindgen(js_name = "kaspaToSompi")]
-pub fn kaspa_to_sompi(dnc: String) -> Option<BigInt> {
+pub fn kaspa_to_sompi(kaspa: String) -> Option<BigInt> {
     crate::utils::try_kaspa_str_to_sompi(kaspa).ok().flatten().map(Into::into)
 }
 
