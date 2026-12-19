@@ -1,7 +1,7 @@
 pub use super::{
     bps::{Bps, TenBps},
     constants::consensus::*,
-    genesis::{DEVNET_GENESIS, GENESIS, GenesisBlock, SIMNET_GENESIS, TESTNET_GENESIS},
+    genesis::{DEVNET_GENESIS, GENESIS, HOME_GENESIS, GenesisBlock, SIMNET_GENESIS, TESTNET_GENESIS},
 };
 use crate::{
     BlockLevel, KType,
@@ -575,7 +575,10 @@ impl From<NetworkId> for Params {
                 Some(x) => panic!("Testnet suffix {} is not supported", x),
                 None => panic!("Testnet suffix not provided"),
             },
-            NetworkType::Devnet => DEVNET_PARAMS,
+            NetworkType::Devnet => match value.suffix {
+                Some(1) => HOME_PARAMS,
+                _ => DEVNET_PARAMS,
+            },
             NetworkType::Simnet => SIMNET_PARAMS,
         }
     }
@@ -787,6 +790,54 @@ pub const DEVNET_PARAMS: Params = Params {
     pre_crescendo_target_time_per_block: TenBps::target_time_per_block(),
 
     crescendo_activation: ForkActivation::always(),
+};
+
+/// 1 BPS, CPU-friendly fork parameters (network `devnet-1`).
+///
+/// Runs the block-DAG at one block per second instead of ten, disables the
+/// Crescendo 10 BPS hardfork, and starts from an easy genesis difficulty so
+/// home CPUs can mine from block one. The DAA retargets difficulty to the
+/// actual network hashrate after the initial window.
+pub const HOME_PARAMS: Params = Params {
+    dns_seeders: &[],
+    net: NetworkId::with_suffix(NetworkType::Devnet, 1),
+    genesis: HOME_GENESIS,
+    timestamp_deviation_tolerance: TIMESTAMP_DEVIATION_TOLERANCE,
+    max_difficulty_target: MAX_DIFFICULTY_TARGET,
+    max_difficulty_target_f64: MAX_DIFFICULTY_TARGET_AS_F64,
+    past_median_time_window_size: MEDIAN_TIME_SAMPLED_WINDOW_SIZE as usize,
+    difficulty_window_size: DIFFICULTY_SAMPLED_WINDOW_SIZE as usize,
+    min_difficulty_window_size: MIN_DIFFICULTY_WINDOW_SIZE,
+    coinbase_payload_script_public_key_max_len: 150,
+    max_coinbase_payload_len: 204,
+
+    max_tx_inputs: 1000,
+    max_tx_outputs: 1000,
+    max_signature_script_len: MAX_SIGNATURE_SCRIPT_LEN,
+    max_script_public_key_len: 10_000,
+
+    mass_per_tx_byte: 1,
+    mass_per_script_pub_key_byte: 10,
+    mass_per_sig_op: 1000,
+
+    block_mass_limits: BlockMassLimits { compute: 500_000, storage: 500_000, transient: 1_000_000 },
+    block_lane_limits: BlockLaneLimits { lanes_per_block: DEFAULT_LANES_PER_BLOCK_LIMIT, gas_per_lane: DEFAULT_GAS_PER_LANE_LIMIT },
+
+    storage_mass_parameter: STORAGE_MASS_PARAMETER,
+
+    // Emission is specified per second, so scale the schedule to 1 BPS.
+    deflationary_phase_daa_score: Bps::<1>::deflationary_phase_daa_score(),
+    pre_deflationary_phase_base_subsidy: Bps::<1>::pre_deflationary_phase_base_subsidy(),
+    skip_proof_of_work: false,
+    max_block_level: 225,
+    pruning_proof_m: 1000,
+
+    // 1 BPS: 1000 ms blocks, K=18, and all depth windows scaled accordingly.
+    blockrate: BlockrateParams::new::<1>(),
+    pre_crescendo_target_time_per_block: Bps::<1>::target_time_per_block(),
+
+    // Never accelerate to 10 BPS.
+    crescendo_activation: ForkActivation::never(),
 };
 
 #[cfg(test)]

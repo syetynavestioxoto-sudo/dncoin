@@ -206,6 +206,37 @@ pub const DEVNET_GENESIS: GenesisBlock = GenesisBlock {
     ],
 };
 
+/// Genesis block of the 1 BPS fair-mining fork (devnet-1).
+///
+/// Uses the devnet coinbase/MUHASH commitments but an easy starting difficulty
+/// (`0x1e7fffff`) so commodity CPUs can mine from the first block. The DAA takes
+/// over after `min_difficulty_window_size` blocks.
+pub const HOME_GENESIS: GenesisBlock = GenesisBlock {
+    hash: Hash::from_bytes([
+        0x6e, 0x46, 0xbf, 0x08, 0x5f, 0x96, 0xf3, 0x27, 0xfa, 0xa4, 0xfa, 0x94, 0x29, 0xdb, 0xae, 0x09,
+        0x1f, 0x7e, 0x29, 0x3f, 0x0f, 0x7a, 0xac, 0x2e, 0x23, 0x7c, 0x6d, 0xd1, 0x30, 0xbb, 0xbc, 0x2a,
+    ]),
+    version: 0,
+    hash_merkle_root: Hash::from_bytes([
+        0x58, 0xab, 0xf2, 0x03, 0x21, 0xd7, 0x07, 0x16, 0x16, 0x2b, 0x6b, 0xf8, 0xd9, 0xf5, 0x89, 0xca,
+        0x33, 0xae, 0x6e, 0x32, 0xb3, 0xb1, 0x9a, 0xbb, 0x7f, 0xa6, 0x5d, 0x11, 0x41, 0xa3, 0xf9, 0x4d,
+    ]),
+    utxo_commitment: EMPTY_MUHASH,
+    timestamp: 1_766_121_600_000,
+    bits: 0x1e7fffff,
+    nonce: 0,
+    daa_score: 0,
+    #[rustfmt::skip]
+    coinbase_payload: &[
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, // Blue score
+        0x00, 0xE1, 0xF5, 0x05, 0x00, 0x00, 0x00, 0x00, // Subsidy
+        0x00, 0x00, // Script version
+        0x01,                                                                   // Varint
+        0x00,                                                                   // OP-FALSE
+        0x6b, 0x61, 0x73, 0x70, 0x61, 0x2d, 0x64, 0x65, 0x76, 0x6e, 0x65, 0x74, // kaspa-devnet
+    ],
+};
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -213,7 +244,7 @@ mod tests {
 
     #[test]
     fn test_genesis_hashes() {
-        [GENESIS, TESTNET_GENESIS, SIMNET_GENESIS, DEVNET_GENESIS].into_iter().for_each(|genesis| {
+        [GENESIS, TESTNET_GENESIS, SIMNET_GENESIS, DEVNET_GENESIS, HOME_GENESIS].into_iter().for_each(|genesis| {
             let block: Block = (&genesis).into();
             assert_hashes_eq(calc_hash_merkle_root(block.transactions.iter()), block.header.hash_merkle_root, "hash_merkle_root");
             assert_hashes_eq(block.hash(), genesis.hash, "genesis hash");
