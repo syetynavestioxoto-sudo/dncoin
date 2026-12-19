@@ -61,15 +61,15 @@ Or use the built-in RPC template interface (`getBlockTemplate` /
 ## Wallets and tools
 
 - **CLI wallet / SDK:** included here (`kaspa-cli`, WASM bindings).
-- **CPU miner:** [cpuminer](https://github.com/kaspanet/cpuminer) works with
+- **CPU miner:** [cpuminer](https://github.com/syetynavestioxoto-sudo/dncoin-cpuminer) works with
   `-p 26110` and a `dnc:` address; a branded fork is optional.
 - **GUI wallet:** fork
-  [kaspa-ng](https://github.com/aspectron/kaspa-ng) and repoint its
+  [kaspa-ng](https://github.com/syetynavestioxoto-sudo/dncoin-ng) and repoint its
   `kaspa-*` dependencies to this repository.
 - **Explorer / indexer:** fork
-  [simply-kaspa-indexer](https://github.com/supertypo/simply-kaspa-indexer)
-  and a frontend such as [kaspa-explorer](https://github.com/lAmeR1/kaspa-explorer).
-- **Peer discovery:** optional fork of [dnsseeder](https://github.com/kaspanet/dnsseeder).
+  [simply-kaspa-indexer](https://github.com/syetynavestioxoto-sudo/dncoin-indexer)
+  and a frontend such as [kaspa-explorer](https://github.com/syetynavestioxoto-sudo/dncoin-explorer).
+- **Peer discovery:** optional fork of [dnsseeder](https://github.com/syetynavestioxoto-sudo/dncoin-dnsseeder).
 
 See [FORK.md](FORK.md#companion-projects) for details.
 

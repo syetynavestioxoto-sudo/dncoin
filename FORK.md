@@ -47,11 +47,11 @@ but are needed for a full public ecosystem:
 
 | Project | Fork needed? | Notes |
 |---|---|---|
-| [kaspanet/cpuminer](https://github.com/kaspanet/cpuminer) | Optional | No rusty-kaspa dependency; just use `-p 26110` and a `dnc:` address. Fork only for branding. |
-| [supertypo/simply-kaspa-indexer](https://github.com/supertypo/simply-kaspa-indexer) | **Yes** for explorer/API | Rust; pins `kaspa-*` crates to kaspanet/rusty-kaspa v2.1.0. Repoint to this fork and rebuild to understand `dnc` prefixes and DNC ports. |
-| [lAmeR1/kaspa-explorer](https://github.com/lAmeR1/kaspa-explorer) | **Yes** for a branded explorer | React frontend; rebrand to DNCoin and point it at a DNCoin indexer/API. |
-| [aspectron/kaspa-ng](https://github.com/aspectron/kaspa-ng) / other wallets | **Yes** for GUI wallets | Tightly coupled to rusty-kaspa via git deps; fork and repoint dependencies to this repo. The built-in `kaspa-cli` wallet already works with `dnc:` addresses. |
-| [kaspanet/dnsseeder](https://github.com/kaspanet/dnsseeder) | Optional | Only needed for public DNS-based peer discovery. |
+| [kaspanet/cpuminer](https://github.com/syetynavestioxoto-sudo/dncoin-cpuminer) | Optional | No rusty-kaspa dependency; just use `-p 26110` and a `dnc:` address. Fork only for branding. |
+| [supertypo/simply-kaspa-indexer](https://github.com/syetynavestioxoto-sudo/dncoin-indexer) | **Yes** for explorer/API | Rust; pins `kaspa-*` crates to kaspanet/rusty-kaspa v2.1.0. Repoint to this fork and rebuild to understand `dnc` prefixes and DNC ports. |
+| [lAmeR1/kaspa-explorer](https://github.com/syetynavestioxoto-sudo/dncoin-explorer) | **Yes** for a branded explorer | React frontend; rebrand to DNCoin and point it at a DNCoin indexer/API. |
+| [aspectron/kaspa-ng](https://github.com/syetynavestioxoto-sudo/dncoin-ng) / other wallets | **Yes** for GUI wallets | Tightly coupled to rusty-kaspa via git deps; fork and repoint dependencies to this repo. The built-in `kaspa-cli` wallet already works with `dnc:` addresses. |
+| [kaspanet/dnsseeder](https://github.com/syetynavestioxoto-sudo/dncoin-dnsseeder) | Optional | Only needed for public DNS-based peer discovery. |
 | [kaspanet/kaspa-python-sdk](https://github.com/kaspanet/kaspa-python-sdk) | Optional | Native bindings to rusty-kaspa; fork if you want a Python SDK for DNCoin. |
 
 The built-in CLI wallet, WASM SDK, gRPC/wRPC APIs, RPC examples, and stratum
