@@ -56,7 +56,7 @@ pub trait WindowManager {
     fn window_size(&self, ghostdag_data: &GhostdagData, window_type: WindowType) -> usize;
     fn sample_rate(&self, ghostdag_data: &GhostdagData, window_type: WindowType) -> u64;
 
-    /// Returns the full consecutive sub-DAG containing all blocks required to restore the (possibly sampled) window.
+/// Returns the full consecutive sub-DAG containing all blocks required to restore the (possibly sampled) window.
     fn consecutive_cover_for_window(&self, ghostdag_data: Arc<GhostdagData>, window: &BlockWindowHeap) -> Vec<Hash>;
 }
 
@@ -231,8 +231,8 @@ impl<T: GhostdagStoreReader, U: BlockWindowCacheReader + BlockWindowCacheWriter,
         Ok(Arc::new(window_heap.binary_heap))
     }
 
-    /// Push the mergeset samples into the bounded heap.
-    /// Note: receives the heap argument as a DerefMut so that Lazy can be passed and be evaluated *only if an actual push is needed*
+/// Push the mergeset samples into the bounded heap.
+/// Note: receives the heap argument as a DerefMut so that Lazy can be passed and be evaluated *only if an actual push is needed*
     fn push_mergeset(
         &self,
         heap: &mut impl DerefMut<Target = BoundedSizeBlockHeap>,

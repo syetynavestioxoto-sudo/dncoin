@@ -38,7 +38,7 @@ export interface IOptionalHeader {
 
 #[wasm_bindgen]
 extern "C" {
-    /// WASM (TypeScript) type definition for OptionalHeader-like data.
+/// WASM (TypeScript) type definition for OptionalHeader-like data.
     #[wasm_bindgen(typescript_type = "OptionalHeader | IOptionalHeader")]
     pub type OptionalHeaderT;
 }

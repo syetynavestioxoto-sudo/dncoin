@@ -47,12 +47,12 @@ pub type ConnectionId = Uuid;
 
 #[derive(Debug, Default)]
 struct InnerMutableState {
-    /// Used on connection close to signal the connection receive loop to exit
+/// Used on connection close to signal the connection receive loop to exit
     shutdown_signal: Option<OneshotSender<()>>,
 
-    /// Notification listener Id
-    ///
-    /// Registered when handling the first subscription to any notifications
+/// Notification listener Id
+/// ///
+/// Registered when handling the first subscription to any notifications
     listener_id: Option<ListenerId>,
 }
 
@@ -66,23 +66,23 @@ impl InnerMutableState {
 struct Inner {
     connection_id: ConnectionId,
 
-    /// The socket address of this client
+/// The socket address of this client
     net_address: SocketAddr,
 
-    /// The outgoing route for sending messages to this client
+/// The outgoing route for sending messages to this client
     outgoing_route: GrpcSender,
 
-    /// A channel sender for internal event management.
-    /// Used to send information from each router to a central manager object
+/// A channel sender for internal event management.
+/// Used to send information from each router to a central manager object
     manager_sender: MpscSender<ManagerEvent>,
 
-    /// The server RPC core service and notifier
+/// The server RPC core service and notifier
     server_context: ServerContext,
 
-    /// Used for managing connection mutable state
+/// Used for managing connection mutable state
     mutable_state: Mutex<InnerMutableState>,
 
-    /// When true, stops sending messages to the outgoing route
+/// When true, stops sending messages to the outgoing route
     is_closed: AtomicBool,
 }
 
@@ -117,13 +117,13 @@ impl Deref for Route {
 type RoutingMap = HashMap<KaspadPayloadOps, Route>;
 
 struct Router {
-    /// Routing map for mapping messages to RPC op handlers
+/// Routing map for mapping messages to RPC op handlers
     routing_map: RoutingMap,
 
-    /// The server RPC core service and notifier
+/// The server RPC core service and notifier
     server_context: ServerContext,
 
-    /// The interface providing the RPC methods to the request handlers
+/// The interface providing the RPC methods to the request handlers
     interface: Arc<Interface>,
 }
 
@@ -342,9 +342,9 @@ impl Connection {
         256
     }
 
-    /// Enqueues a response to be sent to the client
+/// Enqueues a response to be sent to the client
     pub async fn enqueue(&self, response: KaspadResponse) -> GrpcServerResult<()> {
-        assert!(response.payload.is_some(), "Kaspad gRPC message should always have a value");
+        assert!(response.payload.is_some(), "DNCoin node gRPC message should always have a value");
         match self.inner.outgoing_route.try_send(response) {
             Ok(_) => Ok(()),
             Err(TrySendError::Closed(_)) => Err(GrpcServerError::ConnectionClosed),
@@ -420,10 +420,10 @@ impl ConnectionT for Connection {
         }
     }
 
-    /// Send an exit signal to the connection, triggering a clean up of all resources so that
-    /// underlying connections gets aborted correctly.
-    ///
-    /// Returns true of this is the first call to close.
+/// Send an exit signal to the connection, triggering a clean up of all resources so that
+/// underlying connections gets aborted correctly.
+/// ///
+/// Returns true of this is the first call to close.
     fn close(&self) -> bool {
         let signal = self.inner.mutable_state.lock().shutdown_signal.take();
         match signal {

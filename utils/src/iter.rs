@@ -1,7 +1,7 @@
 use itertools::Itertools;
 
 /// Format all iterator elements, separated by `sep`.
-///
+/// 
 /// Unlike the underlying `itertools::format`, **does not panic** if `fmt` is called more than once.
 /// Should be used for logging purposes since `itertools::format` will panic when used by multiple loggers.
 pub trait IterExtensions: Iterator {
@@ -12,9 +12,9 @@ pub trait IterExtensions: Iterator {
         ReusableIterFormat::new(self.format(sep))
     }
 
-    /// Provides a run-length-encoding iterator that yields the cumulative count
-    /// of elements seen so far, along with the value of the element. Useful for creating
-    /// compressed representations of sequences with repeating elements
+/// Provides a run-length-encoding iterator that yields the cumulative count
+/// of elements seen so far, along with the value of the element. Useful for creating
+/// compressed representations of sequences with repeating elements
     fn rle_cumulative(self) -> impl Iterator<Item = (usize, Self::Item)>
     where
         Self: Sized,
@@ -32,8 +32,8 @@ pub trait IterExtensionsRle<T>: Iterator<Item = (usize, T)>
 where
     T: Clone,
 {
-    /// Expands a run-length encoded iterator back into its original sequence of elements.
-    /// It takes an iterator of (cumulative_count, item) tuples and yields the repeated items
+/// Expands a run-length encoded iterator back into its original sequence of elements.
+/// It takes an iterator of (cumulative_count, item) tuples and yields the repeated items
     fn expand_rle(self) -> impl Iterator<Item = T>
     where
         Self: Sized,

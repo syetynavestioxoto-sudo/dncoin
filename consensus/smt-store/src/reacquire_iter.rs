@@ -12,7 +12,7 @@ const DEFAULT_TIMEOUT_CHECK_STEPS: usize = 256;
 const DEFAULT_TIMEOUT_CHECK_STEPS: usize = 4;
 
 /// A RocksDB raw iterator wrapper that periodically recreates the underlying iterator.
-///
+/// 
 /// RocksDB iterators can hold/pin DB resources while scanning. This wrapper keeps the
 /// same cursor-shaped API for the operations used by this crate, but after enough
 /// iterator actions or elapsed time it opens a fresh raw iterator and seeks it back to
@@ -27,9 +27,9 @@ pub struct ReacquiringRawIterator<'a> {
 }
 
 impl<'a> ReacquiringRawIterator<'a> {
-    /// Creates a reacquiring iterator with the default policy: capture DB resources
-    /// for at most 16,384 iterator actions between reacquisitions, checking every
-    /// 256 actions whether 1 second has elapsed.
+/// Creates a reacquiring iterator with the default policy: capture DB resources
+/// for at most 16,384 iterator actions between reacquisitions, checking every
+/// 256 actions whether 1 second has elapsed.
     pub fn new(db: &'a DB) -> Self {
         Self::with_policy(db, DEFAULT_REACQUIRE_STEPS, DEFAULT_REACQUIRE_TIMEOUT)
     }

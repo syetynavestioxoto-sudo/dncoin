@@ -141,13 +141,13 @@ fn benchmark_check_scripts(c: &mut Criterion) {
 }
 
 /// Benchmarks script checking performance with different payload sizes and input counts.
-///
+/// 
 /// This benchmark evaluates the performance impact of transaction payload size
 /// on script validation, testing multiple scenarios:
-///
+/// 
 /// * Payload sizes: 0KB, 16KB, 32KB, 64KB, 128KB
 /// * Input counts: 1, 2, 10, 50 transactions
-///
+/// 
 /// The benchmark helps understand:
 /// 1. How payload size affects validation performance
 /// 2. The relationship between input count and payload processing overhead

@@ -14,10 +14,10 @@ pub const DEFAULT_WINDOW_SIZE: usize = 8;
 
 #[derive(Default, Clone, Copy)]
 pub enum ScanExtent {
-    /// Scan until an empty range is found
+/// Scan until an empty range is found
     #[default]
     EmptyWindow,
-    /// Scan until a specific depth (a particular derivation index)
+/// Scan until a specific depth (a particular derivation index)
     Depth(u32),
 }
 

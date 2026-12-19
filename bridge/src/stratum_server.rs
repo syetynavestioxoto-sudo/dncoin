@@ -30,7 +30,7 @@ pub struct BridgeConfig {
     pub coinbase_tag_suffix: Option<String>,
 }
 
-/// Start block template listener with concrete KaspaApi
+/// Start block template listener with concrete DNCoinApi
 /// This should be called from main.rs where we have concrete type
 pub async fn start_block_template_listener_with_api(
     kaspa_api: Arc<KaspaApi>,
@@ -249,7 +249,7 @@ async fn listen_and_serve_impl<T: KaspaApiTrait + Send + Sync + 'static>(
         }
     } else {
         // No concrete KaspaApi provided - use polling only
-        warn!("Using polling-based block template listener (concrete KaspaApi not provided, notifications not available)");
+        warn!("Using polling-based block template listener (concrete DNCoinApi not provided, notifications not available)");
 
         let client_handler_poll = Arc::clone(&client_handler);
         let kaspa_api_poll = Arc::clone(&kaspa_api);

@@ -73,7 +73,7 @@ impl WalletStorage {
         Ok(())
     }
 
-    /// Obtain [`PrvKeyData`] using [`PrvKeyDataId`]
+/// Obtain [`PrvKeyData`] using [`PrvKeyDataId`]
     pub async fn try_get_prv_key_data(&self, secret: &Secret, prv_key_data_id: &PrvKeyDataId) -> Result<Option<PrvKeyData>> {
         let payload = self.payload.decrypt::<Payload>(secret)?;
         let idx = payload.as_ref().prv_key_data.iter().position(|keydata| &keydata.id == prv_key_data_id);

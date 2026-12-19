@@ -57,24 +57,24 @@ impl Serialize for DerivationPath {
 }
 
 impl DerivationPath {
-    /// Iterate over the [`ChildNumber`] values in this derivation path.
+/// Iterate over the [`ChildNumber`] values in this derivation path.
     pub fn iter(&self) -> impl Iterator<Item = ChildNumber> + '_ {
         self.path.iter().cloned()
     }
 
-    /// Is this derivation path empty? (i.e. the root)
+/// Is this derivation path empty? (i.e. the root)
     pub fn is_empty(&self) -> bool {
         self.path.is_empty()
     }
 
-    /// Get the count of [`ChildNumber`] values in this derivation path.
+/// Get the count of [`ChildNumber`] values in this derivation path.
     pub fn len(&self) -> usize {
         self.path.len()
     }
 
-    /// Get the parent [`DerivationPath`] for the current one.
-    ///
-    /// Returns `None` if this is already the root path.
+/// Get the parent [`DerivationPath`] for the current one.
+/// ///
+/// Returns `None` if this is already the root path.
     pub fn parent(&self) -> Option<Self> {
         self.path.len().checked_sub(1).map(|n| {
             let mut parent = self.clone();
@@ -83,7 +83,7 @@ impl DerivationPath {
         })
     }
 
-    /// Push a [`ChildNumber`] onto an existing derivation path.
+/// Push a [`ChildNumber`] onto an existing derivation path.
     pub fn push(&mut self, child_number: ChildNumber) {
         self.path.push(child_number)
     }
@@ -144,7 +144,7 @@ mod tests {
     use super::DerivationPath;
     //use alloc::string::ToString;
 
-    /// BIP32 test vectors
+/// BIP32 test vectors
     // TODO(tarcieri): consolidate test vectors
     #[test]
     fn round_trip() {

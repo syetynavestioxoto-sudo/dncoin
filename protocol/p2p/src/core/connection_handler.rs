@@ -110,7 +110,7 @@ impl Drop for PendingInboundHandshakeGuard {
 /// Handles Router creation for both server and client-side new connections
 #[derive(Clone)]
 pub struct ConnectionHandler {
-    /// Cloned on each new connection so that routers can communicate with a central hub
+/// Cloned on each new connection so that routers can communicate with a central hub
     hub_sender: MpscSender<HubEvent>,
     initializer: Arc<dyn ConnectionInitializer>,
     counters: Arc<TowerConnectionCounters>,
@@ -126,7 +126,7 @@ impl ConnectionHandler {
         Self { hub_sender, initializer, counters, pending_inbound_handshakes: Default::default() }
     }
 
-    /// Launches a P2P server listener loop
+/// Launches a P2P server listener loop
     pub(crate) fn serve(&self, serve_address: NetAddress) -> Result<OneshotSender<()>, ConnectionError> {
         let (termination_sender, termination_receiver) = oneshot_channel::<()>();
         let connection_handler = self.clone();
@@ -156,7 +156,7 @@ impl ConnectionHandler {
         Ok(termination_sender)
     }
 
-    /// Connect to a new peer
+/// Connect to a new peer
     pub(crate) async fn connect(&self, peer_address: String) -> Result<Arc<Router>, ConnectionError> {
         let Some(socket_address) = peer_address.to_socket_addrs()?.next() else {
             return Err(ConnectionError::NoAddress);
@@ -210,7 +210,7 @@ impl ConnectionHandler {
         Ok(router)
     }
 
-    /// Connect to a new peer with `retry_attempts` retries and `retry_interval` duration between each attempt
+/// Connect to a new peer with `retry_attempts` retries and `retry_interval` duration between each attempt
     pub(crate) async fn connect_with_retry(
         &self,
         address: String,
@@ -266,7 +266,7 @@ impl ConnectionHandler {
 impl ProtoP2p for ConnectionHandler {
     type MessageStreamStream = Pin<Box<dyn futures::Stream<Item = Result<KaspadMessage, TonicStatus>> + Send + 'static>>;
 
-    /// Handle the new arriving **server** connections
+/// Handle the new arriving **server** connections
     async fn message_stream(
         &self,
         request: Request<Streaming<KaspadMessage>>,

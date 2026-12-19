@@ -49,7 +49,7 @@ impl AsyncRuntime {
         vec![thread::Builder::new().name(Self::IDENT.to_string()).spawn(move || self.worker(core)).unwrap()]
     }
 
-    /// Launch a tokio Runtime and run the top-level async objects
+/// Launch a tokio Runtime and run the top-level async objects
     pub fn worker(self: &Arc<AsyncRuntime>, core: Arc<Core>) {
         tokio::runtime::Builder::new_multi_thread()
             .worker_threads(self.threads)

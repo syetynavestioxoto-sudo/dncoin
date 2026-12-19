@@ -20,41 +20,41 @@ pub struct Input {
     pub utxo_entry: Option<UtxoEntry>,
     #[builder(setter)]
     pub previous_outpoint: TransactionOutpoint,
-    /// The sequence number of this input.
-    ///
-    /// If omitted, assumed to be the final sequence number
+/// The sequence number of this input.
+/// ///
+/// If omitted, assumed to be the final sequence number
     pub sequence: Option<u64>,
     #[builder(setter)]
-    /// The minimum Unix timestamp that this input requires to be set as the transaction's lock time.
+/// The minimum Unix timestamp that this input requires to be set as the transaction's lock time.
     pub min_time: Option<u64>,
-    /// A map from public keys to their corresponding signature as would be
-    /// pushed to the stack from a scriptSig.
+/// A map from public keys to their corresponding signature as would be
+/// pushed to the stack from a scriptSig.
     pub partial_sigs: PartialSigs,
     #[builder(setter)]
-    /// The sighash type to be used for this input. Signatures for this input
-    /// must use the sighash type.
+/// The sighash type to be used for this input. Signatures for this input
+/// must use the sighash type.
     pub sighash_type: SigHashType,
     #[serde(with = "kaspa_utils::serde_bytes_optional")]
     #[builder(setter(strip_option))]
-    /// The redeem script for this input.
+/// The redeem script for this input.
     pub redeem_script: Option<Vec<u8>>,
     #[builder(setter(strip_option))]
     pub sig_op_count: Option<u8>,
-    /// A map from public keys needed to sign this input to their corresponding
-    /// master key fingerprints and derivation paths.
+/// A map from public keys needed to sign this input to their corresponding
+/// master key fingerprints and derivation paths.
     pub bip32_derivations: BTreeMap<secp256k1::PublicKey, Option<KeySource>>,
     #[serde(with = "kaspa_utils::serde_bytes_optional")]
-    /// The finalized, fully-constructed scriptSig with signatures and any other
-    /// scripts necessary for this input to pass validation.
+/// The finalized, fully-constructed scriptSig with signatures and any other
+/// scripts necessary for this input to pass validation.
     pub final_script_sig: Option<Vec<u8>>,
     #[serde(skip_serializing, default)]
     pub(crate) hidden: PhantomData<()>, // prevents manual filling of fields
     #[builder(setter)]
-    /// Proprietary key-value pairs for this output.
+/// Proprietary key-value pairs for this output.
     pub proprietaries: BTreeMap<String, serde_value::Value>,
     #[serde(flatten)]
     #[builder(setter)]
-    /// Unknown key-value pairs for this output.
+/// Unknown key-value pairs for this output.
     pub unknowns: BTreeMap<String, serde_value::Value>,
 }
 
@@ -142,16 +142,16 @@ impl Add for Input {
 pub enum CombineError {
     #[error("The previous txids are not the same")]
     PreviousTxidMismatch {
-        /// Attempted to combine a PSKT with `this` previous txid.
+///     /// Attempted to combine a PSKT with `this` previous txid.
         this: TransactionId,
-        /// Into a PSKT with `that` previous txid.
+///     /// Into a PSKT with `that` previous txid.
         that: TransactionId,
     },
     #[error("The spent output indexes are not the same")]
     SpentOutputIndexMismatch {
-        /// Attempted to combine a PSKT with `this` spent output index.
+///     /// Attempted to combine a PSKT with `this` spent output index.
         this: u32,
-        /// Into a PSKT with `that` spent output index.
+///     /// Into a PSKT with `that` spent output index.
         that: u32,
     },
     #[error("Two different redeem scripts detected")]

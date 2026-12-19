@@ -122,7 +122,7 @@ fn generate_level_lane_assignments<R: Rng + ?Sized>(
 
 /// Like [`generate_tx_dag`] but each level draws tx lanes from a level-local pool
 /// of `lanes_per_level` unique subnetwork IDs.
-///
+/// 
 /// Uses `TX_VERSION_TOCCATA` so non-native subnetworks pass validation.
 pub fn generate_tx_dag_with_lanes(
     mut utxoset: UtxoCollection,

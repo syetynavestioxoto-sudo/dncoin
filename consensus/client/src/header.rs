@@ -65,15 +65,15 @@ export interface IRawHeader {
 
 #[wasm_bindgen]
 extern "C" {
-    /// WASM (TypeScript) type definition for the Header-like struct: `Header | IHeader | IRawHeader`.
-    ///
-    /// @category Consensus
+/// WASM (TypeScript) type definition for the Header-like struct: `Header | IHeader | IRawHeader`.
+/// ///
+/// @category Consensus
     #[wasm_bindgen(typescript_type = "Header | IHeader | IRawHeader")]
     pub type HeaderT;
 }
 
-/// Kaspa Block Header
-///
+/// DNCoin Block Header
+/// 
 /// @category Consensus
 #[derive(Clone, Debug, Serialize, Deserialize, CastFromJs)]
 #[serde(rename_all = "camelCase")]
@@ -102,8 +102,8 @@ impl Header {
         Ok(js_value.try_into_owned()?)
     }
 
-    /// Finalizes the header and recomputes (updates) the header hash
-    /// @return { String } header hash
+/// Finalizes the header and recomputes (updates) the header hash
+/// @return { String } header hash
     #[wasm_bindgen(js_name = finalize)]
     pub fn finalize_js(&mut self) -> String {
         // let inner = self.inner.lock().unwrap();
@@ -112,9 +112,9 @@ impl Header {
         inner.hash.to_hex()
     }
 
-    /// Obtain `JSON` representation of the header. JSON representation
-    /// should be obtained using WASM, to ensure proper serialization of
-    /// big integers.
+/// Obtain `JSON` representation of the header. JSON representation
+/// should be obtained using WASM, to ensure proper serialization of
+/// big integers.
     #[wasm_bindgen(js_name = asJSON)]
     pub fn as_json(&self) -> String {
         serde_json::to_string(self.inner()).unwrap()

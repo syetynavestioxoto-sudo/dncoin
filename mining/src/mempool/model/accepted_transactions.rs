@@ -4,15 +4,15 @@ use kaspa_core::{debug, time::unix_now};
 use std::{collections::HashMap, sync::Arc};
 
 pub(crate) struct AcceptedTransactions {
-    /// Mempool config
+/// Mempool config
     config: Arc<Config>,
 
-    /// A map of Transaction IDs to DAA scores
+/// A map of Transaction IDs to DAA scores
     transactions: HashMap<TransactionId, u64>,
 
-    /// Last expire scan DAA score
+/// Last expire scan DAA score
     last_expire_scan_daa_score: u64,
-    /// last expire scan time in milliseconds
+/// last expire scan time in milliseconds
     last_expire_scan_time: u64,
 }
 

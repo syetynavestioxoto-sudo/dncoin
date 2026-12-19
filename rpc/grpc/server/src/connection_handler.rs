@@ -50,9 +50,9 @@ use tonic::{Request, Response, codec::CompressionEncoding, transport::Server as 
 
 #[derive(Clone)]
 pub struct ServerContext {
-    /// The RPC core service API the RPC methods are calling
+/// The RPC core service API the RPC methods are calling
     pub core_service: DynRpcService,
-    /// The notifier relaying RPC core notifications to connections
+/// The notifier relaying RPC core notifications to connections
     pub notifier: Arc<Notifier<Notification, Connection>>,
 }
 
@@ -121,7 +121,7 @@ impl ConnectionHandler {
         Self { manager_sender, server_context, interface, running, counters }
     }
 
-    /// Launches a gRPC server listener loop
+/// Launches a gRPC server listener loop
     pub(crate) fn serve(&self, serve_address: NetAddress) -> OneshotSender<()> {
         let (termination_sender, termination_receiver) = oneshot_channel::<()>();
         let (signal_sender, signal_receiver) = oneshot_channel::<()>();
@@ -239,7 +239,7 @@ impl Drop for ConnectionHandler {
 impl Rpc for ConnectionHandler {
     type MessageStreamStream = Pin<Box<dyn Stream<Item = Result<KaspadResponse, tonic::Status>> + Send + Sync + 'static>>;
 
-    /// Handle the new arriving client connection
+/// Handle the new arriving client connection
     async fn message_stream(
         &self,
         request: Request<tonic::Streaming<KaspadRequest>>,

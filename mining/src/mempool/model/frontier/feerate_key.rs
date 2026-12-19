@@ -117,7 +117,7 @@ pub(crate) mod tests {
         Arc::new(Transaction::new(0, vec![input], vec![], 0, SUBNETWORK_ID_NATIVE, 0, vec![]))
     }
 
-    /// Test helper for generating a feerate key with a unique tx (per u64 id)
+/// Test helper for generating a feerate key with a unique tx (per u64 id)
     pub(crate) fn build_feerate_key(fee: u64, mass: u64, id: u64) -> FeerateTransactionKey {
         FeerateTransactionKey::new(fee, mass, generate_unique_tx(id))
     }

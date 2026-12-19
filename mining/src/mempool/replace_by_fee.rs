@@ -8,11 +8,11 @@ use kaspa_consensus_core::tx::{MutableTransaction, Transaction};
 use std::sync::Arc;
 
 impl Mempool {
-    /// Returns the replace by fee (RBF) constraint fee/mass threshold for an incoming transaction and a policy.
-    ///
-    /// Fails if the transaction does not meet some condition of the RBF policy, excluding the fee/mass condition.
-    ///
-    /// See [`RbfPolicy`] variants for details of each policy process and success conditions.
+/// Returns the replace by fee (RBF) constraint fee/mass threshold for an incoming transaction and a policy.
+/// ///
+/// Fails if the transaction does not meet some condition of the RBF policy, excluding the fee/mass condition.
+/// ///
+/// See [`RbfPolicy`] variants for details of each policy process and success conditions.
     pub(super) fn get_replace_by_fee_constraint(
         &self,
         transaction: &MutableTransaction,
@@ -55,8 +55,8 @@ impl Mempool {
         }
     }
 
-    /// Validates the same RBF policy constraints as [`Self::get_replace_by_fee_constraint`],
-    /// but skips computing the feerate threshold for callers that do not need it.
+/// Validates the same RBF policy constraints as [`Self::get_replace_by_fee_constraint`],
+/// but skips computing the feerate threshold for callers that do not need it.
     pub(super) fn validate_replace_by_fee_policy_constraints(
         &self,
         transaction: &MutableTransaction,
@@ -73,13 +73,13 @@ impl Mempool {
         }
     }
 
-    /// Executes replace by fee (RBF) for an incoming transaction and a policy.
-    ///
-    /// See [`RbfPolicy`] variants for details of each policy process and success conditions.
-    ///
-    /// On success, `transaction` is guaranteed to embed no double spend with the mempool.
-    ///
-    /// On success with the [`RbfPolicy::Mandatory`] policy, some removed transaction is always returned.
+/// Executes replace by fee (RBF) for an incoming transaction and a policy.
+/// ///
+/// See [`RbfPolicy`] variants for details of each policy process and success conditions.
+/// ///
+/// On success, `transaction` is guaranteed to embed no double spend with the mempool.
+/// ///
+/// On success with the [`RbfPolicy::Mandatory`] policy, some removed transaction is always returned.
     pub(super) fn execute_replace_by_fee(
         &mut self,
         transaction: &MutableTransaction,

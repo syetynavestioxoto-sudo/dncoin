@@ -6,7 +6,7 @@ use kaspa_hashes::Hash;
 pub type LaneId = [u8; 20];
 
 /// Mergeset context fields hashed into the sequencing commitment.
-///
+/// 
 /// Preimage is exactly `le_u64(timestamp) || le_u64(daa_score) || le_u64(blue_score)`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MergesetContext {
@@ -33,7 +33,7 @@ pub struct MinerPayloadLeafInput<'a> {
 }
 
 /// Input for computing an SMT leaf hash for an active lane.
-///
+/// 
 /// `leaf_payload = lane_tip_hash(32) || le_u64(blue_score)`.
 /// `lane_tip` already commits to `lane_key` via `H_lane_tip`, and the SMT
 /// key path commits to `lane_key` as well, so including `lane_key` here

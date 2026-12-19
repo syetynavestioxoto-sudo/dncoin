@@ -39,28 +39,28 @@ impl Keypair {
         Self { secret_key, public_key, xonly_public_key }
     }
 
-    /// Get the [`PublicKey`] of this [`Keypair`].
+/// Get the [`PublicKey`] of this [`Keypair`].
     #[wasm_bindgen(getter = publicKey)]
     pub fn get_public_key(&self) -> String {
         PublicKey::from(&self.public_key).to_string()
     }
 
-    /// Get the [`PrivateKey`] of this [`Keypair`].
+/// Get the [`PrivateKey`] of this [`Keypair`].
     #[wasm_bindgen(getter = privateKey)]
     pub fn get_private_key(&self) -> String {
         PrivateKey::from(&self.secret_key).to_hex()
     }
 
-    /// Get the `XOnlyPublicKey` of this [`Keypair`].
+/// Get the `XOnlyPublicKey` of this [`Keypair`].
     #[wasm_bindgen(getter = xOnlyPublicKey)]
     pub fn get_xonly_public_key(&self) -> JsValue {
         to_value(&self.xonly_public_key).unwrap()
     }
 
-    /// Get the [`Address`] of this Keypair's [`PublicKey`].
-    /// Receives a [`NetworkType`](kaspa_consensus_core::network::NetworkType)
-    /// to determine the prefix of the address.
-    /// JavaScript: `let address = keypair.toAddress(NetworkType.MAINNET);`.
+/// Get the [`Address`] of this Keypair's [`PublicKey`].
+/// Receives a [`NetworkType`](kaspa_consensus_core::network::NetworkType)
+/// to determine the prefix of the address.
+/// JavaScript: `let address = keypair.toAddress(NetworkType.MAINNET);`.
     #[wasm_bindgen(js_name = toAddress)]
     // pub fn to_address(&self, network_type: NetworkType) -> Result<Address> {
     pub fn to_address(&self, network: &NetworkTypeT) -> Result<Address> {
@@ -69,10 +69,10 @@ impl Keypair {
         Ok(address)
     }
 
-    /// Get `ECDSA` [`Address`] of this Keypair's [`PublicKey`].
-    /// Receives a [`NetworkType`](kaspa_consensus_core::network::NetworkType)
-    /// to determine the prefix of the address.
-    /// JavaScript: `let address = keypair.toAddress(NetworkType.MAINNET);`.
+/// Get `ECDSA` [`Address`] of this Keypair's [`PublicKey`].
+/// Receives a [`NetworkType`](kaspa_consensus_core::network::NetworkType)
+/// to determine the prefix of the address.
+/// JavaScript: `let address = keypair.toAddress(NetworkType.MAINNET);`.
     #[wasm_bindgen(js_name = toAddressECDSA)]
     pub fn to_address_ecdsa(&self, network: &NetworkTypeT) -> Result<Address> {
         let payload = &self.public_key.serialize();
@@ -80,8 +80,8 @@ impl Keypair {
         Ok(address)
     }
 
-    /// Create a new random [`Keypair`].
-    /// JavaScript: `let keypair = Keypair::random();`.
+/// Create a new random [`Keypair`].
+/// JavaScript: `let keypair = Keypair::random();`.
     #[wasm_bindgen]
     pub fn random() -> Result<Keypair, JsError> {
         let secp = Secp256k1::new();
@@ -90,8 +90,8 @@ impl Keypair {
         Ok(Keypair::new(secret_key, public_key, xonly_public_key))
     }
 
-    /// Create a new [`Keypair`] from a [`PrivateKey`].
-    /// JavaScript: `let privkey = new PrivateKey(hexString); let keypair = privkey.toKeypair();`.
+/// Create a new [`Keypair`] from a [`PrivateKey`].
+/// JavaScript: `let privkey = new PrivateKey(hexString); let keypair = privkey.toKeypair();`.
     #[wasm_bindgen(js_name = "fromPrivateKey")]
     pub fn from_private_key(secret_key: &PrivateKey) -> Result<Keypair, JsError> {
         let secp = Secp256k1::new();

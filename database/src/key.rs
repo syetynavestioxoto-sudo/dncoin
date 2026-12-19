@@ -28,9 +28,9 @@ impl DbKey {
         db_key
     }
 
-    /// Convenience constructor: `[prefix || key || suffix]`. The suffix bytes
-    /// sit *after* the logical key and are not counted toward `prefix_len` —
-    /// see [`DbKey::add_suffix`] for the rationale.
+/// Convenience constructor: `[prefix || key || suffix]`. The suffix bytes
+/// sit *after* the logical key and are not counted toward `prefix_len` —
+/// see [`DbKey::add_suffix`] for the rationale.
     pub fn new_with_suffix<TKey, TSuffix>(prefix: &[u8], key: TKey, suffix: TSuffix) -> Self
     where
         TKey: Clone + AsRef<[u8]>,
@@ -45,7 +45,7 @@ impl DbKey {
         Self::new(prefix, [])
     }
 
-    /// add a bucket to the DBkey, this adds to the prefix length
+/// add a bucket to the DBkey, this adds to the prefix length
     pub fn add_bucket<TBucket>(&mut self, bucket: TBucket)
     where
         TBucket: Copy + AsRef<[u8]>,
@@ -62,14 +62,14 @@ impl DbKey {
         self.prefix_len += key.as_ref().len();
     }
 
-    /// Append bytes after the logical key without changing `prefix_len`.
-    ///
-    /// Unlike [`DbKey::add_bucket`] and [`DbKey::add_key`] — both of which sit
-    /// conceptually in front of the row key and therefore grow `prefix_len` —
-    /// a suffix is part of the row key itself (for example a version byte
-    /// appended to a versioned store's keys). `prefix_len` must continue to
-    /// reflect only the store/bucket path so that iterator helpers that strip
-    /// the prefix see the correct boundary.
+/// Append bytes after the logical key without changing `prefix_len`.
+/// ///
+/// Unlike [`DbKey::add_bucket`] and [`DbKey::add_key`] — both of which sit
+/// conceptually in front of the row key and therefore grow `prefix_len` —
+/// a suffix is part of the row key itself (for example a version byte
+/// appended to a versioned store's keys). `prefix_len` must continue to
+/// reflect only the store/bucket path so that iterator helpers that strip
+/// the prefix see the correct boundary.
     pub fn add_suffix<TSuffix>(&mut self, suffix: TSuffix)
     where
         TSuffix: AsRef<[u8]>,

@@ -60,19 +60,19 @@ impl ImportProgress {
 }
 
 /// Streams pre-chunked lane batches into the tree builder.
-///
+/// 
 /// `chunks` yields `Vec<ImportLane>` already sized by the upstream
 /// wire-level chunker (see `SMT_CHUNK_SIZE` in `protocol/flows/src/ibd/streams.rs`).
 /// Each incoming Vec is processed as one step — parallel leaf hashing, proof
 /// verification, lane-version DB batching, and `builder.feed`.
-///
+/// 
 /// Score-index writes are emitted as soon as a chunk's lanes are all sealed
 /// (per-lane seal events fed into [`DbSink`] via [`MergeSink::record_seal`]
 /// callbacks). Pending entries that contain still-unsealed lanes wait until
 /// later feeds or `builder.finish()` complete the sealing. After each flush
 /// the corresponding lane entries are dropped from the per-lane map so its
 /// footprint stays bounded by unflushed lanes.
-///
+/// 
 /// `max_batch_entries` is the RocksDB `WriteBatch` flush threshold for
 /// lane-version and score-index writes; it is independent of the incoming
 /// chunk size.
@@ -185,7 +185,7 @@ pub fn streaming_import(
 /// One chunk's worth of score-index args, awaiting per-lane seal events.
 struct PendingScoreIndex {
     batch_id: u32,
-    /// Lane keys grouped by their blue_score, ordered by bs (BTreeMap drained into Vec).
+/// Lane keys grouped by their blue_score, ordered by bs (BTreeMap drained into Vec).
     groups: Vec<(u64, Vec<Hash>)>,
 }
 
@@ -198,15 +198,15 @@ impl PendingScoreIndex {
         Self { batch_id, groups: groups.into_iter().collect() }
     }
 
-    /// True when every lane in every bs group has been sealed. Required
-    /// before flushing — the score-index entry's `max_depth` must cover
-    /// every lane that will share its `(bs, batch_id)` storage slot.
+/// True when every lane in every bs group has been sealed. Required
+/// before flushing — the score-index entry's `max_depth` must cover
+/// every lane that will share its `(bs, batch_id)` storage slot.
     fn is_resolvable(&self, sink: &DbSink<'_>) -> bool {
         self.groups.iter().all(|(_, lks)| lks.iter().all(|lk| sink.seal_depth_for(lk).is_some()))
     }
 
-    /// Caller must have verified [`Self::is_resolvable`]; this consumes the
-    /// entry's lane keys so the caller can hand them to `forget_lanes`.
+/// Caller must have verified [`Self::is_resolvable`]; this consumes the
+/// entry's lane keys so the caller can hand them to `forget_lanes`.
     fn write_to_batch(
         &self,
         batch: &mut WriteBatch,

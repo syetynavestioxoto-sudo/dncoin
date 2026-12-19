@@ -32,7 +32,7 @@ impl MempoolTransaction {
 
 impl RbfPolicy {
     #[cfg(test)]
-    /// Returns an alternate policy accepting a transaction insertion in case the policy requires a replacement
+/// Returns an alternate policy accepting a transaction insertion in case the policy requires a replacement
     pub(crate) fn for_insert(&self) -> RbfPolicy {
         match self {
             RbfPolicy::Forbidden | RbfPolicy::Allowed => *self,

@@ -10,20 +10,20 @@ use hmac::Mac;
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 use std::fmt;
 
-///// Extended public secp256k1 ECDSA verification key.
+/// / Extended public secp256k1 ECDSA verification key.
 //#[cfg(feature = "secp256k1")]
 //#[cfg_attr(docsrs, doc(cfg(feature = "secp256k1")))]
 //pub type XPub = ExtendedPublicKey<k256::ecdsa::VerifyingKey>;
 
 /// Extended public keys derived using BIP32.
-///
+/// 
 /// Generic around a [`PublicKey`] type.
 #[derive(Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
 pub struct ExtendedPublicKey<K: PublicKey> {
-    /// Derived public key
+/// Derived public key
     pub public_key: K,
 
-    /// Extended key attributes.
+/// Extended key attributes.
     pub attrs: ExtendedKeyAttrs,
 }
 
@@ -32,23 +32,23 @@ impl<K> ExtendedPublicKey<K>
 where
     K: PublicKey,
 {
-    /// Obtain the non-extended public key value `K`.
+/// Obtain the non-extended public key value `K`.
     pub fn public_key(&self) -> &K {
         &self.public_key
     }
 
-    /// Get attributes for this key such as depth, parent fingerprint,
-    /// child number, and chain code.
+/// Get attributes for this key such as depth, parent fingerprint,
+/// child number, and chain code.
     pub fn attrs(&self) -> &ExtendedKeyAttrs {
         &self.attrs
     }
 
-    /// Compute a 4-byte key fingerprint for this extended public key.
+/// Compute a 4-byte key fingerprint for this extended public key.
     pub fn fingerprint(&self) -> KeyFingerprint {
         self.public_key().fingerprint()
     }
 
-    /// Derive a child key for a particular [`ChildNumber`].
+/// Derive a child key for a particular [`ChildNumber`].
     pub fn derive_child(&self, child_number: ChildNumber) -> Result<Self> {
         if child_number.is_hardened() {
             // Cannot derive child public keys for hardened `ChildNumber`s
@@ -80,12 +80,12 @@ where
         path.iter().try_fold(self, |key, child_num| key.derive_child(child_num))
     }
 
-    /// Serialize the raw public key as a byte array (e.g. SEC1-encoded).
+/// Serialize the raw public key as a byte array (e.g. SEC1-encoded).
     pub fn to_bytes(&self) -> PublicKeyBytes {
         self.public_key.to_bytes()
     }
 
-    /// Serialize this key as an [`ExtendedKey`].
+/// Serialize this key as an [`ExtendedKey`].
     pub fn to_extended_key(&self, prefix: Prefix) -> ExtendedKey {
         ExtendedKey { prefix, attrs: self.attrs.clone(), key_bytes: self.to_bytes() }
     }

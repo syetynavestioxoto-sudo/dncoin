@@ -64,13 +64,13 @@ fn deserialize_verifying_key_with_metering(
 pub struct Groth16Precompile;
 impl ZkPrecompile for Groth16Precompile {
     type Error = Groth16Error;
-    /// Verifies the integrity of a Groth16 proof.
-    ///
-    /// Expects the following items on the stack (from top to bottom):
-    /// - verifying key (bytes, compressed)
-    /// - proof (bytes, compressed)
-    /// - public input count (i32)
-    /// - public inputs (Fr bytes, count items)
+/// Verifies the integrity of a Groth16 proof.
+/// ///
+/// Expects the following items on the stack (from top to bottom):
+/// - verifying key (bytes, compressed)
+/// - proof (bytes, compressed)
+/// - public input count (i32)
+/// - public inputs (Fr bytes, count items)
     fn verify_zk(dstack: &mut Stack, meter: &mut RuntimeResourceMeter) -> Result<(), Self::Error> {
         // Retrieve the compressed VK
         let [unprepared_compressed_key] = dstack.pop_raw()?;

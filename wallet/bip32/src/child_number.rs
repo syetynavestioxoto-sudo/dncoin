@@ -12,15 +12,15 @@ use core::{
 pub struct ChildNumber(pub u32);
 
 impl ChildNumber {
-    /// Size of a child number when encoded as bytes.
+/// Size of a child number when encoded as bytes.
     pub const BYTE_SIZE: usize = 4;
 
-    /// Hardened child keys use indices 2^31 through 2^32-1.
+/// Hardened child keys use indices 2^31 through 2^32-1.
     pub const HARDENED_FLAG: u32 = 1 << 31;
 
-    /// Create new [`ChildNumber`] with the given index and hardened flag.
-    ///
-    /// Returns an error if it is equal to or greater than [`Self::HARDENED_FLAG`].
+/// Create new [`ChildNumber`] with the given index and hardened flag.
+/// ///
+/// Returns an error if it is equal to or greater than [`Self::HARDENED_FLAG`].
     pub fn new(index: u32, hardened: bool) -> Result<Self> {
         if index >= Self::HARDENED_FLAG {
             Err(Error::ChildNumber)
@@ -31,23 +31,23 @@ impl ChildNumber {
         }
     }
 
-    /// Parse a child number from the byte encoding.
+/// Parse a child number from the byte encoding.
     pub fn from_bytes(bytes: [u8; Self::BYTE_SIZE]) -> Self {
         u32::from_be_bytes(bytes).into()
     }
 
-    /// Serialize this child number as bytes.
+/// Serialize this child number as bytes.
     pub fn to_bytes(self) -> [u8; Self::BYTE_SIZE] {
         self.0.to_be_bytes()
     }
 
-    /// Get the index number for this [`ChildNumber`], i.e. with
-    /// [`Self::HARDENED_FLAG`] cleared.
+/// Get the index number for this [`ChildNumber`], i.e. with
+/// [`Self::HARDENED_FLAG`] cleared.
     pub fn index(self) -> u32 {
         self.0 & !Self::HARDENED_FLAG
     }
 
-    /// Is this child number within the hardened range?
+/// Is this child number within the hardened range?
     pub fn is_hardened(&self) -> bool {
         self.0 & Self::HARDENED_FLAG != 0
     }

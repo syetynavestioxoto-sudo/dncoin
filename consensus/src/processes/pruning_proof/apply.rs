@@ -344,10 +344,10 @@ impl PruningProofManager {
         Ok(())
     }
 
-    /// Verify and build a map from pruning-point chain blocks to their selected parent for reachability seeding.
-    ///
-    /// The map is populated only within the seqcommit threshold range; it relies on the
-    /// chain-qualification rule (first direct parent is the selected parent).
+/// Verify and build a map from pruning-point chain blocks to their selected parent for reachability seeding.
+/// ///
+/// The map is populated only within the seqcommit threshold range; it relies on the
+/// chain-qualification rule (first direct parent is the selected parent).
     fn verify_and_build_chain_segment_map(
         &self,
         pruning_point: Hash,

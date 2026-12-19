@@ -29,16 +29,16 @@ use crate::zk_precompiles::risc0::R0Error;
 /// given recursion program in the committed set.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, BorshSerialize, BorshDeserialize)]
 pub struct MerkleProof {
-    /// Index of the leaf for which inclusion is being proven.
+/// Index of the leaf for which inclusion is being proven.
     pub index: u32,
 
-    /// Sibling digests on the path from the root to the leaf.
-    /// Does not include the root of the leaf.
+/// Sibling digests on the path from the root to the leaf.
+/// Does not include the root of the leaf.
     pub digests: Vec<Digest>,
 }
 
 impl MerkleProof {
-    /// Verify the Merkle inclusion proof against the given leaf and root.
+/// Verify the Merkle inclusion proof against the given leaf and root.
     pub fn verify(&self, leaf: &Digest, root: &Digest, hashfn: &dyn HashFn<BabyBear>) -> Result<(), R0Error> {
         if self.root(leaf, hashfn)? == *root {
             return Ok(());
@@ -46,7 +46,7 @@ impl MerkleProof {
         Err(R0Error::Merkle)
     }
 
-    /// Calculate the root of this branch by iteratively hashing, starting from the leaf.
+/// Calculate the root of this branch by iteratively hashing, starting from the leaf.
     pub fn root(&self, leaf: &Digest, hashfn: &dyn HashFn<BabyBear>) -> Result<Digest, R0Error> {
         if !hashfn.is_digest_valid(leaf) {
             return Err(R0Error::Merkle);

@@ -81,14 +81,14 @@ impl Inner {
     }
 }
 
-///
-/// # Resolver - a client for obtaining public Kaspa wRPC endpoints.
-///
-/// This client operates against [Kaspa Resolver](https://github.com/aspectron/kaspa-resolver) service
-/// that provides load-balancing and failover capabilities for Kaspa wRPC endpoints. The default
-/// configuration allows access to public Kaspa nodes, while custom configurations can be supplied
-/// if you are running your own custom Kaspa node cluster.
-///
+/// 
+/// # Resolver - a client for obtaining public DNCoin wRPC endpoints.
+/// 
+/// This client operates against [DNCoin Resolver](https://github.com/aspectron/kaspa-resolver) service
+/// that provides load-balancing and failover capabilities for DNCoin wRPC endpoints. The default
+/// configuration allows access to public DNCoin nodes, while custom configurations can be supplied
+/// if you are running your own custom DNCoin node cluster.
+/// 
 #[derive(Debug, Clone)]
 pub struct Resolver {
     inner: Arc<Inner>,
@@ -101,21 +101,21 @@ impl Default for Resolver {
 }
 
 impl Resolver {
-    /// Create a new [`Resolver`] client with the specified list of resolver URLs and an optional `tls` flag.
-    /// The `tls` flag can be used to enforce secure connection to the node.
+/// Create a new [`Resolver`] client with the specified list of resolver URLs and an optional `tls` flag.
+/// The `tls` flag can be used to enforce secure connection to the node.
     pub fn new(urls: Option<Vec<Arc<String>>>, tls: bool) -> Self {
         crate::ensure_crypto_provider();
         Self { inner: Arc::new(Inner::new(urls, tls)) }
     }
 
-    /// Obtain a list of URLs in the resolver client. (This function
-    /// returns `None` if the resolver is configured to use public
-    /// node endpoints.)
+/// Obtain a list of URLs in the resolver client. (This function
+/// returns `None` if the resolver is configured to use public
+/// node endpoints.)
     pub fn urls(&self) -> Option<Vec<Arc<String>>> {
         if self.inner.public { None } else { Some(self.inner.urls.clone()) }
     }
 
-    /// Obtain the `tls` flag in the resolver client.
+/// Obtain the `tls` flag in the resolver client.
     pub fn tls(&self) -> bool {
         self.inner.tls
     }
@@ -167,12 +167,12 @@ impl Resolver {
         Err(Error::Custom(format!("Failed to connect: {:?}", errors)))
     }
 
-    /// Obtain a Kaspa p2p [`NodeDescriptor`] from the resolver based on the supplied [`Encoding`] and [`NetworkId`].
+/// Obtain a DNCoin p2p [`NodeDescriptor`] from the resolver based on the supplied [`Encoding`] and [`NetworkId`].
     pub async fn get_node(&self, encoding: Encoding, network_id: NetworkId) -> Result<NodeDescriptor> {
         self.fetch(encoding, network_id).await
     }
 
-    /// Returns a Kaspa wRPC URL from the resolver based on the supplied [`Encoding`] and [`NetworkId`].
+/// Returns a DNCoin wRPC URL from the resolver based on the supplied [`Encoding`] and [`NetworkId`].
     pub async fn get_url(&self, encoding: Encoding, network_id: NetworkId) -> Result<String> {
         let nodes = self.fetch(encoding, network_id).await?;
         Ok(nodes.url.clone())

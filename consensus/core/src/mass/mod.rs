@@ -81,7 +81,7 @@ pub fn transaction_output_estimated_serialized_size(output: &TransactionOutput) 
 /// i.e., how many 100-byte "storage units" it occupies.
 /// The choice of 100 bytes per unit ensures that all standard SPKs have a plurality of 1.
 pub fn utxo_plurality(spk: &ScriptPublicKey, has_covenant_id: bool) -> u64 {
-    /// A constant representing the number of bytes used by the fixed parts of a UTXO.
+/// A constant representing the number of bytes used by the fixed parts of a UTXO.
     const UTXO_CONST_STORAGE: usize =
         32  // outpoint::tx_id
         + 4 // outpoint::index
@@ -100,7 +100,7 @@ pub fn utxo_plurality(spk: &ScriptPublicKey, has_covenant_id: bool) -> u64 {
 }
 
 pub trait UtxoPlurality {
-    /// Returns the UTXO storage plurality for the script public key associated with this object.
+/// Returns the UTXO storage plurality for the script public key associated with this object.
     fn plurality(&self) -> u64;
 }
 
@@ -117,27 +117,27 @@ impl UtxoPlurality for TransactionOutput {
 }
 
 /// An abstract UTXO storage cell.
-///
+/// 
 /// # Plurality
-///
+/// 
 /// Each `UtxoCell` now has a `plurality` field reflecting how many 100-byte "storage units"
 /// this UTXO effectively occupies. This generalizes KIP-0009 to support UTXOs with
 /// script public keys larger than the standard 33-byte limit. For a UTXO of byte-size
 /// `entry.size`, we define:
-///
+/// 
 /// ```ignore
 /// p := ceil(entry.size / UTXO_UNIT)
 /// ```
-///
+/// 
 /// Conceptually, we treat a large UTXO as `p` sub-entries each holding `entry.amount / p`,
 /// preserving the total locked amount but increasing the "count" proportionally to script size.
-///
+/// 
 /// Refer to the KIP-0009 specification for more details.
 #[derive(Clone, Copy)]
 pub struct UtxoCell {
-    /// The plurality (number of "storage units") for this UTXO
+/// The plurality (number of "storage units") for this UTXO
     pub plurality: u64,
-    /// The amount of KAS (in sompis) locked in this UTXO
+/// The amount of KAS (in sompis) locked in this UTXO
     pub amount: u64,
 }
 
@@ -161,10 +161,10 @@ impl From<&TransactionOutput> for UtxoCell {
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct NonContextualMasses {
-    /// Compute mass
+/// Compute mass
     pub compute_mass: u64,
 
-    /// Transient storage mass
+/// Transient storage mass
     pub transient_mass: u64,
 }
 
@@ -173,10 +173,10 @@ impl NonContextualMasses {
         Self { compute_mass, transient_mass }
     }
 
-    /// Returns the normalized maximum mass for non-contextual dimensions only.
-    /// The result is in units of `cofactors.reference` (= compute limit).
-    ///
-    /// Relies on floating-point ceiling math from the standard library.
+/// Returns the normalized maximum mass for non-contextual dimensions only.
+/// The result is in units of `cofactors.reference` (= compute limit).
+/// ///
+/// Relies on floating-point ceiling math from the standard library.
     #[cfg(feature = "std")]
     pub fn normalized_max(&self, cofactors: &MassCofactors) -> u64 {
         // Compute mass is already in the reference scale (compute limit).
@@ -185,7 +185,7 @@ impl NonContextualMasses {
         c.max(t)
     }
 
-    /// Returns transient mass normalized to the compute-mass scale.
+/// Returns transient mass normalized to the compute-mass scale.
     #[cfg(feature = "std")]
     pub fn normalized_transient(&self, cofactors: &MassCofactors) -> u64 {
         (self.transient_mass as f64 * cofactors.transient).ceil() as u64
@@ -215,20 +215,20 @@ pub struct BlockLaneLimits {
 }
 
 impl BlockMassLimits {
-    /// Create limits with the same value for all dimensions.
+/// Create limits with the same value for all dimensions.
     #[inline]
     pub const fn with_shared_limit(limit: u64) -> Self {
         Self { storage: limit, compute: limit, transient: limit }
     }
 
-    /// Returns the mass cofactors derived from these limits.
+/// Returns the mass cofactors derived from these limits.
     #[inline]
     pub const fn cofactors(&self) -> MassCofactors {
         MassCofactors::new(self)
     }
 
-    /// Returns the normalized block mass reference value (= compute limit).
-    /// All normalized masses should be compared against this value.
+/// Returns the normalized block mass reference value (= compute limit).
+/// All normalized masses should be compared against this value.
     #[inline]
     pub const fn reference(&self) -> u64 {
         self.compute
@@ -236,15 +236,15 @@ impl BlockMassLimits {
 }
 
 /// Per-dimension floating-point scaling factors for normalizing masses to compute-mass scale.
-///
+/// 
 /// Given per-dimension block mass limits (L_s, L_c, L_t), normalization maps all
 /// dimensions to the compute limit scale:
 ///   cofactor_i = L_compute / L_i
 ///   reference  = L_compute
-///
+/// 
 /// A normalized mass `ceil(m_i * cofactor_i)` is in compute-mass units and can be
 /// compared directly against `reference` as the block mass limit.
-///
+/// 
 /// When all limits are equal, all cofactors = 1.0, reference = L.
 /// Cofactors can be less than 1 (dimension has a larger limit than compute)
 /// or greater than 1 (dimension has a smaller limit than compute).
@@ -252,7 +252,7 @@ impl BlockMassLimits {
 pub struct MassCofactors {
     pub storage: f64,
     pub transient: f64,
-    /// The normalized block mass limit (= compute limit)
+/// The normalized block mass limit (= compute limit)
     pub reference: u64,
 }
 
@@ -265,7 +265,7 @@ impl MassCofactors {
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct ContextualMasses {
-    /// Persistent storage mass
+/// Persistent storage mass
     pub storage_mass: u64,
 }
 
@@ -313,12 +313,12 @@ impl Mass {
         Self { non_contextual, contextual }
     }
 
-    /// Returns the normalized maximum mass, scaling each dimension by its f64 cofactor
-    /// (with ceiling) to compute-mass scale.
-    /// The result is in units of `cofactors.reference` (= compute limit).
-    /// When all limits are equal, all cofactors are 1.0 and this reduces to `max(storage, compute, transient)`.
-    ///
-    /// Relies on floating-point ceiling math from the standard library.
+/// Returns the normalized maximum mass, scaling each dimension by its f64 cofactor
+/// (with ceiling) to compute-mass scale.
+/// The result is in units of `cofactors.reference` (= compute limit).
+/// When all limits are equal, all cofactors are 1.0 and this reduces to `max(storage, compute, transient)`.
+/// ///
+/// Relies on floating-point ceiling math from the standard library.
     #[cfg(feature = "std")]
     pub fn normalized_max(&self, cofactors: &MassCofactors) -> u64 {
         let s = (self.contextual.storage_mass as f64 * cofactors.storage).ceil() as u64;
@@ -350,9 +350,9 @@ impl MassCalculator {
         }
     }
 
-    /// Calculates the non-contextual masses for this transaction (i.e., masses which can be calculated from
-    /// the transaction alone). These include compute and transient storage masses of this transaction. This
-    /// does not include the persistent storage mass calculation below which requires full UTXO context
+/// Calculates the non-contextual masses for this transaction (i.e., masses which can be calculated from
+/// the transaction alone). These include compute and transient storage masses of this transaction. This
+/// does not include the persistent storage mass calculation below which requires full UTXO context
     pub fn calc_non_contextual_masses(&self, tx: &Transaction) -> NonContextualMasses {
         if tx.is_coinbase() {
             return NonContextualMasses::new(0, 0);
@@ -390,12 +390,12 @@ impl MassCalculator {
         NonContextualMasses::new(compute_mass, transient_mass)
     }
 
-    /// Calculates the contextual masses for this populated transaction.
-    /// Assumptions which must be verified before this call:
-    ///     1. All output values are non-zero
-    ///     2. At least one input (unless coinbase)
-    ///
-    /// Otherwise this function should never fail.
+/// Calculates the contextual masses for this populated transaction.
+/// Assumptions which must be verified before this call:
+///     1. All output values are non-zero
+///     2. At least one input (unless coinbase)
+/// ///
+/// Otherwise this function should never fail.
     pub fn calc_contextual_masses(&self, tx: &impl VerifiableTransaction) -> Option<ContextualMasses> {
         calc_storage_mass(
             tx.is_coinbase(),
@@ -408,53 +408,53 @@ impl MassCalculator {
 }
 
 /// Calculates the storage mass (KIP-0009) for a given set of inputs and outputs.
-///
+/// 
 /// This function has been generalized for UTXO entries that may exceed
 /// the max standard 33-byte script public key size. Each `UtxoCell::plurality` indicates
 /// how many 100-byte "storage units" that UTXO occupies.
-///
+/// 
 /// # Formula Overview
-///
+/// 
 /// The core formula is:
-///
+/// 
 /// ```ignore
 ///     max(0, C · (|O| / H(O) - |I| / A(I)))
 /// ```
-///
+/// 
 /// where:
-///
+/// 
 /// - `C` is the storage mass parameter (`storm_param`).
 /// - `|O|` and `|I|` are the total pluralities of outputs and inputs, respectively.
 /// - `H(O)` is the harmonic mean of the outputs' amounts, generalized to account for per-UTXO
 ///   `plurality`.
-///
+/// 
 ///   In standard KIP-0009, one has:
-///
+/// 
 ///   ```ignore
 ///   |O| / H(O) = Σ (1 / o)
 ///   ```
-///
+/// 
 ///   Here, each UTXO that occupies `p` storage units is treated as `p` sub-entries,
 ///   each holding `amount / p`. This effectively converts `1 / o` into `p^2 / amount`.
 ///   Consequently, the code accumulates:
-///
+/// 
 ///   ```ignore
 ///   Σ [C · p(o)^2 / amount(o)]
 ///   ```
-///
+/// 
 /// - `A(I)` is the arithmetic mean of the inputs' amounts, similarly scaled by `|I|`,
 ///   while the sum of amounts remains unchanged.
-///
+/// 
 /// Under the “relaxed formula” conditions (`|O| = 1`, `|I| = 1`, or `|O| = |I| = 2`),
 /// we compute the harmonic mean for inputs as well; otherwise, we use the arithmetic
 /// approach for inputs.
-///
+/// 
 /// Refer to KIP-0009 for more details.
-///
+/// 
 /// Assumptions which must be verified before this call:
 ///   1. All input/output values are non-zero
 ///   2. At least one input (unless coinbase)
-///
+/// 
 /// If these assumptions hold, this function should never fail. A `None` return
 /// indicates that the mass is incomputable and can be considered too high.
 pub fn calc_storage_mass(
@@ -588,32 +588,32 @@ mod tests {
 
     #[derive(Debug)]
     struct PluralityTestCase {
-        /// Test name
+///     /// Test name
         name: &'static str,
 
-        /// Amounts for the first transaction's inputs
+///     /// Amounts for the first transaction's inputs
         inputs_tx1: &'static [u64],
-        /// Amounts for the first transaction's outputs
+///     /// Amounts for the first transaction's outputs
         outputs_tx1: &'static [u64],
 
-        /// Amounts for the second transaction's inputs
+///     /// Amounts for the second transaction's inputs
         inputs_tx2: &'static [u64],
-        /// Amounts for the second transaction's outputs
+///     /// Amounts for the second transaction's outputs
         outputs_tx2: &'static [u64],
 
-        /// (Optional) index of the input/output in tx2 whose script we want to override
+///     /// (Optional) index of the input/output in tx2 whose script we want to override
         plurality_index: Option<usize>,
-        /// Desired plurality for that UTXO's script
+///     /// Desired plurality for that UTXO's script
         desired_plurality: Option<u64>,
-        /// Whether to override an output and not an input
+///     /// Whether to override an output and not an input
         override_output: bool,
 
-        /// Mass calculator parameters
+///     /// Mass calculator parameters
         storage_mass_parameter: u64,
     }
 
     impl PluralityTestCase {
-        /// Runs the test and asserts that the masses are equal
+///     /// Runs the test and asserts that the masses are equal
         fn run(&self) {
             // Sanity
             assert!(
@@ -760,8 +760,8 @@ mod tests {
         }
     }
 
-    /// ScriptPublicKey generator that yields a script with length adjusted
-    /// to match `desired_plurality`.
+/// ScriptPublicKey generator that yields a script with length adjusted
+/// to match `desired_plurality`.
     fn generate_script_for_plurality(desired_plurality: u64) -> ScriptPublicKey {
         let required_script_len = ((desired_plurality - 1) * UTXO_UNIT_SIZE) as usize;
         ScriptPublicKey::from_vec(0, vec![1; required_script_len])

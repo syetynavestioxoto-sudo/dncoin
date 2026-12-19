@@ -387,11 +387,11 @@ async fn bench_bbt_latency_2() {
 }
 
 /// Benchmark measuring KIP-21 SMT overhead — every tx gets a unique lane.
-///
+/// 
 /// The miner picks txs from the mempool, so lanes-per-block = txs-per-block
 /// (typically ~300 TPB from baseline). This measures the case where
 /// each level draws transactions from a fixed-size random lane pool.
-///
+/// 
 /// Run with:
 /// `cargo test --release --package kaspa-testing-integration --lib --features devnet-prealloc -- mempool_benchmarks::bench_bbt_latency_lanes --exact --nocapture --ignored`
 #[tokio::test]

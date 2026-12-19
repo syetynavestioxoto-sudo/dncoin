@@ -119,10 +119,10 @@ mod tests {
         assert_eq!(decoded, expected);
     }
 
-    /// Pre-Toccata `UtxoDiff` bytes cannot be decoded directly through post-Toccata
-    /// `UtxoDiff`: the EOF-tolerance trick on `UtxoEntry` does not compose inside a
-    /// `HashMap`, so the read fails. The DB access layer dispatches through
-    /// `PreToccataUtxoDiff` and converts via `From`. Test mirrors that path.
+/// Pre-Toccata `UtxoDiff` bytes cannot be decoded directly through post-Toccata
+/// `UtxoDiff`: the EOF-tolerance trick on `UtxoEntry` does not compose inside a
+/// `HashMap`, so the read fails. The DB access layer dispatches through
+/// `PreToccataUtxoDiff` and converts via `From`. Test mirrors that path.
     #[test]
     fn pre_toccata_diff_via_shadow_yields_post_toccata() {
         let mut diff = PreToccataUtxoDiff { add: HashMap::default(), remove: HashMap::default() };

@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use std::io::{Read, Write};
 use workflow_serializer::prelude::*;
 
-/// Represents the ID of a Kaspa transaction
+/// Represents the ID of a DNCoin transaction
 pub type RpcTransactionId = TransactionId;
 
 pub type RpcScriptVec = ScriptVec;
@@ -92,7 +92,7 @@ impl Deserializer for RpcUtxoEntry {
     }
 }
 
-/// Represents a Kaspa transaction outpoint
+/// Represents a DNCoin transaction outpoint
 #[derive(Eq, Hash, PartialEq, Debug, Copy, Clone, Serialize, Deserialize, BorshSerialize, BorshDeserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcTransactionOutpoint {
@@ -145,7 +145,7 @@ impl Deserializer for RpcTransactionOutpoint {
     }
 }
 
-/// Represents a Kaspa transaction input
+/// Represents a DNCoin transaction input
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcTransactionInput {
@@ -219,7 +219,7 @@ impl Deserializer for RpcTransactionInput {
     }
 }
 
-/// Represent Kaspa transaction input verbose data
+/// Represent DNCoin transaction input verbose data
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcTransactionInputVerboseData {}
@@ -238,7 +238,7 @@ impl Deserializer for RpcTransactionInputVerboseData {
     }
 }
 
-/// Represents a Kaspad transaction output
+/// Represents a DNCoind transaction output
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcTransactionOutput {
@@ -334,7 +334,7 @@ impl Deserializer for RpcCovenantBinding {
     }
 }
 
-/// Represent Kaspa transaction output verbose data
+/// Represent DNCoin transaction output verbose data
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcTransactionOutputVerboseData {
@@ -362,7 +362,7 @@ impl Deserializer for RpcTransactionOutputVerboseData {
     }
 }
 
-/// Represents a Kaspa transaction
+/// Represents a DNCoin transaction
 #[derive(Clone)]
 pub struct RpcTransaction {
     pub version: u16,
@@ -609,7 +609,7 @@ mod rpc_transaction_json_tests {
     }
 }
 
-/// Represent Kaspa transaction verbose data
+/// Represent DNCoin transaction verbose data
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcTransactionVerboseData {

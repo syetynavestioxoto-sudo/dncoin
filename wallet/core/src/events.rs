@@ -35,13 +35,13 @@ pub enum SyncState {
         total: u64,
     },
     UtxoResync,
-    /// General cases when the node is waiting
-    /// for information from peers or waiting to
-    /// connect to peers.
+/// General cases when the node is waiting
+/// for information from peers or waiting to
+/// connect to peers.
     NotSynced,
-    /// Node is fully synced with the network.
+/// Node is fully synced with the network.
     Synced,
-    /// Node is importing the pruning point SMT state.
+/// Node is importing the pruning point SMT state.
     SmtSync {
         processed: u64,
         total: u64,
@@ -60,44 +60,44 @@ impl SyncState {
 #[serde(tag = "type", content = "data")]
 pub enum Events {
     WalletPing,
-    /// Successful RPC connection
+/// Successful RPC connection
     #[serde(rename_all = "camelCase")]
     Connect {
         network_id: NetworkId,
-        /// Node RPC url on which connection
-        /// has been established
+///     /// Node RPC url on which connection
+///     /// has been established
         url: Option<String>,
     },
-    /// RPC disconnection
+/// RPC disconnection
     #[serde(rename_all = "camelCase")]
     Disconnect {
         network_id: NetworkId,
         url: Option<String>,
     },
-    /// A special event emitted if the connected node
-    /// does not have UTXO index enabled
+/// A special event emitted if the connected node
+/// does not have UTXO index enabled
     UtxoIndexNotEnabled {
-        /// Node RPC url on which connection
-        /// has been established
+///     /// Node RPC url on which connection
+///     /// has been established
         url: Option<String>,
     },
-    /// [`SyncState`] notification posted
-    /// when the node sync state changes
+/// [`SyncState`] notification posted
+/// when the node sync state changes
     #[serde(rename_all = "camelCase")]
     SyncState {
         sync_state: SyncState,
     },
-    /// Emitted on wallet enumerate response
+/// Emitted on wallet enumerate response
     #[serde(rename_all = "camelCase")]
     WalletList {
         wallet_descriptors: Vec<WalletDescriptor>,
     },
-    /// Emitted after the wallet has loaded and
-    /// contains anti-phishing 'hint' set by the user.
+/// Emitted after the wallet has loaded and
+/// contains anti-phishing 'hint' set by the user.
     WalletHint {
         hint: Option<Hint>,
     },
-    /// Wallet has opened
+/// Wallet has opened
     #[serde(rename_all = "camelCase")]
     WalletOpen {
         wallet_descriptor: Option<WalletDescriptor>,
@@ -108,126 +108,126 @@ pub enum Events {
         wallet_descriptor: WalletDescriptor,
         storage_descriptor: StorageDescriptor,
     },
-    /// Wallet reload initiated (development only)
+/// Wallet reload initiated (development only)
     #[serde(rename_all = "camelCase")]
     WalletReload {
         wallet_descriptor: Option<WalletDescriptor>,
         account_descriptors: Option<Vec<AccountDescriptor>>,
     },
-    /// Wallet open failure
+/// Wallet open failure
     WalletError {
         message: String,
     },
-    /// Wallet has been closed
+/// Wallet has been closed
     WalletClose,
     #[serde(rename_all = "camelCase")]
     PrvKeyDataCreate {
         prv_key_data_info: PrvKeyDataInfo,
     },
-    /// Accounts have been activated
+/// Accounts have been activated
     AccountActivation {
         ids: Vec<AccountId>,
     },
-    /// Accounts have been deactivated
+/// Accounts have been deactivated
     AccountDeactivation {
         ids: Vec<AccountId>,
     },
-    /// Account selection change (`None` if no account is selected)
+/// Account selection change (`None` if no account is selected)
     AccountSelection {
         id: Option<AccountId>,
     },
-    /// Account has been created
+/// Account has been created
     #[serde(rename_all = "camelCase")]
     AccountCreate {
         account_descriptor: AccountDescriptor,
     },
-    /// Account has been changed
-    /// (emitted on new address generation)
+/// Account has been changed
+/// (emitted on new address generation)
     #[serde(rename_all = "camelCase")]
     AccountUpdate {
         account_descriptor: AccountDescriptor,
     },
-    /// Emitted after successful RPC connection
-    /// after the initial state negotiation.
+/// Emitted after successful RPC connection
+/// after the initial state negotiation.
     #[serde(rename_all = "camelCase")]
     ServerStatus {
         network_id: NetworkId,
         server_version: String,
         is_synced: bool,
-        /// Node RPC url on which connection
-        /// has been established
+///     /// Node RPC url on which connection
+///     /// has been established
         url: Option<String>,
     },
 
-    /// Successful start of [`UtxoProcessor`].
-    /// This event signifies that the application can
-    /// start interfacing with the UTXO processor.
+/// Successful start of [`UtxoProcessor`].
+/// This event signifies that the application can
+/// start interfacing with the UTXO processor.
     UtxoProcStart,
-    /// [`UtxoProcessor`] has shut down.
+/// [`UtxoProcessor`] has shut down.
     UtxoProcStop,
-    /// Occurs when UtxoProcessor has failed to connect to the node
-    /// for an unknown reason. Can also occur during general unexpected
-    /// UtxoProcessor processing errors, such as node disconnection
-    /// then submitting an outgoing transaction. This is a general
-    /// error trap for logging purposes and is safe to ignore.
+/// Occurs when UtxoProcessor has failed to connect to the node
+/// for an unknown reason. Can also occur during general unexpected
+/// UtxoProcessor processing errors, such as node disconnection
+/// then submitting an outgoing transaction. This is a general
+/// error trap for logging purposes and is safe to ignore.
     UtxoProcError {
         message: String,
     },
-    /// DAA score change
+/// DAA score change
     #[serde(rename_all = "camelCase")]
     DaaScoreChange {
         current_daa_score: u64,
     },
-    /// New incoming pending UTXO/transaction
+/// New incoming pending UTXO/transaction
     Pending {
         record: TransactionRecord,
     },
-    /// Pending UTXO has been removed (reorg)
+/// Pending UTXO has been removed (reorg)
     Reorg {
         record: TransactionRecord,
     },
-    /// Coinbase stasis UTXO has been removed (reorg)
-    /// NOTE: These transactions should be ignored by clients.
+/// Coinbase stasis UTXO has been removed (reorg)
+/// NOTE: These transactions should be ignored by clients.
     Stasis {
         record: TransactionRecord,
     },
-    /// Transaction has been confirmed
+/// Transaction has been confirmed
     Maturity {
         record: TransactionRecord,
     },
-    /// Emitted when a transaction has been discovered
-    /// during the UTXO scan. This event is generated
-    /// when a runtime [`Account`]
-    /// initiates address monitoring and performs
-    /// an initial scan of the UTXO set.
-    ///
-    /// This event is emitted when UTXOs are
-    /// registered with the UtxoContext using the
-    /// [`UtxoContext::extend_from_scan()`](UtxoContext::extend_from_scan) method.
-    ///
-    /// NOTE: if using runtime [`Wallet`],
-    /// the wallet will not emit this event if it detects
-    /// that the transaction already exist in its transaction
-    /// record set. If it doesn't, the wallet will create
-    /// such record and emit this event only once. These
-    /// transactions will be subsequently available when
-    /// accessing the wallet's transaction record set.
-    /// (i.e. when using runtime Wallet, this event can be
-    /// ignored and transaction record can be accessed from
-    /// the transaction history instead).
+/// Emitted when a transaction has been discovered
+/// during the UTXO scan. This event is generated
+/// when a runtime [`Account`]
+/// initiates address monitoring and performs
+/// an initial scan of the UTXO set.
+/// ///
+/// This event is emitted when UTXOs are
+/// registered with the UtxoContext using the
+/// [`UtxoContext::extend_from_scan()`](UtxoContext::extend_from_scan) method.
+/// ///
+/// NOTE: if using runtime [`Wallet`],
+/// the wallet will not emit this event if it detects
+/// that the transaction already exist in its transaction
+/// record set. If it doesn't, the wallet will create
+/// such record and emit this event only once. These
+/// transactions will be subsequently available when
+/// accessing the wallet's transaction record set.
+/// (i.e. when using runtime Wallet, this event can be
+/// ignored and transaction record can be accessed from
+/// the transaction history instead).
     Discovery {
         record: TransactionRecord,
     },
-    /// UtxoContext (Account) balance update. Emitted for each
-    /// balance change within the UtxoContext.
+/// UtxoContext (Account) balance update. Emitted for each
+/// balance change within the UtxoContext.
     Balance {
         balance: Option<Balance>,
-        /// If UtxoContext is bound to a Runtime Account, this
-        /// field will contain the account id. Otherwise, it will
-        /// contain a developer-assigned internal id.
+///     /// If UtxoContext is bound to a Runtime Account, this
+///     /// field will contain the account id. Otherwise, it will
+///     /// contain a developer-assigned internal id.
         id: UtxoContextId,
     },
-    /// Periodic metrics updates (on-request)
+/// Periodic metrics updates (on-request)
     #[serde(rename_all = "camelCase")]
     Metrics {
         network_id: NetworkId,
@@ -240,8 +240,8 @@ pub enum Events {
         normal: FeeRateEstimateBucket,
         low: FeeRateEstimateBucket,
     },
-    /// A general wallet framework error, emitted when an unexpected
-    /// error occurs within the wallet framework.
+/// A general wallet framework error, emitted when an unexpected
+/// error occurs within the wallet framework.
     Error {
         message: String,
     },
@@ -264,12 +264,12 @@ impl Events {
     }
 }
 
-///
+/// 
 /// Event kind representing [`Events`] variant.
 /// Used primarily by WASM bindings to identify event types
 /// by their string representation. Can be obtained from the
 /// event via [`Events::kind()`].
-///
+/// 
 #[derive(Clone, Copy, Debug, Serialize, Eq, PartialEq, Hash)]
 #[serde(rename_all = "kebab-case")]
 pub enum EventKind {

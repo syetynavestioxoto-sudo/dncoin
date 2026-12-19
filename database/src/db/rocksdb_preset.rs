@@ -14,31 +14,31 @@ const LOWIO_MIN_MEM_BUDGET: usize = 256 * 1024 * 1024;
 /// Available RocksDB configuration presets
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum RocksDbPreset {
-    /// Default configuration - balanced for general use on SSD/NVMe
-    /// - 64MB write buffer
-    /// - Standard compression
-    /// - Optimized for fast storage
+/// Default configuration - balanced for general use on SSD/NVMe
+/// - 64MB write buffer
+/// - Standard compression
+/// - Optimized for fast storage
     #[default]
     Default,
 
-    /// HDD configuration - optimized for hard disk drives
-    /// - 256MB write buffer (4x default)
-    /// - Aggressive compression (LZ4 + ZSTD)
-    /// - BlobDB enabled for large values
-    /// - Rate limiting to prevent I/O spikes
-    /// - Optimized for sequential writes and reduced write amplification
-    ///
-    /// Recommended for archival nodes on HDD storage.
+/// HDD configuration - optimized for hard disk drives
+/// - 256MB write buffer (4x default)
+/// - Aggressive compression (LZ4 + ZSTD)
+/// - BlobDB enabled for large values
+/// - Rate limiting to prevent I/O spikes
+/// - Optimized for sequential writes and reduced write amplification
+/// ///
+/// Recommended for archival nodes on HDD storage.
     Hdd,
 
-    /// Low-IO configuration - far fewer disk writes for a bit more RAM
-    /// - 4x256MB write buffers (scaled down by --ram-scale)
-    /// - ZSTD level 1 on all levels
-    /// - BlobDB (LZ4) for large values
-    /// - 1GB block cache, Bloom filters, partitioned indexes
-    /// - No rate limiting
-    ///
-    /// Recommended for pruned nodes.
+/// Low-IO configuration - far fewer disk writes for a bit more RAM
+/// - 4x256MB write buffers (scaled down by --ram-scale)
+/// - ZSTD level 1 on all levels
+/// - BlobDB (LZ4) for large values
+/// - 1GB block cache, Bloom filters, partitioned indexes
+/// - No rate limiting
+/// ///
+/// Recommended for pruned nodes.
     LowIo,
 }
 
@@ -66,12 +66,12 @@ impl std::fmt::Display for RocksDbPreset {
 }
 
 impl RocksDbPreset {
-    /// Apply the preset configuration to RocksDB options
-    ///
-    /// # Arguments
-    /// * `opts` - RocksDB options to configure
-    /// * `parallelism` - Number of background threads
-    /// * `mem_budget` - Memtable budget, four write buffers (Default and LowIo, HDD uses fixed 256MB)
+/// Apply the preset configuration to RocksDB options
+/// ///
+/// # Arguments
+/// * `opts` - RocksDB options to configure
+/// * `parallelism` - Number of background threads
+/// * `mem_budget` - Memtable budget, four write buffers (Default and LowIo, HDD uses fixed 256MB)
     pub fn apply_to_options(&self, opts: &mut Options, parallelism: usize, mem_budget: usize, cache_budget: Option<usize>) {
         match self {
             Self::Default => self.apply_default(opts, parallelism, mem_budget),
@@ -80,7 +80,7 @@ impl RocksDbPreset {
         }
     }
 
-    /// Apply default preset configuration
+/// Apply default preset configuration
     fn apply_default(&self, opts: &mut Options, parallelism: usize, mem_budget: usize) {
         if parallelism > 1 {
             opts.increase_parallelism(parallelism as i32);
@@ -90,7 +90,7 @@ impl RocksDbPreset {
         opts.optimize_level_style_compaction(mem_budget);
     }
 
-    /// Apply HDD preset configuration (HDD-optimized settings)
+/// Apply HDD preset configuration (HDD-optimized settings)
     fn apply_hdd(&self, opts: &mut Options, parallelism: usize, cache_budget: Option<usize>) {
         if parallelism > 1 {
             opts.increase_parallelism(parallelism as i32);
@@ -186,7 +186,7 @@ impl RocksDbPreset {
         opts.set_blob_compaction_readahead_size(8 * 1024 * 1024); // 8 MB blob readahead
     }
 
-    /// Apply low-IO preset configuration
+/// Apply low-IO preset configuration
     fn apply_lowio(&self, opts: &mut Options, parallelism: usize, mem_budget: usize, cache_budget: Option<usize>) {
         use rocksdb::{BlockBasedIndexType, BlockBasedOptions, Cache, DBCompressionType};
 
@@ -228,7 +228,7 @@ impl RocksDbPreset {
         opts.set_blob_gc_force_threshold(0.75);
     }
 
-    /// Get a human-readable description of the preset
+/// Get a human-readable description of the preset
     pub fn description(&self) -> &'static str {
         match self {
             Self::Default => "Default preset - balanced for SSD/NVMe (64MB write buffer, standard compression)",
@@ -241,7 +241,7 @@ impl RocksDbPreset {
         }
     }
 
-    /// Get the recommended use case for this preset
+/// Get the recommended use case for this preset
     pub fn use_case(&self) -> &'static str {
         match self {
             Self::Default => "General purpose nodes on SSD/NVMe storage",
@@ -250,7 +250,7 @@ impl RocksDbPreset {
         }
     }
 
-    /// Memtable budget for the given `--ram-scale`
+/// Memtable budget for the given `--ram-scale`
     pub fn mem_budget(&self, ram_scale: f64) -> usize {
         match self {
             Self::LowIo => ((LOWIO_MEM_BUDGET as f64 * ram_scale) as usize).clamp(LOWIO_MIN_MEM_BUDGET, LOWIO_MEM_BUDGET),
@@ -258,7 +258,7 @@ impl RocksDbPreset {
         }
     }
 
-    /// Get memory requirements for this preset
+/// Get memory requirements for this preset
     pub fn memory_requirements(&self) -> &'static str {
         match self {
             Self::Default => "16GB minimum, 32GB recommended, scales with --ram-scale",

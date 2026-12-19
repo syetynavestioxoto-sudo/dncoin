@@ -13,34 +13,34 @@ extern "C" {
     pub type ISompiToKaspa;
 }
 
-/// Convert a Kaspa string to Sompi represented by bigint.
+/// Convert a DNCoin string to Sompi represented by bigint.
 /// This function provides correct precision handling and
 /// can be used to parse user input.
 /// @category Wallet SDK
 #[wasm_bindgen(js_name = "kaspaToSompi")]
-pub fn kaspa_to_sompi(kaspa: String) -> Option<BigInt> {
+pub fn kaspa_to_sompi(dnc: String) -> Option<BigInt> {
     crate::utils::try_kaspa_str_to_sompi(kaspa).ok().flatten().map(Into::into)
 }
 
-///
-/// Convert Sompi to a string representation of the amount in Kaspa.
-///
+/// 
+/// Convert Sompi to a string representation of the amount in DNCoin.
+/// 
 /// @category Wallet SDK
-///
-#[wasm_bindgen(js_name = "sompiToKaspaString")]
+/// 
+#[wasm_bindgen(js_name = "sompiToDNCoinString")]
 pub fn sompi_to_kaspa_string(sompi: ISompiToKaspa) -> Result<String> {
     let sompi = sompi.try_as_u64()?;
     Ok(crate::utils::sompi_to_kaspa_string(sompi))
 }
 
-///
-/// Format a Sompi amount to a string representation of the amount in Kaspa with a suffix
+/// 
+/// Format a Sompi amount to a string representation of the amount in DNCoin with a suffix
 /// based on the network type (e.g. `KAS` for mainnet, `TKAS` for testnet,
 /// `SKAS` for simnet, `DKAS` for devnet).
-///
+/// 
 /// @category Wallet SDK
-///
-#[wasm_bindgen(js_name = "sompiToKaspaStringWithSuffix")]
+/// 
+#[wasm_bindgen(js_name = "sompiToDNCoinStringWithSuffix")]
 pub fn sompi_to_kaspa_string_with_suffix(sompi: ISompiToKaspa, network: &NetworkTypeT) -> Result<String> {
     let sompi = sompi.try_as_u64()?;
     let network_type = NetworkType::try_from(network)?;

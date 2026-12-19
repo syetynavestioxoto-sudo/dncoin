@@ -19,7 +19,7 @@ pub trait ConnectionInitializer: Sync + Send {
     async fn initialize_connection(&self, new_router: Arc<Router>) -> Result<(), ProtocolError>;
 }
 
-/// The main object to create for managing a fully-fledged Kaspa P2P peer
+/// The main object to create for managing a fully-fledged DNCoin P2P peer
 pub struct Adaptor {
     //
     // Internal design & resource management: management of active peers was extracted to the `Hub` object
@@ -30,13 +30,13 @@ pub struct Adaptor {
     // - Hub event loop (`Hub::start_event_loop`) exits because all senders were dropped
     // - `self.hub` is dropped
     //
-    /// If a server was started, it will get cleaned up when this sender is dropped or invoked
+/// If a server was started, it will get cleaned up when this sender is dropped or invoked
     _server_termination: Option<OneshotSender<()>>,
 
-    /// An object for creating new outbound connections as well as handling new connections coming from a server
+/// An object for creating new outbound connections as well as handling new connections coming from a server
     connection_handler: ConnectionHandler,
 
-    /// An object for managing a list of active routers (peers), and allowing them to indirectly interact
+/// An object for managing a list of active routers (peers), and allowing them to indirectly interact
     hub: Hub,
 }
 
@@ -45,7 +45,7 @@ impl Adaptor {
         Self { _server_termination: server_termination, connection_handler, hub }
     }
 
-    /// Creates a P2P adaptor with only client-side support. Typical Kaspa nodes should use `Adaptor::bidirectional`
+/// Creates a P2P adaptor with only client-side support. Typical DNCoin nodes should use `Adaptor::bidirectional`
     pub fn client_only(hub: Hub, initializer: Arc<dyn ConnectionInitializer>, counters: Arc<TowerConnectionCounters>) -> Arc<Self> {
         let (hub_sender, hub_receiver) = mpsc_channel(Self::hub_channel_size());
         let connection_handler = ConnectionHandler::new(hub_sender, initializer, counters);
@@ -54,7 +54,7 @@ impl Adaptor {
         adaptor
     }
 
-    /// Creates a bidirectional P2P adaptor with a server serving at `serve_address` and with client support
+/// Creates a bidirectional P2P adaptor with a server serving at `serve_address` and with client support
     pub fn bidirectional(
         serve_address: NetAddress,
         hub: Hub,
@@ -69,12 +69,12 @@ impl Adaptor {
         Ok(adaptor)
     }
 
-    /// Connect to a new peer (no retries)
+/// Connect to a new peer (no retries)
     pub async fn connect_peer(&self, peer_address: String) -> Result<PeerKey, ConnectionError> {
         self.connection_handler.connect_with_retry(peer_address, 1, Default::default()).await.map(|r| r.key())
     }
 
-    /// Connect to a new peer (with params controlling retry behavior)
+/// Connect to a new peer (with params controlling retry behavior)
     pub async fn connect_peer_with_retries(
         &self,
         peer_address: String,
@@ -84,7 +84,7 @@ impl Adaptor {
         self.connection_handler.connect_with_retry(peer_address, retry_attempts, retry_interval).await.map(|r| r.key())
     }
 
-    /// Terminates all peers and cleans up any additional async resources
+/// Terminates all peers and cleans up any additional async resources
     pub async fn close(&self) {
         self.terminate_all_peers().await;
     }

@@ -9,7 +9,7 @@ pub use rocksdb_preset::RocksDbPreset;
 mod conn_builder;
 mod rocksdb_preset;
 
-/// The DB type used for Kaspad stores
+/// The DB type used for DNCoind stores
 pub struct DB {
     inner: DBWithThreadMode<MultiThreaded>,
     _fd_guard: FDGuard,

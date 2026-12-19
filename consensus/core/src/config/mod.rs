@@ -24,9 +24,9 @@ use {
 /// implicitly de-refed into `Params`
 #[derive(Clone, Debug)]
 pub struct Config {
-    /// Consensus params
+/// Consensus params
     pub params: Params,
-    /// Performance params
+/// Performance params
     pub perf: PerfParams,
 
     //
@@ -34,35 +34,35 @@ pub struct Config {
     //
     pub process_genesis: bool,
 
-    /// Indicates whether this node is an archival node
+/// Indicates whether this node is an archival node
     pub is_archival: bool,
 
-    /// Enable various sanity checks which might be compute-intensive (mostly performed during pruning)
+/// Enable various sanity checks which might be compute-intensive (mostly performed during pruning)
     pub enable_sanity_checks: bool,
 
     // TODO: move non-consensus parameters like utxoindex to a higher scoped Config
-    /// Enable the UTXO index
+/// Enable the UTXO index
     pub utxoindex: bool,
 
-    /// Enable the covenant UTXO index (requires the UTXO index)
+/// Enable the covenant UTXO index (requires the UTXO index)
     pub covenant_index: bool,
 
-    /// Enable RPC commands which affect the state of the node
+/// Enable RPC commands which affect the state of the node
     pub unsafe_rpc: bool,
 
-    /// Allow the node to accept blocks from RPC while not synced
-    /// (required when initiating a new network from genesis)
+/// Allow the node to accept blocks from RPC while not synced
+/// (required when initiating a new network from genesis)
     pub enable_unsynced_mining: bool,
 
-    /// Allow mainnet mining. Until a stable Beta version we keep this option off by default
+/// Allow mainnet mining. Until a stable Beta version we keep this option off by default
     pub enable_mainnet_mining: bool,
 
     pub user_agent_comments: Vec<String>,
 
-    /// User agent admission rules.
+/// User agent admission rules.
     pub user_agent_rules: Vec<String>,
 
-    /// If undefined, sets it to 0.0.0.0
+/// If undefined, sets it to 0.0.0.0
     pub p2p_listen_address: ContextualNetAddress,
 
     pub externalip: Option<NetAddress>,
@@ -74,10 +74,10 @@ pub struct Config {
 
     pub disable_upnp: bool,
 
-    /// A scale factor to apply to memory allocation bounds
+/// A scale factor to apply to memory allocation bounds
     pub ram_scale: f64,
 
-    /// The number of days to keep data for
+/// The number of days to keep data for
     pub retention_period_days: Option<f64>,
 }
 

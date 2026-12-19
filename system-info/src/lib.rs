@@ -8,21 +8,21 @@ use std::{
 
 #[derive(Clone)]
 pub struct SystemInfo {
-    /// unique system (machine) identifier
+/// unique system (machine) identifier
     pub system_id: Option<Vec<u8>>,
-    /// full git commit hash
+/// full git commit hash
     pub git_hash: Option<Vec<u8>>,
-    /// short git commit hash
+/// short git commit hash
     pub git_short_hash: Option<Vec<u8>>,
-    /// crate (workspace) version
+/// crate (workspace) version
     pub version: String,
-    /// number of physical CPU cores
+/// number of physical CPU cores
     pub cpu_physical_cores: u16,
-    /// total system memory in bytes
+/// total system memory in bytes
     pub total_memory: u64,
-    /// file descriptor limit of the current process
+/// file descriptor limit of the current process
     pub fd_limit: u32,
-    /// maximum number of sockets per CPU core
+/// maximum number of sockets per CPU core
     pub proxy_socket_limit_per_cpu_core: Option<u32>,
 }
 
@@ -43,9 +43,9 @@ impl std::fmt::Debug for SystemInfo {
 }
 
 impl SystemInfo {
-    /// Construct a fully populated `SystemInfo`. The caller is required to
-    /// supply the build-time fields (`git_hash`, `git_short_hash`, `version`);
-    /// runtime fields are collected from the OS.
+/// Construct a fully populated `SystemInfo`. The caller is required to
+/// supply the build-time fields (`git_hash`, `git_short_hash`, `version`);
+/// runtime fields are collected from the OS.
     pub fn new(git_hash: Option<Vec<u8>>, git_short_hash: Option<Vec<u8>>, version: String) -> Self {
         let mut system = sysinfo::System::new();
         system.refresh_memory();
@@ -61,7 +61,7 @@ impl SystemInfo {
         }
     }
 
-    /// Obtain a unique system (machine) identifier.
+/// Obtain a unique system (machine) identifier.
     fn try_system_id() -> Option<Vec<u8>> {
         let some_id = if let Ok(mut file) = File::open("/etc/machine-id") {
             // fetch the system id from /etc/machine-id

@@ -70,12 +70,12 @@ pub fn pay_to_script_hash_signature_script_with_flags(
 }
 
 /// Returns the address encoded in a script public key.
-///
+/// 
 /// Notes:
 ///  - This function only works for 'standard' transaction script types.
 ///    Any data such as public keys which are invalid will return the
 ///    `TxScriptError::PubKeyFormat` error.
-///
+/// 
 ///  - In case a ScriptClass is needed by the caller, call `ScriptClass::from(address.version)`
 ///    or use `address.version` directly instead, where address is the successfully
 ///    returned address.
@@ -102,17 +102,17 @@ pub mod test_helpers {
         tx::{Transaction, TransactionInput, TransactionOutpoint, TransactionOutput},
     };
 
-    /// Returns a P2SH script paying to an anyone-can-spend address,
-    /// The second return value is a redeemScript to be used with txscript.pay_to_script_hash_signature_script
+/// Returns a P2SH script paying to an anyone-can-spend address,
+/// The second return value is a redeemScript to be used with txscript.pay_to_script_hash_signature_script
     pub fn op_true_script() -> (ScriptPublicKey, Vec<u8>) {
         let redeem_script = vec![OpTrue];
         let script_public_key = pay_to_script_hash_script(&redeem_script);
         (script_public_key, redeem_script)
     }
 
-    /// Creates a transaction that spends the first output of provided transaction.
-    /// Assumes that the output being spent has opTrueScript as its scriptPublicKey.
-    /// Creates the value of the spent output minus provided `fee` (in sompi).
+/// Creates a transaction that spends the first output of provided transaction.
+/// Assumes that the output being spent has opTrueScript as its scriptPublicKey.
+/// Creates the value of the spent output minus provided `fee` (in sompi).
     pub fn create_transaction(tx_to_spend: &Transaction, fee: u64) -> Transaction {
         let (script_public_key, redeem_script) = op_true_script();
         let signature_script = pay_to_script_hash_signature_script(redeem_script, vec![]).expect("the script is canonical");
@@ -122,13 +122,13 @@ pub mod test_helpers {
         Transaction::new(TX_VERSION, vec![input], vec![output], 0, SUBNETWORK_ID_NATIVE, 0, vec![])
     }
 
-    /// Creates a transaction that spends the outputs of specified indexes (if they exist) of every provided transaction and returns an optional change.
-    /// Assumes that the outputs being spent have opTrueScript as their scriptPublicKey.
-    ///
-    /// If some change is provided, creates two outputs, first one with the value of the spent outputs minus `change`
-    /// and `fee` (in sompi) and second one of `change` amount.
-    ///
-    /// If no change is provided, creates only one output with the value of the spent outputs minus and `fee` (in sompi)
+/// Creates a transaction that spends the outputs of specified indexes (if they exist) of every provided transaction and returns an optional change.
+/// Assumes that the outputs being spent have opTrueScript as their scriptPublicKey.
+/// ///
+/// If some change is provided, creates two outputs, first one with the value of the spent outputs minus `change`
+/// and `fee` (in sompi) and second one of `change` amount.
+/// ///
+/// If no change is provided, creates only one output with the value of the spent outputs minus and `fee` (in sompi)
     pub fn create_transaction_with_change<'a>(
         txs_to_spend: impl Iterator<Item = &'a Transaction>,
         output_indexes: Vec<usize>,
@@ -182,7 +182,7 @@ mod tests {
                     ScriptVec::from_hex("207bc04196f1125e4f2676cd09ed14afb77223b1f62177da5488346323eaa91a69ac").unwrap(),
                 ),
                 prefix: Prefix::Mainnet,
-                expected_address: Ok("kaspa:qpauqsvk7yf9unexwmxsnmg547mhyga37csh0kj53q6xxgl24ydxjsgzthw5j".try_into().unwrap()),
+                expected_address: Ok("dnc:qpauqsvk7yf9unexwmxsnmg547mhyga37csh0kj53q6xxgl24ydxjsgzthw5j".try_into().unwrap()),
             },
             Test {
                 name: "Testnet PubKeyECDSA script and address",
@@ -191,7 +191,7 @@ mod tests {
                     ScriptVec::from_hex("21ba01fc5f4e9d9879599c69a3dafdb835a7255e5f2e934e9322ecd3af190ab0f60eab").unwrap(),
                 ),
                 prefix: Prefix::Testnet,
-                expected_address: Ok("kaspatest:qxaqrlzlf6wes72en3568khahq66wf27tuhfxn5nytkd8tcep2c0vrse6gdmpks".try_into().unwrap()),
+                expected_address: Ok("dnctest:qxaqrlzlf6wes72en3568khahq66wf27tuhfxn5nytkd8tcep2c0vrse6gdmpks".try_into().unwrap()),
             },
             Test {
                 name: "Testnet non standard script",

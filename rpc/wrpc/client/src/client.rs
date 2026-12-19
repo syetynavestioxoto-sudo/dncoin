@@ -52,7 +52,7 @@ struct Inner {
 
 impl Inner {
     pub fn new(encoding: Encoding, url: Option<&str>, resolver: Option<Resolver>, network_id: Option<NetworkId>) -> Result<Inner> {
-        // log_trace!("Kaspa wRPC::{encoding} connecting to: {url}");
+        // log_trace!("DNCoin wRPC::{encoding} connecting to: {url}");
         let rpc_ctl = RpcCtl::with_descriptor(url);
         let wrpc_ctl_multiplexer = Multiplexer::<WrpcCtl>::new();
 
@@ -91,7 +91,7 @@ impl Inner {
                             // log_info!("notification: posting to channel: {notification:?}");
                             notification_sender.send(notification.into_inner()).await?;
                         } else {
-                            log_warn!("WARNING: Kaspa RPC notification is not consumed by user: {:?}", notification.into_inner());
+                            log_warn!("WARNING: DNCoin RPC notification is not consumed by user: {:?}", notification.into_inner());
                         }
                         Ok(())
                     })
@@ -129,14 +129,14 @@ impl Inner {
         *intake = Channel::unbounded();
     }
 
-    /// Start sending notifications of some type to the client.
+/// Start sending notifications of some type to the client.
     async fn start_notify_to_client(&self, scope: Scope) -> RpcResult<()> {
         let _response: Serializable<SubscribeResponse> =
             self.rpc_client.call(RpcApiOps::Subscribe, Serializable(scope)).await.map_err(|err| err.to_string())?;
         Ok(())
     }
 
-    /// Stop sending notifications of some type to the client.
+/// Stop sending notifications of some type to the client.
     async fn stop_notify_to_client(&self, scope: Scope) -> RpcResult<()> {
         let _response: Serializable<UnsubscribeResponse> =
             self.rpc_client.call(RpcApiOps::Unsubscribe, Serializable(scope)).await.map_err(|err| err.to_string())?;
@@ -202,7 +202,7 @@ impl Inner {
 
 impl Debug for Inner {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("KaspaRpcClient")
+        f.debug_struct("DNCoinRpcClient")
             .field("rpc", &"rpc")
             // .field("notification_channel", &self.notification_channel)
             .field("encoding", &self.encoding)
@@ -248,18 +248,18 @@ impl RpcResolver for Inner {
 
 const WRPC_CLIENT: &str = "wrpc-client";
 
-/// # [`KaspaRpcClient`] connects to Kaspa wRPC endpoint via binary Borsh or JSON protocols.
-///
+/// # [`DNCoinRpcClient`] connects to DNCoin wRPC endpoint via binary Borsh or JSON protocols.
+/// 
 /// RpcClient has two ways to interface with the underlying RPC subsystem:
 /// [`Interface`] that has a [`notification()`](Interface::notification)
 /// method to register closures that will be invoked on server-side
 /// notifications and the [`RpcClient::call`] method that allows server-side
 /// async method invocation.
-///
+/// 
 /// The node address can be supplied via a URL or a [`Resolver`] that
 /// can be used to resolve a public node address dynamically. [`Resolver`] can also
 /// be configured to operate against custom node clusters.
-///
+/// 
 #[derive(Clone)]
 pub struct KaspaRpcClient {
     inner: Arc<Inner>,
@@ -267,16 +267,16 @@ pub struct KaspaRpcClient {
 
 impl Debug for KaspaRpcClient {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("KaspaRpcClient").field("url", &self.url()).field("connected", &self.is_connected()).finish()
+        f.debug_struct("DNCoinRpcClient").field("url", &self.url()).field("connected", &self.is_connected()).finish()
     }
 }
 
 impl KaspaRpcClient {
-    /// Create a new `KaspaRpcClient` with the given Encoding, and an optional url or a Resolver.
-    /// Please note that if you pass the url to the constructor, it will force the KaspaRpcClient
-    /// to always use this url.  If you want to have the ability to switch between urls,
-    /// you must pass [`Option::None`] as the `url` argument and then supply your own url to the `connect()`
-    /// function each time you connect.
+/// Create a new `DNCoinRpcClient` with the given Encoding, and an optional url or a Resolver.
+/// Please note that if you pass the url to the constructor, it will force the DNCoinRpcClient
+/// to always use this url.  If you want to have the ability to switch between urls,
+/// you must pass [`Option::None`] as the `url` argument and then supply your own url to the `connect()`
+/// function each time you connect.
     pub fn new(
         encoding: Encoding,
         url: Option<&str>,
@@ -290,7 +290,7 @@ impl KaspaRpcClient {
         //     Self::new_with_args(encoding, NotificationMode::Direct, url, subscription_context)
     }
 
-    /// Extended constructor that accepts [`NotificationMode`] argument.
+/// Extended constructor that accepts [`NotificationMode`] argument.
     pub fn new_with_args(
         encoding: Encoding,
         url: Option<&str>,
@@ -402,7 +402,7 @@ impl KaspaRpcClient {
         self.inner.wrpc_ctl_multiplexer.clone()
     }
 
-    /// Start background RPC services.
+/// Start background RPC services.
     pub async fn start(&self) -> Result<()> {
         if !self.inner.background_services_running.load(Ordering::SeqCst) {
             self.inner.background_services_running.store(true, Ordering::SeqCst);
@@ -413,7 +413,7 @@ impl KaspaRpcClient {
         Ok(())
     }
 
-    /// Stop background RPC services.
+/// Stop background RPC services.
     pub async fn stop(&self) -> Result<()> {
         if self.inner.background_services_running.load(Ordering::SeqCst) {
             self.stop_rpc_ctl_service().await?;
@@ -424,13 +424,13 @@ impl KaspaRpcClient {
         Ok(())
     }
 
-    /// Starts a background async connection task connecting
-    /// to the wRPC server.  If the supplied `block` call is `true`
-    /// this function will block until the first successful
-    /// connection.
-    ///
-    /// This method starts background RPC services if they are not running and
-    /// attempts to connect to the RPC endpoint.
+/// Starts a background async connection task connecting
+/// to the wRPC server.  If the supplied `block` call is `true`
+/// this function will block until the first successful
+/// connection.
+/// ///
+/// This method starts background RPC services if they are not running and
+/// attempts to connect to the RPC endpoint.
     pub async fn connect(&self, options: Option<ConnectOptions>) -> ConnectResult<Error> {
         // this has no effect if not currently connected
         self.disconnect().await?;
@@ -472,8 +472,8 @@ impl KaspaRpcClient {
         }
     }
 
-    /// This method stops background RPC services and disconnects
-    /// from the RPC endpoint.
+/// This method stops background RPC services and disconnects
+/// from the RPC endpoint.
     pub async fn disconnect(&self) -> Result<()> {
         let _guard = self.inner.disconnect_guard.lock().await;
 
@@ -488,8 +488,8 @@ impl KaspaRpcClient {
     //     Ok(self.inner.rpc_client.shutdown().await?)
     // }
 
-    /// A helper function that is not `async`, allowing connection
-    /// process to be initiated from non-async contexts.
+/// A helper function that is not `async`, allowing connection
+/// process to be initiated from non-async contexts.
     pub fn connect_as_task(&self) -> Result<()> {
         let self_ = self.clone();
         workflow_core::task::spawn(async move {
@@ -565,7 +565,7 @@ impl KaspaRpcClient {
                     },
                     msg = notification_relay_channel.receiver.recv().fuse() => {
                         if let Ok(msg) = msg {
-                            // inner.rpc_ctl.notify(msg).await.expect("(KaspaRpcClient) rpc_ctl.notify() error");
+                            // inner.rpc_ctl.notify(msg).await.expect("(DNCoinRpcClient) rpc_ctl.notify() error");
                             if let Err(err) = inner.notification_intake_channel.lock().unwrap().sender.try_send(msg) {
                                 log_error!("notification_intake_channel.sender.try_send() error: {err}");
                             }
@@ -577,10 +577,10 @@ impl KaspaRpcClient {
                         if let Ok(msg) = msg {
                             match msg {
                                 WrpcCtl::Connect => {
-                                    inner.rpc_ctl.signal_open().await.expect("(KaspaRpcClient) rpc_ctl.signal_open() error");
+                                    inner.rpc_ctl.signal_open().await.expect("(DNCoinRpcClient) rpc_ctl.signal_open() error");
                                 }
                                 WrpcCtl::Disconnect => {
-                                    inner.rpc_ctl.signal_close().await.expect("(KaspaRpcClient) rpc_ctl.signal_close() error");
+                                    inner.rpc_ctl.signal_close().await.expect("(DNCoinRpcClient) rpc_ctl.signal_close() error");
                                 }
                             }
                         } else {
@@ -600,9 +600,9 @@ impl KaspaRpcClient {
         Ok(())
     }
 
-    /// Triggers a disconnection on the underlying WebSocket.
-    /// This is intended for debug purposes only.
-    /// Can be used to test application reconnection logic.
+/// Triggers a disconnection on the underlying WebSocket.
+/// This is intended for debug purposes only.
+/// Can be used to test application reconnection logic.
     pub fn trigger_abort(&self) -> Result<()> {
         Ok(self.inner.rpc_client.trigger_abort()?)
     }
@@ -675,7 +675,7 @@ impl RpcApi for KaspaRpcClient {
     // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     // Notification API
 
-    /// Register a new listener and returns an id and a channel receiver.
+/// Register a new listener and returns an id and a channel receiver.
     fn register_new_listener(&self, connection: ChannelConnection) -> ListenerId {
         self.notifier().register_new_listener(connection, ListenerLifespan::Dynamic)
         // match self.notification_mode {
@@ -686,21 +686,21 @@ impl RpcApi for KaspaRpcClient {
         // }
     }
 
-    /// Unregister an existing listener.
-    ///
-    /// Stop all notifications for this listener and drop its channel.
+/// Unregister an existing listener.
+/// ///
+/// Stop all notifications for this listener and drop its channel.
     async fn unregister_listener(&self, id: ListenerId) -> RpcResult<()> {
         self.notifier().unregister_listener(id)?;
         Ok(())
     }
 
-    /// Start sending notifications of some type to a listener.
+/// Start sending notifications of some type to a listener.
     async fn start_notify(&self, id: ListenerId, scope: Scope) -> RpcResult<()> {
         self.notifier().try_start_notify(id, scope)?;
         Ok(())
     }
 
-    /// Stop sending notifications of some type to a listener.
+/// Stop sending notifications of some type to a listener.
     async fn stop_notify(&self, id: ListenerId, scope: Scope) -> RpcResult<()> {
         self.notifier().try_stop_notify(id, scope)?;
         Ok(())

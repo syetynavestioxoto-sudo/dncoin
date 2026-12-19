@@ -13,14 +13,14 @@ use crate::{
 const BIP39_DOMAIN_SEPARATOR: [u8; 12] = [0x42, 0x69, 0x74, 0x63, 0x6f, 0x69, 0x6e, 0x20, 0x73, 0x65, 0x65, 0x64];
 
 /// Extended private keys derived using BIP32.
-///
+/// 
 /// Generic around a [`PrivateKey`] type.
 #[derive(Clone)]
 pub struct ExtendedPrivateKey<K: PrivateKey> {
-    /// Derived private key
+/// Derived private key
     private_key: K,
 
-    /// Extended key attributes.
+/// Extended key attributes.
     attrs: ExtendedKeyAttrs,
 }
 
@@ -28,10 +28,10 @@ impl<K> ExtendedPrivateKey<K>
 where
     K: PrivateKey,
 {
-    /// Maximum derivation depth.
+/// Maximum derivation depth.
     pub const MAX_DEPTH: Depth = u8::MAX;
 
-    /// Create the root extended key for the given seed value.
+/// Create the root extended key for the given seed value.
     pub fn new<S>(seed: S) -> Result<Self>
     where
         S: AsRef<[u8]>,
@@ -57,7 +57,7 @@ where
         Ok(ExtendedPrivateKey { private_key, attrs })
     }
 
-    /// Derive a child key for a particular [`ChildNumber`].
+/// Derive a child key for a particular [`ChildNumber`].
     pub fn derive_child(&self, child_number: ChildNumber) -> Result<Self> {
         let depth = self.attrs.depth.checked_add(1).ok_or(Error::Depth)?;
 
@@ -100,28 +100,28 @@ where
         path.iter().try_fold(self, |key, child_num| key.derive_child(child_num))
     }
 
-    /// Borrow the derived private key value.
+/// Borrow the derived private key value.
     pub fn private_key(&self) -> &K {
         &self.private_key
     }
 
-    /// Serialize the derived public key as bytes.
+/// Serialize the derived public key as bytes.
     pub fn public_key(&self) -> ExtendedPublicKey<K::PublicKey> {
         self.into()
     }
 
-    /// Get attributes for this key such as depth, parent fingerprint,
-    /// child number, and chain code.
+/// Get attributes for this key such as depth, parent fingerprint,
+/// child number, and chain code.
     pub fn attrs(&self) -> &ExtendedKeyAttrs {
         &self.attrs
     }
 
-    /// Serialize the raw private key as a byte array.
+/// Serialize the raw private key as a byte array.
     pub fn to_bytes(&self) -> PrivateKeyBytes {
         self.private_key.to_bytes()
     }
 
-    /// Serialize this key as an [`ExtendedKey`].
+/// Serialize this key as an [`ExtendedKey`].
     pub fn to_extended_key(&self, prefix: Prefix) -> ExtendedKey {
         // Add leading `0` byte
         let mut key_bytes = [0u8; KEY_SIZE + 1];

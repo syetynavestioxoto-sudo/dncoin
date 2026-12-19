@@ -6,12 +6,12 @@ use thiserror::Error;
 
 #[derive(Error, Debug, Clone, PartialEq, Eq)]
 pub enum RuleError {
-    /// A consensus transaction rule error
-    ///
-    /// Note that following variants are converted:
-    ///
-    /// - TxRuleError::ImmatureCoinbaseSpend => RuleError::RejectImmatureSpend
-    /// - TxRuleError::MissingTxOutpoints => RuleError::RejectMissingOutpoint
+/// A consensus transaction rule error
+/// ///
+/// Note that following variants are converted:
+/// ///
+/// - TxRuleError::ImmatureCoinbaseSpend => RuleError::RejectImmatureSpend
+/// - TxRuleError::MissingTxOutpoints => RuleError::RejectMissingOutpoint
     #[error(transparent)]
     RejectTxRule(TxRuleError),
 
@@ -39,11 +39,11 @@ pub enum RuleError {
     #[error("replace by fee found more than one double spending transaction in the mempool")]
     RejectRbfTooManyDoubleSpendingTransactions,
 
-    /// a transaction is rejected if the mempool is full
+/// a transaction is rejected if the mempool is full
     #[error("transaction could not be added to the mempool because it's full with transactions with higher priority")]
     RejectMempoolIsFull,
 
-    /// An error emitted by mining\src\mempool\check_transaction_standard.rs
+/// An error emitted by mining\src\mempool\check_transaction_standard.rs
     #[error("transaction {0} is not standard: {1}")]
     RejectNonStandard(TransactionId, String),
 
@@ -83,7 +83,7 @@ pub enum RuleError {
     #[error("transaction {0} doesn't exist in orphan pool")]
     RejectMissingOrphanTransaction(TransactionId),
 
-    /// New behavior: a transaction is rejected if the orphan pool is full
+/// New behavior: a transaction is rejected if the orphan pool is full
     #[error("number of high-priority transactions in orphan pool ({0}) has reached the maximum allowed ({1})")]
     RejectOrphanPoolIsFull(usize, u64),
 

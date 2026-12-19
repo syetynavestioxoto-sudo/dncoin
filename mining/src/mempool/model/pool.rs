@@ -27,13 +27,13 @@ pub(crate) trait Pool {
         self.all().get(transaction_id)
     }
 
-    /// Returns the number of transactions in the pool
+/// Returns the number of transactions in the pool
     fn len(&self) -> usize {
         self.all().len()
     }
 
-    /// Returns an index over either high or low priority transaction ids which can
-    /// in turn be topologically ordered.
+/// Returns an index over either high or low priority transaction ids which can
+/// in turn be topologically ordered.
     #[allow(dead_code)]
     fn index(&self, priority: Priority) -> PoolIndex {
         let transactions: TransactionIdSet =
@@ -49,7 +49,7 @@ pub(crate) trait Pool {
         PoolIndex::new(transactions, chained_transactions)
     }
 
-    /// Returns the ids of all transactions being parents of `transaction` and existing in the pool.
+/// Returns the ids of all transactions being parents of `transaction` and existing in the pool.
     fn get_parent_transaction_ids_in_pool(&self, transaction: &MutableTransaction) -> TransactionIdSet {
         let mut parents = TransactionIdSet::with_capacity_and_hasher(transaction.tx.inputs.len(), Default::default());
         for input in transaction.tx.inputs.iter() {
@@ -60,14 +60,14 @@ pub(crate) trait Pool {
         parents
     }
 
-    /// Returns the ids of all transactions being directly and indirectly chained to `transaction_id`
-    /// and existing in the pool.
-    ///
-    /// The transactions are traversed in BFS mode. The returned order is not guaranteed to be
-    /// topological.
-    ///
-    /// NOTE: this operation's complexity might become linear in the size of the mempool if the mempool
-    /// contains deeply chained transactions
+/// Returns the ids of all transactions being directly and indirectly chained to `transaction_id`
+/// and existing in the pool.
+/// ///
+/// The transactions are traversed in BFS mode. The returned order is not guaranteed to be
+/// topological.
+/// ///
+/// NOTE: this operation's complexity might become linear in the size of the mempool if the mempool
+/// contains deeply chained transactions
     fn get_redeemer_ids_in_pool(&self, transaction_id: &TransactionId) -> Vec<TransactionId> {
         // TODO: study if removals based on the results of this function should occur in reversed
         // topological order to prevent missing outpoints in concurrent processes.
@@ -92,17 +92,17 @@ pub(crate) trait Pool {
         descendants
     }
 
-    /// Returns a vector with clones of all the transactions in the pool.
+/// Returns a vector with clones of all the transactions in the pool.
     fn get_all_transactions(&self) -> Vec<MutableTransaction> {
         self.all().values().map(|x| x.mtx.clone()).collect()
     }
 
-    /// Returns a vector with ids of all the transactions in the pool.
+/// Returns a vector with ids of all the transactions in the pool.
     fn get_all_transaction_ids(&self) -> Vec<TransactionId> {
         self.all().keys().cloned().collect()
     }
 
-    /// Fills owner transactions for a set of script public keys.
+/// Fills owner transactions for a set of script public keys.
     fn fill_owner_set_transactions(&self, script_public_keys: &ScriptPublicKeySet, owner_set: &mut GroupedOwnerTransactions) {
         script_public_keys.iter().for_each(|script_public_key| {
             let owner = owner_set.owners.entry(script_public_key.clone()).or_default();

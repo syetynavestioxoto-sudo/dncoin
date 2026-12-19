@@ -33,10 +33,10 @@ pub const POST_TOCCATA_VIRTUAL_STATE_VERSION: u8 = 1;
 pub struct SeqCommit(pub Hash);
 
 impl SeqCommit {
-    /// Collapses a pre-Toccata `accepted_id_digests` vector. A lone element is kept; the
-    /// pre-KIP21 multi-digest form has no post-Toccata meaning and maps to the zero hash.
-    /// Such a row belongs to a node that is far behind activation, and the state is
-    /// replaced while it syncs (see `compute_genesis_seq_commit` in the virtual processor).
+/// Collapses a pre-Toccata `accepted_id_digests` vector. A lone element is kept; the
+/// pre-KIP21 multi-digest form has no post-Toccata meaning and maps to the zero hash.
+/// Such a row belongs to a node that is far behind activation, and the state is
+/// replaced while it syncs (see `compute_genesis_seq_commit` in the virtual processor).
     fn from_legacy_digests(digests: &[Hash]) -> Self {
         match digests {
             [hash] => Self(*hash),
@@ -117,8 +117,8 @@ impl VirtualState {
         }
     }
 
-    /// Build the initial virtual state for genesis. `seq_commit` is the genesis block's
-    /// sequencing commitment, pre-computed by the caller (the virtual processor).
+/// Build the initial virtual state for genesis. `seq_commit` is the genesis block's
+/// sequencing commitment, pre-computed by the caller (the virtual processor).
     pub fn from_genesis(genesis: &GenesisBlock, ghostdag_data: GhostdagData, seq_commit: SeqCommit) -> Self {
         Self {
             parents: vec![genesis.hash],
@@ -158,7 +158,7 @@ impl From<&VirtualState> for VirtualStateStats {
 /// pre-Toccata `VirtualState` blob directly into the live type fails with
 /// `Io(UnexpectedEof)`. The version-aware path in `CachedDbItem` dispatches
 /// pre-Toccata rows through this shadow and converts via `From`.
-///
+/// 
 /// All other fields are bincode-stable across the Toccata fork (none of
 /// `GhostdagData`, `MuHash`, `BlockRewardData`, `BlockHashSet`, or
 /// `Vec<Hash>` touch `UtxoEntry` / `UtxoDiff` / `Transaction`).
@@ -220,12 +220,12 @@ impl Deref for LkgVirtualStateGuard {
 }
 
 impl LkgVirtualState {
-    /// Provides a temporary borrow to the last known good virtual state.
+/// Provides a temporary borrow to the last known good virtual state.
     pub fn load(&self) -> LkgVirtualStateGuard {
         LkgVirtualStateGuard(self.inner.load())
     }
 
-    /// Loads the last known good virtual state.
+/// Loads the last known good virtual state.
     pub fn load_full(&self) -> Arc<VirtualState> {
         self.inner.load_full()
     }
@@ -261,7 +261,7 @@ pub trait VirtualStateStore: VirtualStateStoreReader {
 }
 
 /// A DB + cache implementation of `VirtualStateStore` trait.
-///
+/// 
 /// Writes go under the post-Toccata versioned key layout
 /// `[prefix || POST_TOCCATA_VIRTUAL_STATE_VERSION]`. Reads transparently
 /// handle both layouts: when no versioned row is present the unversioned
@@ -273,7 +273,7 @@ pub trait VirtualStateStore: VirtualStateStoreReader {
 pub struct DbVirtualStateStore {
     db: Arc<DB>,
     access: CachedDbItem<Arc<VirtualState>, PreToccataVirtualState>,
-    /// The "last known good" virtual state
+/// The "last known good" virtual state
     lkg_virtual_state: LkgVirtualState,
 }
 
@@ -419,13 +419,13 @@ mod tests {
         TransactionOutpoint::new(Hash::from_bytes([byte; 32]), index)
     }
 
-    /// The regression test for the user-reported panic. Plants a pre-Toccata
-    /// `VirtualState` bincode blob at `[VirtualState prefix]`, then
-    /// constructs `DbVirtualStateStore` and asserts the LKG state decodes
-    /// correctly through `PreToccataVirtualState`. Before this fix, the
-    /// constructor unwrapped a `DeserializationError(Io(UnexpectedEof))`
-    /// because the post-Toccata `UtxoEntry` visitor's EOF→None trick does
-    /// not compose inside `UtxoDiff`'s `HashMap`s.
+/// The regression test for the user-reported panic. Plants a pre-Toccata
+/// `VirtualState` bincode blob at `[VirtualState prefix]`, then
+/// constructs `DbVirtualStateStore` and asserts the LKG state decodes
+/// correctly through `PreToccataVirtualState`. Before this fix, the
+/// constructor unwrapped a `DeserializationError(Io(UnexpectedEof))`
+/// because the post-Toccata `UtxoEntry` visitor's EOF→None trick does
+/// not compose inside `UtxoDiff`'s `HashMap`s.
     #[test]
     fn legacy_virtual_state_decodes_via_shadow() {
         let (_lifetime, db) = create_temp_db!(ConnBuilder::default().with_files_limit(10));
@@ -475,8 +475,8 @@ mod tests {
         assert!(db.get_pinned(versioned_row_key()).unwrap().is_some(), "versioned row must exist after migration");
     }
 
-    /// A post-Toccata `set` through the store lands under the versioned
-    /// `[prefix || 1]` layout and round-trips via `get`.
+/// A post-Toccata `set` through the store lands under the versioned
+/// `[prefix || 1]` layout and round-trips via `get`.
     #[test]
     fn post_toccata_set_lands_at_versioned_key() {
         let (_lifetime, db) = create_temp_db!(ConnBuilder::default().with_files_limit(10));

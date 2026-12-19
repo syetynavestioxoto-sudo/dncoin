@@ -115,8 +115,8 @@ impl ScriptBuilder {
         Self::try_new(options)
     }
 
-    /// Creates a new ScriptBuilder over an existing script.
-    /// Supplied script can be represented as an `Uint8Array` or a `HexString`.
+/// Creates a new ScriptBuilder over an existing script.
+/// Supplied script can be represented as an `Uint8Array` or a `HexString`.
     #[wasm_bindgen(js_name = "fromScript")]
     pub fn from_script(script: BinaryT, options: Option<ScriptBuilderOptions>) -> Result<ScriptBuilder> {
         let builder = ScriptBuilder::try_new(options)?;
@@ -126,9 +126,9 @@ impl ScriptBuilder {
         Ok(builder)
     }
 
-    /// Pushes the passed opcode to the end of the script. The script will not
-    /// be modified if pushing the opcode would cause the script to exceed the
-    /// maximum allowed script engine size.
+/// Pushes the passed opcode to the end of the script. The script will not
+/// be modified if pushing the opcode would cause the script to exceed the
+/// maximum allowed script engine size.
     #[wasm_bindgen(js_name = "addOp")]
     pub fn add_op(&self, op: u8) -> Result<ScriptBuilder> {
         let mut inner = self.inner_mut();
@@ -137,8 +137,8 @@ impl ScriptBuilder {
         Ok(self.clone())
     }
 
-    /// Adds the passed opcodes to the end of the script.
-    /// Supplied opcodes can be represented as an `Uint8Array` or a `HexString`.
+/// Adds the passed opcodes to the end of the script.
+/// Supplied opcodes can be represented as an `Uint8Array` or a `HexString`.
     #[wasm_bindgen(js_name = "addOps")]
     pub fn add_ops(&self, opcodes: BinaryT) -> Result<ScriptBuilder> {
         let opcodes = opcodes.try_as_vec_u8()?;
@@ -147,15 +147,15 @@ impl ScriptBuilder {
         Ok(self.clone())
     }
 
-    /// AddData pushes the passed data to the end of the script. It automatically
-    /// chooses canonical opcodes depending on the length of the data.
-    ///
-    /// A zero length buffer will lead to a push of empty data onto the stack (Op0 = OpFalse)
-    /// and any push of data greater than the maximum script element size will not modify
-    /// the script since that is not allowed by the script engine.
-    ///
-    /// Also, the script will not be modified if pushing the data would cause the script to
-    /// exceed the maximum allowed script engine size.
+/// AddData pushes the passed data to the end of the script. It automatically
+/// chooses canonical opcodes depending on the length of the data.
+/// ///
+/// A zero length buffer will lead to a push of empty data onto the stack (Op0 = OpFalse)
+/// and any push of data greater than the maximum script element size will not modify
+/// the script since that is not allowed by the script engine.
+/// ///
+/// Also, the script will not be modified if pushing the data would cause the script to
+/// exceed the maximum allowed script engine size.
     #[wasm_bindgen(js_name = "addData")]
     pub fn add_data(&self, data: BinaryT) -> Result<ScriptBuilder> {
         let data = data.try_as_vec_u8()?;
@@ -198,7 +198,7 @@ impl ScriptBuilder {
         Ok(size)
     }
 
-    /// Get script bytes represented by a hex string.
+/// Get script bytes represented by a hex string.
     #[wasm_bindgen(js_name = "toString")]
     pub fn to_string_js(&self) -> HexString {
         let inner = self.inner();
@@ -206,17 +206,17 @@ impl ScriptBuilder {
         HexString::from(inner.script())
     }
 
-    /// Drains (empties) the script builder, returning the
-    /// script bytes represented by a hex string.
+/// Drains (empties) the script builder, returning the
+/// script bytes represented by a hex string.
     pub fn drain(&self) -> HexString {
         let mut inner = self.inner_mut();
 
         HexString::from(inner.drain().as_slice())
     }
 
-    /// Creates an equivalent pay-to-script-hash script.
-    /// Can be used to create an P2SH address.
-    /// @see {@link addressFromScriptPublicKey}
+/// Creates an equivalent pay-to-script-hash script.
+/// Can be used to create an P2SH address.
+/// @see {@link addressFromScriptPublicKey}
     #[wasm_bindgen(js_name = "createPayToScriptHashScript")]
     pub fn pay_to_script_hash_script(&self) -> ScriptPublicKey {
         let inner = self.inner();
@@ -225,7 +225,7 @@ impl ScriptBuilder {
         standard::pay_to_script_hash_script(script)
     }
 
-    /// Generates a signature script that fits a pay-to-script-hash script.
+/// Generates a signature script that fits a pay-to-script-hash script.
     #[wasm_bindgen(js_name = "encodePayToScriptHashSignatureScript")]
     pub fn pay_to_script_hash_signature_script(&self, signature: BinaryT) -> Result<HexString> {
         let inner = self.inner();
@@ -278,8 +278,8 @@ mod tests {
         assert_eq!(builder.to_string_js().as_string().unwrap(), "5102abcd");
     }
 
-    /// The deprecated `covenantsEnabled` option is still accepted (and type-checked)
-    /// so existing callers keep compiling, even though it no longer changes behavior.
+/// The deprecated `covenantsEnabled` option is still accepted (and type-checked)
+/// so existing callers keep compiling, even though it no longer changes behavior.
     #[wasm_bindgen_test]
     fn script_builder_accepts_deprecated_covenants_enabled_option_js_test() {
         ScriptBuilder::new(Some(script_builder_options(true))).expect("builder should be created with covenantsEnabled: true");

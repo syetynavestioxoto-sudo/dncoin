@@ -13,8 +13,8 @@ impl DbLifetime {
         Self { optional_tempdir: Some(tempdir), weak_db_ref }
     }
 
-    /// Tracks the DB reference and makes sure all strong refs are cleaned up
-    /// but does not remove the DB from disk when dropped.
+/// Tracks the DB reference and makes sure all strong refs are cleaned up
+/// but does not remove the DB from disk when dropped.
     pub fn without_destroy(weak_db_ref: Weak<DB>) -> Self {
         Self { optional_tempdir: None, weak_db_ref }
     }

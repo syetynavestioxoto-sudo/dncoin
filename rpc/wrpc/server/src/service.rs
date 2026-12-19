@@ -28,21 +28,21 @@ impl Default for Options {
     }
 }
 
-/// ### KaspaRpcHandler
-///
-/// [`KaspaRpcHandler`] is a handler struct that implements the [`RpcHandler`] trait
+/// ### DNCoinRpcHandler
+/// 
+/// [`DNCoinRpcHandler`] is a handler struct that implements the [`RpcHandler`] trait
 /// allowing it to receive [`connect()`](RpcHandler::connect),
 /// [`disconnect()`](RpcHandler::disconnect) and [`handshake()`](RpcHandler::handshake)
 /// calls invoked by the [`RpcServer`].
-///
+/// 
 /// [`RpcHandler::handshake`] is called by the [`RpcServer`] supplying the [`Messenger`]
 /// and expecting user to return a `ServerContext` struct (or an `Arc` of) where
 /// this struct will be supplied to each RPC method call.  Each RPC method call receives
 /// 3 arguments - `ServerContext`, `ConnectionContext` and `Request`. Upon completion
 /// the method should return a `Result`.
-///
+/// 
 /// RPC method handling is implemented in the [`Router`].
-///
+/// 
 pub struct KaspaRpcHandler {
     pub server: Server,
     pub options: Arc<Options>,
@@ -83,17 +83,17 @@ impl RpcHandler for KaspaRpcHandler {
         Ok(connection)
     }
 
-    /// Disconnect the websocket. Receives `Connection` (a.k.a `Self::Context`)
-    /// before dropping it. This is the last chance to cleanup and resources owned by
-    /// this connection. Delegate to Server.
+/// Disconnect the websocket. Receives `Connection` (a.k.a `Self::Context`)
+/// before dropping it. This is the last chance to cleanup and resources owned by
+/// this connection. Delegate to Server.
     async fn disconnect(self: Arc<Self>, ctx: Self::Context, _result: WebSocketResult<()>) {
         self.server.disconnect(ctx).await;
     }
 }
 
-///
+/// 
 ///  wRPC Server - A wrapper around and an initializer of the RpcServer
-///
+/// 
 pub struct WrpcService {
     // TODO: see if tha Adapter/ConnectionHandler design of P2P and gRPC can be applied here too
     options: Arc<Options>,
@@ -103,7 +103,7 @@ pub struct WrpcService {
 }
 
 impl WrpcService {
-    /// Create and initialize RpcServer
+/// Create and initialize RpcServer
     pub fn new(
         tasks: usize,
         core_service: Option<Arc<RpcCoreService>>,
@@ -129,7 +129,7 @@ impl WrpcService {
         WrpcService { options, server, rpc_handler, shutdown: SingleTrigger::default() }
     }
 
-    /// Start listening on the configured address (will panic if the socket listen() fails)
+/// Start listening on the configured address (will panic if the socket listen() fails)
     pub fn serve(self: Arc<Self>) -> OneshotSender<()> {
         let (termination_sender, termination_receiver) = oneshot_channel::<()>();
         let listen_address = self.options.listen_address.clone();

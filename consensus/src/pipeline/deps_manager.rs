@@ -41,11 +41,11 @@ impl VirtualStateProcessingMessage {
 }
 
 pub enum BlockTask {
-    /// Ordinary block processing task, requiring full validation. The block might be header-only
+/// Ordinary block processing task, requiring full validation. The block might be header-only
     Ordinary { block: Block },
 
-    /// Trusted block processing task, only requiring partial validation.
-    /// Trusted blocks arrive as part of the pruning proof; the block might be header-only.
+/// Trusted block processing task, only requiring partial validation.
+/// Trusted blocks arrive as part of the pruning proof; the block might be header-only.
     Trusted { block: Block },
 }
 
@@ -168,7 +168,7 @@ impl BlockTaskGroup {
 
 /// A concurrent data structure for managing block processing tasks and their DAG dependencies
 pub(crate) struct BlockTaskDependencyManager {
-    /// Holds pending block hashes and their corresponding tasks
+/// Holds pending block hashes and their corresponding tasks
     pending: Mutex<HashMap<Hash, BlockTaskGroup>>,
 
     // Used to signal that workers are idle
@@ -180,11 +180,11 @@ impl BlockTaskDependencyManager {
         Self { pending: Mutex::new(HashMap::new()), idle_signal: Condvar::new() }
     }
 
-    /// Registers the `(task, result_transmitter)` pair as a pending task. If a task with the same
-    /// hash is already pending and has a corresponding internal task group, the task group is updated
-    /// with the additional task and the function returns `None` indicating that the task shall
-    /// not be queued for processing yet. The function is expected to be called by a single worker
-    /// controlling the reception of block processing tasks.
+/// Registers the `(task, result_transmitter)` pair as a pending task. If a task with the same
+/// hash is already pending and has a corresponding internal task group, the task group is updated
+/// with the additional task and the function returns `None` indicating that the task shall
+/// not be queued for processing yet. The function is expected to be called by a single worker
+/// controlling the reception of block processing tasks.
     pub fn register(
         &self,
         task: BlockTask,
@@ -211,10 +211,10 @@ impl BlockTaskDependencyManager {
         }
     }
 
-    /// To be called by worker threads wanting to begin a processing task which was
-    /// previously registered through `self.register`. If any of the direct parents `parent` of
-    /// this task id are in `pending` state, the task is queued as a dependency to the `parent` task
-    /// and wil be re-evaluated once that task completes -- in which case the function will return `None`.
+/// To be called by worker threads wanting to begin a processing task which was
+/// previously registered through `self.register`. If any of the direct parents `parent` of
+/// this task id are in `pending` state, the task is queued as a dependency to the `parent` task
+/// and wil be re-evaluated once that task completes -- in which case the function will return `None`.
     pub fn try_begin(&self, task_id: TaskId) -> Option<BlockTask> {
         // Lock the pending map. The contention around the lock is
         // expected to be negligible in task processing time
@@ -232,10 +232,10 @@ impl BlockTaskDependencyManager {
         Some(pending.get_mut(&task_id).unwrap().tasks.front_mut().unwrap().task.take().unwrap())
     }
 
-    /// Report the completion of a processing task. Signals idleness if pending task list is emptied.
-    /// The function passes the `task` and the `result_transmitter` to the
-    /// provided `callback` function (note that `callback` is called under the internal lock),
-    /// and returns a list of `dependent_tasks` which should be requeued to workers.
+/// Report the completion of a processing task. Signals idleness if pending task list is emptied.
+/// The function passes the `task` and the `result_transmitter` to the
+/// provided `callback` function (note that `callback` is called under the internal lock),
+/// and returns a list of `dependent_tasks` which should be requeued to workers.
     pub fn end<F>(&self, task: BlockTask, callback: F) -> Vec<TaskId>
     where
         F: Fn(BlockTask, BlockResultSender, BlockResultSender),
@@ -264,7 +264,7 @@ impl BlockTaskDependencyManager {
         next_tasks
     }
 
-    /// Wait until all pending tasks are completed and workers are idle.
+/// Wait until all pending tasks are completed and workers are idle.
     pub fn wait_for_idle(&self) {
         let mut pending = self.pending.lock();
         if !pending.is_empty() {

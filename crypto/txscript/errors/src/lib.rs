@@ -106,7 +106,7 @@ pub enum TxScriptError {
 }
 
 /// A self-contained mirror of `secp256k1::Error`.
-///
+/// 
 /// Carrying it instead of the original type means script errors can be inspected
 /// without linking the secp256k1 C library. Variant names and `Display` strings
 /// mirror `secp256k1::Error`.

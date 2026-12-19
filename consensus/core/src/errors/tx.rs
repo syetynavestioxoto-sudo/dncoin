@@ -96,8 +96,8 @@ pub enum TxRuleError {
     #[error("transaction subnetwork id {0} is neither native nor coinbase")]
     SubnetworksDisabled(SubnetworkId),
 
-    /// [`TxRuleError::FeerateTooLow`] is not a consensus error but a mempool error triggered by the
-    /// fee/mass RBF validation rule
+/// [`TxRuleError::FeerateTooLow`] is not a consensus error but a mempool error triggered by the
+/// fee/mass RBF validation rule
     #[error("fee rate per contextual mass gram is not greater than the fee rate of the replaced transaction")]
     FeerateTooLow,
 

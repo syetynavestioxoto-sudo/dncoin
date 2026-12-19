@@ -71,7 +71,7 @@ pub struct StackEntry {
 }
 
 impl StackEntry {
-    /// Return the Script boolean value, calculating it on first use.
+/// Return the Script boolean value, calculating it on first use.
     #[inline]
     pub fn is_truthy(&self) -> bool {
         if let Some(value) = self.is_truthy.get() {
@@ -87,7 +87,7 @@ impl StackEntry {
         self.bytes.as_slice()
     }
 
-    /// Consume this entry to allow its bytes to be modified independently of the cache.
+/// Consume this entry to allow its bytes to be modified independently of the cache.
     pub fn into_smallvec(self) -> SmallVec<[u8; 8]> {
         self.bytes
     }
@@ -373,7 +373,7 @@ impl Stack {
         self.pushed_bytes = self.pushed_bytes.checked_add(bytes as u64).expect("stack pushed-bytes accounting should never overflow");
     }
 
-    /// Returns the bytes pushed since the previous call and resets the counter.
+/// Returns the bytes pushed since the previous call and resets the counter.
     #[inline]
     pub fn pop_pushed_bytes(&mut self) -> u64 {
         std::mem::take(&mut self.pushed_bytes)

@@ -138,9 +138,9 @@ pub struct TxScriptEngine<'a, T: VerifiableTransaction, Reused: SigHashReusedVal
 
 /// Captures the engine stacks after execution
 pub struct ExecutionStacks {
-    /// data stack snapshot
+/// data stack snapshot
     pub dstack: Vec<StackEntry>,
-    /// alt stack snapshot
+/// alt stack snapshot
     pub astack: Vec<StackEntry>,
 }
 
@@ -166,7 +166,7 @@ pub fn script_to_str(script: &[u8]) -> Result<String, TxScriptError> {
 /// Determines the exact number of signature operations executed in a transaction input
 /// by simulating the script execution. Takes into account conditional branches and only
 /// counts signature operations that are actually executed.
-///
+/// 
 /// Example of how counts differ:
 /// ```text
 /// IF
@@ -179,18 +179,18 @@ pub fn script_to_str(script: &[u8]) -> Result<String, TxScriptError> {
 /// ```
 /// `get_sig_op_upper_bound` would return 4, while this function returns 1 or 3
 /// depending on which branch is actually executed.
-///
+/// 
 /// This function should be used:
 /// - After the runtime signature operation counting hardfork activation
 /// - When exact sig op counts are needed for fee calculation
 /// - For accurate validation of sig op limits
 /// - When working with scripts that have conditional logic
-///
+/// 
 /// # Arguments
 /// * `tx` - The transaction containing the input to analyze
 /// * `input_idx` - Index of the input to analyze
 /// * `kip10_enabled` - Whether KIP-10 features are enabled
-///
+/// 
 /// # Returns
 /// * `Ok(u8)` - The exact number of signature operations executed
 /// * `Err(TxScriptError)` - If script execution fails or input index is invalid
@@ -219,7 +219,7 @@ pub fn get_sig_op_count<T: VerifiableTransaction>(
 }
 
 /// Counts sigops in a p2sh redeem script.
-///
+/// 
 /// This includes from-stack signature opcodes and non-minimal data pushes
 /// used as multisig pubkey counts. Malformed scripts return zero.
 pub fn p2sh_sig_scanner(signature_script: &[u8], spk: &ScriptPublicKey) -> u64 {
@@ -273,17 +273,17 @@ pub fn p2sh_sig_scanner(signature_script: &[u8], spk: &ScriptPublicKey) -> u64 {
 /// Calculates an upper bound of signature operations in a script without executing it.
 /// This is faster than `get_sig_op_count` but may overestimate the count in scripts
 /// with conditional logic.
-///
+/// 
 /// This function should be used:
 /// - Before the runtime signature operation counting hardfork activation
 /// - When you need a conservative upper bound for validation
 /// - When fast static analysis is preferred over exact counting
 /// - For preliminary transaction size and fee estimation
-///
+/// 
 /// # Arguments
 /// * `signature_script` - The signature script to analyze
 /// * `prev_script_public_key` - The previous output's script public key
-///
+/// 
 /// # Returns
 /// * `u64` - Upper bound of possible signature operations in the script
 #[must_use]
@@ -407,7 +407,7 @@ fn get_sig_op_count_by_opcodes<T: VerifiableTransaction, Reused: SigHashReusedVa
 }
 
 /// Returns whether the passed public key script is unspendable, or guaranteed to fail at execution.
-///
+/// 
 /// This allows inputs to be pruned instantly when entering the UTXO set.
 pub fn is_unspendable<T: VerifiableTransaction, Reused: SigHashReusedValues>(script: &[u8]) -> bool {
     parse_script::<T, Reused>(script).enumerate().any(|(index, op)| op.is_err() || (index == 0 && op.unwrap().value() == OpReturn))
@@ -456,17 +456,17 @@ impl<'a, T: VerifiableTransaction, Reused: SigHashReusedValues> TxScriptEngine<'
         Stack::new(vec![])
     }
 
-    /// Returns the number of signature operations used in script execution.
+/// Returns the number of signature operations used in script execution.
     pub fn used_sig_ops(&self) -> u16 {
         self.runtime_resource_meter.used_sig_ops()
     }
 
-    /// Returns the total script units consumed so far.
+/// Returns the total script units consumed so far.
     pub fn used_script_units(&self) -> ScriptUnits {
         self.runtime_resource_meter.used_script_units()
     }
 
-    /// Returns and resets the currently tracked pushed bytes across both stacks.
+/// Returns and resets the currently tracked pushed bytes across both stacks.
     fn pop_pushed_bytes(&mut self) -> u64 {
         self.dstack.pop_pushed_bytes().saturating_add(self.astack.pop_pushed_bytes())
     }
@@ -476,27 +476,27 @@ impl<'a, T: VerifiableTransaction, Reused: SigHashReusedValues> TxScriptEngine<'
         self
     }
 
-    /// Returns a read-only view of the execution stacks
+/// Returns a read-only view of the execution stacks
     pub fn stacks(&self) -> ExecutionStacksView<'_> {
         ExecutionStacksView { dstack: &self.dstack, astack: &self.astack }
     }
 
-    /// Creates a new Script Engine for validating transaction input.
-    ///
-    /// # Arguments
-    /// * `tx` - The transaction being validated
-    /// * `input` - The input being validated
-    /// * `input_idx` - Index of the input in the transaction
-    /// * `utxo_entry` - UTXO entry being spent
-    /// * `reused_values` - Reused values for signature hashing
-    /// * `sig_cache` - Cache for signature verification
-    /// * `kip10_enabled` - Whether KIP-10 transaction introspection opcodes are enabled
-    ///
-    /// # Panics
-    /// * When input_idx >= number of inputs in transaction (malformed input)
-    ///
-    /// # Returns
-    /// Script engine instance configured for the given input
+/// Creates a new Script Engine for validating transaction input.
+/// ///
+/// # Arguments
+/// * `tx` - The transaction being validated
+/// * `input` - The input being validated
+/// * `input_idx` - Index of the input in the transaction
+/// * `utxo_entry` - UTXO entry being spent
+/// * `reused_values` - Reused values for signature hashing
+/// * `sig_cache` - Cache for signature verification
+/// * `kip10_enabled` - Whether KIP-10 transaction introspection opcodes are enabled
+/// ///
+/// # Panics
+/// * When input_idx >= number of inputs in transaction (malformed input)
+/// ///
+/// # Returns
+/// Script engine instance configured for the given input
     pub fn from_transaction_input(
         tx: &'a T,
         input: &'a TransactionInput,
@@ -725,7 +725,7 @@ impl<'a, T: VerifiableTransaction, Reused: SigHashReusedValues> TxScriptEngine<'
         }
     }
 
-    /// Executes the scripts without the final error condition checks and returns both stacks in raw vector form.
+/// Executes the scripts without the final error condition checks and returns both stacks in raw vector form.
     pub fn execute_and_return_stacks(mut self) -> Result<ExecutionStacks, TxScriptError> {
         let _ = self.execute_inner()?;
         Ok(ExecutionStacks { dstack: self.dstack.into(), astack: self.astack.into() })
@@ -1928,18 +1928,18 @@ mod tests {
         public_key: Vec<u8>,
     }
 
-    /// Builder for constructing signature scripts with different signature types and combinations.
+/// Builder for constructing signature scripts with different signature types and combinations.
     enum SignatureScriptBuilder {
-        /// Multisignature script that requires multiple signatures to be valid.
+///     /// Multisignature script that requires multiple signatures to be valid.
         Multisig(Vec<SignatureData>),
 
-        /// Single signature script with one signature and its corresponding public key.
+///     /// Single signature script with one signature and its corresponding public key.
         Single(SignatureData),
 
-        /// Mixed signature script that mix different signature types (e.g., ECDSA and Schnorr)
+///     /// Mixed signature script that mix different signature types (e.g., ECDSA and Schnorr)
         Mixed(Vec<SignatureData>),
 
-        /// Empty signature script builder
+///     /// Empty signature script builder
         None,
     }
 

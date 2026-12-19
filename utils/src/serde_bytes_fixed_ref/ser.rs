@@ -4,7 +4,7 @@ use serde::ser::SerializeTuple;
 
 /// Trait for serialization of types which can be referenced as fixed-size byte arrays.
 pub trait Serialize<const N: usize> {
-    /// Serialize `self` using the provided Serializer.
+/// Serialize `self` using the provided Serializer.
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: Serializer;

@@ -5,12 +5,12 @@ use crate::mempool::{
 use kaspa_consensus_core::{mass::NonContextualMasses, tx::MutableTransaction};
 
 impl Mempool {
-    /// Validates non-contextual transaction dimensions against the consensus block limits.
-    ///
-    /// This is intentionally separate from standardness: even when non-standard transactions are accepted,
-    /// the mempool must not admit a transaction which selectors can never include in a block. The transaction
-    /// is expected to have its non-contextual masses populated before this call. These checks run before
-    /// consensus in-context validation so transactions above compute/transient limits do not reach script execution.
+/// Validates non-contextual transaction dimensions against the consensus block limits.
+/// ///
+/// This is intentionally separate from standardness: even when non-standard transactions are accepted,
+/// the mempool must not admit a transaction which selectors can never include in a block. The transaction
+/// is expected to have its non-contextual masses populated before this call. These checks run before
+/// consensus in-context validation so transactions above compute/transient limits do not reach script execution.
     pub(crate) fn validate_transaction_limits_in_isolation(&self, transaction: &MutableTransaction) -> RuleResult<()> {
         if transaction.tx.gas > self.config.block_lane_limits.gas_per_lane {
             return Err(RuleError::RejectGas(transaction.id(), transaction.tx.gas, self.config.block_lane_limits.gas_per_lane));
@@ -28,11 +28,11 @@ impl Mempool {
         Ok(())
     }
 
-    /// Validates contextual transaction dimensions against the consensus block limits.
-    ///
-    /// This is intentionally separate from standardness: even when non-standard transactions are accepted,
-    /// the mempool must not admit a transaction which selectors can never include in a block. The transaction
-    /// is expected to have contextual storage mass populated by consensus validation before this call.
+/// Validates contextual transaction dimensions against the consensus block limits.
+/// ///
+/// This is intentionally separate from standardness: even when non-standard transactions are accepted,
+/// the mempool must not admit a transaction which selectors can never include in a block. The transaction
+/// is expected to have contextual storage mass populated by consensus validation before this call.
     pub(crate) fn validate_transaction_limits_in_context(&self, transaction: &MutableTransaction) -> RuleResult<()> {
         let limits = self.config.mempool_block_mass_limits;
         let storage_mass = transaction.tx.storage_mass();

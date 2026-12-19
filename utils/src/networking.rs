@@ -266,7 +266,7 @@ impl Display for NetAddress {
 }
 
 /// A network address possibly without explicit port.
-///
+/// 
 /// Use `normalize` to get a fully determined address.
 #[derive(PartialEq, Eq, Hash, Copy, Clone, Serialize, Deserialize, Debug, BorshSerialize, BorshDeserialize)]
 pub struct ContextualNetAddress {

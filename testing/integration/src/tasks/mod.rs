@@ -18,10 +18,10 @@ pub mod tx;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Stopper {
-    /// Trigger a stop signal on exit
+/// Trigger a stop signal on exit
     Signal,
 
-    /// Do nothing on exit
+/// Do nothing on exit
     Ignore,
 }
 
@@ -67,9 +67,9 @@ impl TasksRunner {
         self
     }
 
-    /// Start the main task
-    ///
-    /// Use this before adding tasks relying on a started main task.
+/// Start the main task
+/// ///
+/// Use this before adding tasks relying on a started main task.
     pub async fn launch(mut self) -> Self {
         self.run_main().await;
         self

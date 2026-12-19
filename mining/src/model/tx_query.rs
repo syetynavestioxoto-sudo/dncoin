@@ -1,10 +1,10 @@
 /// Indicates whether the mempool query result should include transactions/orphans or both
 pub enum TransactionQuery {
-    /// Include only non-orphan transactions from the ordinary mempool tx pool
+/// Include only non-orphan transactions from the ordinary mempool tx pool
     TransactionsOnly,
-    /// Include orphan transactions only
+/// Include orphan transactions only
     OrphansOnly,
-    /// Include both orphan and non-orphan transactions
+/// Include both orphan and non-orphan transactions
     All,
 }
 

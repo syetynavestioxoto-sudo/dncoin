@@ -16,13 +16,13 @@ use crate::{
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, BorshSerialize, BorshDeserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcOptionalUtxoEntry {
-    /// Level: High
+/// Level: High
     pub amount: Option<u64>,
-    /// Level: High
+/// Level: High
     pub script_public_key: Option<ScriptPublicKey>,
-    /// Level: Full
+/// Level: Full
     pub block_daa_score: Option<u64>,
-    /// Level: High
+/// Level: High
     pub is_coinbase: Option<bool>,
     pub verbose_data: Option<RpcOptionalUtxoEntryVerboseData>,
     pub covenant_id: Option<RpcHash>,
@@ -114,9 +114,9 @@ impl Deserializer for RpcOptionalUtxoEntry {
 #[derive(Eq, Hash, PartialEq, Debug, Clone, Serialize, Deserialize, BorshSerialize, BorshDeserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcOptionalUtxoEntryVerboseData {
-    /// Level: Low
+/// Level: Low
     pub script_public_key_type: Option<RpcScriptClass>,
-    /// Level: Low
+/// Level: Low
     pub script_public_key_address: Option<Address>,
 }
 
@@ -150,7 +150,7 @@ impl Deserializer for RpcOptionalUtxoEntryVerboseData {
     }
 }
 
-/// Represents a Kaspa transaction outpoint
+/// Represents a DNCoin transaction outpoint
 #[derive(Eq, Hash, PartialEq, Debug, Copy, Clone, Serialize, Deserialize, BorshSerialize, BorshDeserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcOptionalTransactionOutpoint {
@@ -212,20 +212,20 @@ impl Deserializer for RpcOptionalTransactionOutpoint {
     }
 }
 
-/// Represents a Kaspa transaction input
+/// Represents a DNCoin transaction input
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcOptionalTransactionInput {
-    /// Level: High
+/// Level: High
     pub previous_outpoint: Option<RpcOptionalTransactionOutpoint>,
     #[serde(with = "serde_bytes_optional")]
-    /// Level: Low
+/// Level: Low
     pub signature_script: Option<Vec<u8>>,
-    /// Level: High
+/// Level: High
     pub sequence: Option<u64>,
-    /// Level: High
+/// Level: High
     pub sig_op_count: Option<u8>,
-    /// Level: High
+/// Level: High
     pub compute_budget: Option<u16>,
     pub verbose_data: Option<RpcOptionalTransactionInputVerboseData>,
 }
@@ -257,7 +257,7 @@ impl From<TransactionInput> for RpcOptionalTransactionInput {
 }
 
 impl RpcOptionalTransactionInput {
-    /// Note: verbose data will not be automatically populated when converting from TransactionInput to RpcTransactionInput
+/// Note: verbose data will not be automatically populated when converting from TransactionInput to RpcTransactionInput
     pub fn from_transaction_inputs(other: Vec<TransactionInput>) -> Vec<Self> {
         other.into_iter().map(Self::from).collect()
     }
@@ -300,7 +300,7 @@ impl Deserializer for RpcOptionalTransactionInput {
     }
 }
 
-/// Represent Kaspa transaction input verbose data
+/// Represent DNCoin transaction input verbose data
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcOptionalTransactionInputVerboseData {
@@ -329,13 +329,13 @@ impl Deserializer for RpcOptionalTransactionInputVerboseData {
     }
 }
 
-/// Represents a Kaspad transaction output
+/// Represents a DNCoind transaction output
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcOptionalTransactionOutput {
-    /// Level - Low
+/// Level - Low
     pub value: Option<u64>,
-    /// Level - Low
+/// Level - Low
     pub script_public_key: Option<RpcScriptPublicKey>,
     pub verbose_data: Option<RpcOptionalTransactionOutputVerboseData>,
     pub covenant: Option<RpcNullableCovenantBinding>,
@@ -388,13 +388,13 @@ impl Deserializer for RpcOptionalTransactionOutput {
     }
 }
 
-/// Represent Kaspa transaction output verbose data
+/// Represent DNCoin transaction output verbose data
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcOptionalTransactionOutputVerboseData {
-    /// Level: Low
+/// Level: Low
     pub script_public_key_type: Option<RpcScriptClass>,
-    /// Level: Low
+/// Level: Low
     pub script_public_key_address: Option<Address>,
 }
 
@@ -472,22 +472,22 @@ impl TryFrom<RpcNullableCovenantBinding> for RpcCovenantBinding {
     }
 }
 
-/// Represents a Kaspa transaction
+/// Represents a DNCoin transaction
 #[derive(Clone)]
 pub struct RpcOptionalTransaction {
-    /// Level: Full
+/// Level: Full
     pub version: Option<u16>,
     pub inputs: Vec<RpcOptionalTransactionInput>,
     pub outputs: Vec<RpcOptionalTransactionOutput>,
-    /// Level: Full
+/// Level: Full
     pub lock_time: Option<u64>,
-    /// Level: Full
+/// Level: Full
     pub subnetwork_id: Option<RpcSubnetworkId>,
-    /// Level: Full
+/// Level: Full
     pub gas: Option<u64>,
-    /// Level: High
+/// Level: High
     pub payload: Option<Vec<u8>>,
-    /// Level: High
+/// Level: High
     pub storage_mass: Option<u64>,
     pub verbose_data: Option<RpcOptionalTransactionVerboseData>,
 }
@@ -640,22 +640,22 @@ impl Deserializer for RpcOptionalTransaction {
     }
 }
 
-/// Represent Kaspa transaction verbose data
+/// Represent DNCoin transaction verbose data
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcOptionalTransactionVerboseData {
     #[serde(with = "serde_bytes_fixed_ref_optional")]
-    /// Level: Low
+/// Level: Low
     pub transaction_id: Option<RpcTransactionId>,
     #[serde(with = "serde_bytes_fixed_ref_optional")]
-    /// Level: Low
+/// Level: Low
     pub hash: Option<RpcHash>,
-    /// Level: High
+/// Level: High
     pub compute_mass: Option<u64>,
     #[serde(with = "serde_bytes_fixed_ref_optional")]
-    /// Level: Low
+/// Level: Low
     pub block_hash: Option<RpcHash>,
-    /// Level: Low
+/// Level: Low
     pub block_time: Option<u64>,
 }
 

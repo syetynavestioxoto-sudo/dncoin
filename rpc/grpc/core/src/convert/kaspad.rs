@@ -141,7 +141,7 @@ pub mod kaspad_request_convert {
                 fn try_from(item: &KaspadRequest) -> RpcResult<Self> {
                     item.payload
                         .as_ref()
-                        .ok_or(RpcError::MissingRpcFieldError("KaspaRequest".to_string(), "Payload".to_string()))?
+                        .ok_or(RpcError::MissingRpcFieldError("DNCoinRequest".to_string(), "Payload".to_string()))?
                         .try_into()
                 }
             }
@@ -327,7 +327,7 @@ pub mod kaspad_response_convert {
                 fn try_from(item: &KaspadResponse) -> RpcResult<Self> {
                     item.payload
                         .as_ref()
-                        .ok_or(RpcError::MissingRpcFieldError("KaspaResponse".to_string(), "Payload".to_string()))?
+                        .ok_or(RpcError::MissingRpcFieldError("DNCoinResponse".to_string(), "Payload".to_string()))?
                         .try_into()
                 }
             }

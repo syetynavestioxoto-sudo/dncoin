@@ -70,9 +70,9 @@ impl<
         }
     }
 
-    /// Returns the hashes of the blocks between low's antipast and high's antipast, or up to `max_blocks`, if provided.
-    /// The result excludes low and includes high. If low == high, returns nothing. If max_blocks is some then it MUST be >= MergeSetSizeLimit
-    /// because it returns blocks with MergeSet granularity, so if MergeSet > max_blocks, the function will return nothing which is undesired behavior.
+/// Returns the hashes of the blocks between low's antipast and high's antipast, or up to `max_blocks`, if provided.
+/// The result excludes low and includes high. If low == high, returns nothing. If max_blocks is some then it MUST be >= MergeSetSizeLimit
+/// because it returns blocks with MergeSet granularity, so if MergeSet > max_blocks, the function will return nothing which is undesired behavior.
     pub fn antipast_hashes_between(&self, low: Hash, high: Hash, max_blocks: Option<usize>) -> SyncManagerResult<(Vec<Hash>, Hash)> {
         let max_blocks = max_blocks.unwrap_or(usize::MAX);
         assert!(max_blocks >= self.mergeset_size_limit as usize);
@@ -117,8 +117,8 @@ impl<
             .expect("because of the pruning rules such block has to exist")
     }
 
-    /// Returns a logarithmic amount of blocks sampled from the virtual selected chain between `low` and `high`.
-    /// Expects both blocks to be on the virtual selected chain, otherwise an error is returned
+/// Returns a logarithmic amount of blocks sampled from the virtual selected chain between `low` and `high`.
+/// Expects both blocks to be on the virtual selected chain, otherwise an error is returned
     pub fn create_virtual_selected_chain_block_locator(&self, low: Option<Hash>, high: Option<Hash>) -> SyncManagerResult<Vec<Hash>> {
         let low = low.unwrap_or_else(|| self.pruning_point_store.read().pruning_point().unwrap());
         let sc_read = self.selected_chain_store.read();

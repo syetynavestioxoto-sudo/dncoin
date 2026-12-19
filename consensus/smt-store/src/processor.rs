@@ -43,9 +43,9 @@ struct VersionedBranchReader<'a, F: Fn(Hash) -> bool> {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SmtReadBounds {
-    /// Inclusive upper bound blue score to start the scan from (high to low)
+/// Inclusive upper bound blue score to start the scan from (high to low)
     pub target_blue_score: u64,
-    /// Inclusive lower bound blue score below which entries are out of scope/inactive
+/// Inclusive lower bound blue score below which entries are out of scope/inactive
     pub min_blue_score: u64,
 }
 
@@ -94,7 +94,7 @@ struct PruneEntry {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[doc(hidden)]
 /// Diagnostic counts for versioned SMT entries at or below a pruning cutoff.
-///
+/// 
 /// This is exposed for integration invariants, not as a consensus API surface.
 pub struct StaleSmtEntriesCount {
     pub branch_versions: usize,
@@ -173,16 +173,16 @@ impl SmtStores {
         }
     }
 
-    /// Find the latest canonical node version in `[min_blue_score, target_blue_score]`,
-    /// checking cache first then DB. `target_blue_score` is the block at which the
-    /// read is happening — it drives `get_at`'s seek so non-canonical future
-    /// versions are skipped in O(log n) rather than scanned linearly.
-    ///
-    /// A cache hit is authoritative (no DB fallback) because of the
-    /// newest-suffix invariant: the cache retains, per entity, a
-    /// blue-score-newest suffix of the versions written through the
-    /// incremental `flush` path. See the module doc in [`crate::cache`] for
-    /// the full argument and the interaction with the IBD cache-bypass path.
+/// Find the latest canonical node version in `[min_blue_score, target_blue_score]`,
+/// checking cache first then DB. `target_blue_score` is the block at which the
+/// read is happening — it drives `get_at`'s seek so non-canonical future
+/// versions are skipped in O(log n) rather than scanned linearly.
+/// ///
+/// A cache hit is authoritative (no DB fallback) because of the
+/// newest-suffix invariant: the cache retains, per entity, a
+/// blue-score-newest suffix of the versions written through the
+/// incremental `flush` path. See the module doc in [`crate::cache`] for
+/// the full argument and the interaction with the IBD cache-bypass path.
     pub fn get_node(
         &self,
         entity: BranchEntity,
@@ -199,12 +199,12 @@ impl SmtStores {
             .unwrap()
     }
 
-    /// Find the latest canonical lane version in `[min_blue_score, target_blue_score]`,
-    /// checking cache first then DB.
-    ///
-    /// A cache hit is authoritative for the same reason as [`Self::get_node`];
-    /// see that method's doc and [`crate::cache`] for the newest-suffix
-    /// invariant.
+/// Find the latest canonical lane version in `[min_blue_score, target_blue_score]`,
+/// checking cache first then DB.
+/// ///
+/// A cache hit is authoritative for the same reason as [`Self::get_node`];
+/// see that method's doc and [`crate::cache`] for the newest-suffix
+/// invariant.
     pub fn get_lane(
         &self,
         lane_key: LaneKey,
@@ -219,8 +219,8 @@ impl SmtStores {
         self.lane_version.get_at_canonical(lane_key, bounds.target_blue_score, bounds.min_blue_score, is_canonical).unwrap()
     }
 
-    /// Read the lanes root hash from the branch store at depth=0.
-    /// Returns the empty root if no root node exists.
+/// Read the lanes root hash from the branch store at depth=0.
+/// Returns the empty root if no root node exists.
     pub fn get_lanes_root(&self, bounds: SmtReadBounds, is_canonical: impl FnMut(Hash) -> bool) -> Hash {
         let root_entity = BranchEntity { depth: 0, node_key: Hash::from_bytes([0; 32]) };
         match self.get_node(root_entity, bounds, is_canonical) {
@@ -235,8 +235,8 @@ impl SmtStores {
         }
     }
 
-    /// Recompute the lanes root directly from the active lane-version stream,
-    /// without writing any branch nodes or using temporary stores.
+/// Recompute the lanes root directly from the active lane-version stream,
+/// without writing any branch nodes or using temporary stores.
     pub fn recompute_lanes_root_from_leaf_stream(
         &self,
         bounds: SmtReadBounds,
@@ -258,8 +258,8 @@ impl SmtStores {
         Ok((root, count))
     }
 
-    /// Generate an inclusion proof for `lane_key` in the canonical tree as of
-    /// `target_blue_score`.
+/// Generate an inclusion proof for `lane_key` in the canonical tree as of
+/// `target_blue_score`.
     pub fn prove_lane(
         &self,
         lane_key: &Hash,
@@ -277,18 +277,18 @@ impl SmtStores {
         self.lane_cache.lock().evict_below_score(min_score);
     }
 
-    /// Prune all lane-version, branch-version, and score-index entries whose
-    /// blue_score is at or below `cutoff_blue_score`.
-    ///
-    /// The score index is the discovery mechanism: it records which lane_keys
-    /// were touched at each `(blue_score, block_hash)` pair (both `LeafUpdate`
-    /// and `Structural` kinds). Since the score index already provides the full
-    /// `(lane_key, blue_score, block_hash)` triple, we construct delete keys
-    /// directly — no reads from lane_version or branch_version are needed.
-    ///
-    /// Work is batched into chunks of score-index entries to bound
-    /// `WriteBatch` memory. After all chunks, the score index itself is
-    /// range-deleted and caches are evicted.
+/// Prune all lane-version, branch-version, and score-index entries whose
+/// blue_score is at or below `cutoff_blue_score`.
+/// ///
+/// The score index is the discovery mechanism: it records which lane_keys
+/// were touched at each `(blue_score, block_hash)` pair (both `LeafUpdate`
+/// and `Structural` kinds). Since the score index already provides the full
+/// `(lane_key, blue_score, block_hash)` triple, we construct delete keys
+/// directly — no reads from lane_version or branch_version are needed.
+/// ///
+/// Work is batched into chunks of score-index entries to bound
+/// `WriteBatch` memory. After all chunks, the score index itself is
+/// range-deleted and caches are evicted.
     pub fn prune(&self, db: &DB, cutoff_blue_score: u64) {
         // Number of score-index entries to accumulate before flushing a WriteBatch.
         const CHUNK_ENTRIES: usize = 1024;
@@ -342,9 +342,9 @@ impl SmtStores {
         );
     }
 
-    /// Delete lane-version and branch-version entries directly from known keys,
-    /// writing all deletes into a single `WriteBatch`. No DB reads required —
-    /// keys are constructed from the score-index data.
+/// Delete lane-version and branch-version entries directly from known keys,
+/// writing all deletes into a single `WriteBatch`. No DB reads required —
+/// keys are constructed from the score-index data.
     fn prune_chunk(&self, db: &DB, entries: &[PruneEntry]) -> (u64, u64) {
         let mut batch = WriteBatch::default();
 
@@ -375,9 +375,9 @@ impl SmtStores {
         (lane_deletes, branch_deletes)
     }
 
-    /// Clear all versioned SMT stores and caches. Used before IBD SMT sync
-    /// to ensure that the caches are cold and the DB is empty, preserving
-    /// the authoritative-read invariants when incremental processing resumes.
+/// Clear all versioned SMT stores and caches. Used before IBD SMT sync
+/// to ensure that the caches are cold and the DB is empty, preserving
+/// the authoritative-read invariants when incremental processing resumes.
     pub fn clear_all(&self) {
         self.branch_version.delete_all();
         self.lane_version.delete_all();
@@ -388,8 +388,8 @@ impl SmtStores {
 
     #[cfg(feature = "test-smt-pruning-diagnostics")]
     #[doc(hidden)]
-    /// Diagnostic invariant helper: count versioned SMT entries at or below a
-    /// pruning cutoff. Tests use this to assert pruning left no stale data.
+/// Diagnostic invariant helper: count versioned SMT entries at or below a
+/// pruning cutoff. Tests use this to assert pruning left no stale data.
     pub fn count_entries_at_or_below(&self, cutoff_blue_score: u64) -> StoreResult<StaleSmtEntriesCount> {
         Ok(StaleSmtEntriesCount {
             branch_versions: self.branch_version.count_entries_at_or_below(cutoff_blue_score)?,
@@ -400,7 +400,7 @@ impl SmtStores {
 }
 
 /// Abstraction over lane change collections.
-///
+/// 
 /// Lane changes within a single block. All lanes share the block's blue_score.
 pub struct BlockLaneChanges {
     blue_score: u64,
@@ -443,14 +443,14 @@ impl BlockLaneChanges {
         Ok(())
     }
 
-    /// Flush the score index for this block.
-    ///
-    /// `structural_extra` is appended to the `Structural` entry alongside this
-    /// block's expired lanes. Caller contract: every key in `structural_extra`
-    /// must be (a) disjoint from `self.changes` (touched lanes are already
-    /// covered by the `LeafUpdate`/expired sets) and (b) internally de-duped.
-    /// Both conditions must hold so the Vec build below can chain without a
-    /// per-call set-allocation.
+/// Flush the score index for this block.
+/// ///
+/// `structural_extra` is appended to the `Structural` entry alongside this
+/// block's expired lanes. Caller contract: every key in `structural_extra`
+/// must be (a) disjoint from `self.changes` (touched lanes are already
+/// covered by the `LeafUpdate`/expired sets) and (b) internally de-duped.
+/// Both conditions must hold so the Vec build below can chain without a
+/// per-call set-allocation.
     pub fn flush_score_index(
         &self,
         stores: &SmtStores,
@@ -549,8 +549,8 @@ pub struct SmtBuild {
     lane_changes: BlockLaneChanges,
     pub payload_and_ctx_digest: Hash,
     pub active_lanes_count: u64,
-    /// KIP-21: block hash whose seq_commit IS the `inactivity_shortcut`. Kept here
-    /// for the per-block parent-fallback path in `compute_inactivity_shortcut_block`.
+/// KIP-21: block hash whose seq_commit IS the `inactivity_shortcut`. Kept here
+/// for the per-block parent-fallback path in `compute_inactivity_shortcut_block`.
     pub inactivity_shortcut_block: Hash,
 }
 
@@ -563,11 +563,11 @@ impl SmtBuild {
         self.node_changes.len()
     }
 
-    /// Persist the build's node/lane/score-index diff to a `WriteBatch` and populate caches.
-    ///
-    /// `branch_blue_score` versions the nodes and is the same blue_score used
-    /// for lane/score-index writes inside `BlockLaneChanges`.
-    /// Metadata is written separately by the caller via `DbSmtMetadataStore`.
+/// Persist the build's node/lane/score-index diff to a `WriteBatch` and populate caches.
+/// ///
+/// `branch_blue_score` versions the nodes and is the same blue_score used
+/// for lane/score-index writes inside `BlockLaneChanges`.
+/// Metadata is written separately by the caller via `DbSmtMetadataStore`.
     pub fn flush(
         self,
         stores: &SmtStores,
@@ -646,25 +646,25 @@ mod tests {
         BranchEntity { depth: 7, node_key: hash(0xEE) }
     }
 
-    /// The cache's "for every entity, cached versions are a blue-score-newest
-    /// suffix of that entity's write history" invariant is a *same-session*
-    /// property: it only holds for versions written since the cache was last
-    /// cleared. A process restart clears the cache but leaves the DB intact,
-    /// so post-restart the cache can hold a version at blue_score X while the
-    /// DB retains pre-restart versions at scores higher than X that were
-    /// never reloaded into the cache.
-    ///
-    /// The surviving invariant is weaker: if the cache has entry `(X, Y)` for
-    /// entity E, it has every newer entry for E whose block_hash has Y as a
-    /// chain ancestor — i.e. only along Y's chain. DB-only entries above X on
-    /// an off-chain branch (a pre-restart canonical write on a chain that
-    /// the post-restart cache fill didn't touch) are allowed.
-    ///
-    /// `SmtStores::get_node` must still return the canonical DB entry above
-    /// the cache's oldest version in this scenario. A DB-continuation
-    /// strategy that resumes strictly after the cache's last-visited
-    /// `(score, bh)` silently misses the higher-score DB entry and returns
-    /// `None` — an authoritative-looking stale result.
+/// The cache's "for every entity, cached versions are a blue-score-newest
+/// suffix of that entity's write history" invariant is a *same-session*
+/// property: it only holds for versions written since the cache was last
+/// cleared. A process restart clears the cache but leaves the DB intact,
+/// so post-restart the cache can hold a version at blue_score X while the
+/// DB retains pre-restart versions at scores higher than X that were
+/// never reloaded into the cache.
+/// ///
+/// The surviving invariant is weaker: if the cache has entry `(X, Y)` for
+/// entity E, it has every newer entry for E whose block_hash has Y as a
+/// chain ancestor — i.e. only along Y's chain. DB-only entries above X on
+/// an off-chain branch (a pre-restart canonical write on a chain that
+/// the post-restart cache fill didn't touch) are allowed.
+/// ///
+/// `SmtStores::get_node` must still return the canonical DB entry above
+/// the cache's oldest version in this scenario. A DB-continuation
+/// strategy that resumes strictly after the cache's last-visited
+/// `(score, bh)` silently misses the higher-score DB entry and returns
+/// `None` — an authoritative-looking stale result.
     #[test]
     fn get_node_restart_then_off_chain_cache_misses_db_entry_above() {
         let (_lt, db, stores) = make_stores();
@@ -694,14 +694,14 @@ mod tests {
         assert_eq!(*got.data(), pre_restart_node);
     }
 
-    /// Lane-cache analogue of
-    /// [`get_node_restart_then_off_chain_cache_misses_db_entry_above`].
-    ///
-    /// The restart+reorg scenario — post-restart cache only holds an
-    /// off-chain version at blue_score 100 while the DB still has a
-    /// pre-restart canonical version at blue_score 200 — applies equally to
-    /// the lane store. `get_lane` must return the DB entry at 200 for an
-    /// `is_canonical` predicate that matches the pre-restart block_hash.
+/// Lane-cache analogue of
+/// [`get_node_restart_then_off_chain_cache_misses_db_entry_above`].
+/// ///
+/// The restart+reorg scenario — post-restart cache only holds an
+/// off-chain version at blue_score 100 while the DB still has a
+/// pre-restart canonical version at blue_score 200 — applies equally to
+/// the lane store. `get_lane` must return the DB entry at 200 for an
+/// `is_canonical` predicate that matches the pre-restart block_hash.
     #[test]
     fn get_lane_restart_then_off_chain_cache_misses_db_entry_above() {
         let (_lt, db, stores) = make_stores();

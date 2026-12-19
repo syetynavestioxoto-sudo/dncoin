@@ -12,43 +12,43 @@ use std::{collections::hash_map::RandomState, hash::BuildHasher, marker::Phantom
 use hashbrown::HashSet;
 
 /// A cached DB item with concurrency support.
-///
+/// 
 /// # Versioned items
-///
+/// 
 /// `CachedDbItem` supports an opt-in "version-suffix" mode used by items
 /// whose on-disk value layout changed across a hardfork (currently
 /// `DbVirtualStateStore` across Toccata). A version-aware item is
 /// constructed with [`CachedDbItem::new_with_version_suffix`].
-///
+/// 
 /// The store keeps two precomputed physical keys:
 /// - `live_key` — where the current-format row is read and written.
 /// - `legacy_key` — where a legacy-format row, if any, lives. `None` for
 ///   non-versioned items.
-///
+/// 
 /// On reads, the live key is probed first; on miss, the legacy key is
 /// probed and decoded through a caller-provided `TLegacy: Into<T>` shadow
 /// type. A successful legacy fallback eagerly migrates: the converted
 /// bytes are written under `live_key` and `legacy_key` is deleted, so the
 /// next read short-circuits on the live path and no dangling pre-fork
 /// bytes linger on disk. `remove` clears both layouts.
-///
+/// 
 /// Dispatch is on physical-key presence, not on bincode decode outcome,
 /// so the version-aware path is robust to silent decode "successes"
 /// against mismatched bytes.
-///
+/// 
 /// The `TLegacy` generic defaults to `T`, so existing callers that spell
 /// only the single type parameter continue to compile unchanged: `T:
 /// Into<T>` is supplied by the blanket `impl<U> From<U> for U`.
 pub struct CachedDbItem<T, TLegacy = T> {
     db: Arc<DB>,
-    /// The physical DB key used by every read and write of the current
-    /// row. For a non-versioned item this is just the caller's prefix
-    /// bytes. For a versioned item it is `[caller_prefix || current_suffix]`.
+/// The physical DB key used by every read and write of the current
+/// row. For a non-versioned item this is just the caller's prefix
+/// bytes. For a versioned item it is `[caller_prefix || current_suffix]`.
     live_key: Vec<u8>,
-    /// The physical DB key probed on a read miss. `Some` iff this item is
-    /// version-aware. The unversioned form `[caller_prefix]` and the
-    /// previously-versioned form `[caller_prefix || legacy_suffix]` are
-    /// both expressible here — see [`Self::new_with_version_suffix`].
+/// The physical DB key probed on a read miss. `Some` iff this item is
+/// version-aware. The unversioned form `[caller_prefix]` and the
+/// previously-versioned form `[caller_prefix || legacy_suffix]` are
+/// both expressible here — see [`Self::new_with_version_suffix`].
     legacy_key: Option<Vec<u8>>,
     cached_item: Arc<RwLock<Option<T>>>,
     _legacy: PhantomData<fn() -> TLegacy>,
@@ -74,20 +74,20 @@ impl<T, TLegacy> CachedDbItem<T, TLegacy> {
         Self { db, live_key: key, legacy_key: None, cached_item: Arc::new(RwLock::new(None)), _legacy: PhantomData }
     }
 
-    /// Constructs a version-aware item.
-    ///
-    /// Writes go to `[key_prefix || current_suffix]`. Reads probe that
-    /// key first and, on miss, fall back to the legacy row decoded through
-    /// `TLegacy` and converted via `TLegacy: Into<T>`. The legacy row's
-    /// physical key is:
-    /// - `[key_prefix]` when `legacy_suffix = None` (pre-versioning,
-    ///   unversioned on-disk layout — the Toccata case);
-    /// - `[key_prefix || s]` when `legacy_suffix = Some(s)` (a previously
-    ///   versioned layout — placeholder for future migrations).
-    ///
-    /// A successful legacy fallback triggers an eager migration: the
-    /// converted `T` is written under the live key and the legacy row is
-    /// deleted. `remove` clears both layouts.
+/// Constructs a version-aware item.
+/// ///
+/// Writes go to `[key_prefix || current_suffix]`. Reads probe that
+/// key first and, on miss, fall back to the legacy row decoded through
+/// `TLegacy` and converted via `TLegacy: Into<T>`. The legacy row's
+/// physical key is:
+/// - `[key_prefix]` when `legacy_suffix = None` (pre-versioning,
+///   unversioned on-disk layout — the Toccata case);
+/// - `[key_prefix || s]` when `legacy_suffix = Some(s)` (a previously
+///   versioned layout — placeholder for future migrations).
+/// ///
+/// A successful legacy fallback triggers an eager migration: the
+/// converted `T` is written under the live key and the legacy row is
+/// deleted. `remove` clears both layouts.
     pub fn new_with_version_suffix(db: Arc<DB>, key_prefix: Vec<u8>, current_suffix: u8, legacy_suffix: Option<u8>) -> Self {
         let mut live_key = key_prefix.clone();
         live_key.push(current_suffix);
@@ -259,24 +259,24 @@ mod tests {
     };
     use serde::Deserialize;
 
-    /// Tests for the version-aware code path on `CachedDbItem`, mirroring
-    /// the `CachedDbAccess` versioned tests added in PR #956 for
-    /// `DbUtxoDiffsStore`. Each test uses a dedicated `Current` / `Legacy`
-    /// pair so the legacy decode path is exercised through a real
-    /// `TLegacy: Into<T>` conversion rather than the trivial `T -> T`
-    /// identity.
+/// Tests for the version-aware code path on `CachedDbItem`, mirroring
+/// the `CachedDbAccess` versioned tests added in PR #956 for
+/// `DbUtxoDiffsStore`. Each test uses a dedicated `Current` / `Legacy`
+/// pair so the legacy decode path is exercised through a real
+/// `TLegacy: Into<T>` conversion rather than the trivial `T -> T`
+/// identity.
     mod versioned {
         use super::*;
 
-        /// Post-fork value type.
+///     /// Post-fork value type.
         #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
         struct Current {
             value: u64,
             extra: Option<u32>,
         }
 
-        /// Pre-fork value type — one field shorter than `Current`. Its
-        /// derived `Deserialize` consumes only the pre-fork byte layout.
+///     /// Pre-fork value type — one field shorter than `Current`. Its
+///     /// derived `Deserialize` consumes only the pre-fork byte layout.
         #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
         struct Legacy {
             value: u64,
@@ -390,11 +390,11 @@ mod tests {
             assert!(item.read().unwrap_err().is_key_not_found());
         }
 
-        /// Exercises the `legacy_suffix = Some(_)` branch — the future
-        /// "vN → vN+1" rotation. Plants a row under `[key || PREV]`,
-        /// reads through an item configured for `current = NEXT, legacy =
-        /// Some(PREV)`, and asserts the migration rewrites the row under
-        /// `[key || NEXT]` and clears `[key || PREV]`.
+///     /// Exercises the `legacy_suffix = Some(_)` branch — the future
+///     /// "vN → vN+1" rotation. Plants a row under `[key || PREV]`,
+///     /// reads through an item configured for `current = NEXT, legacy =
+///     /// Some(PREV)`, and asserts the migration rewrites the row under
+///     /// `[key || NEXT]` and clears `[key || PREV]`.
         #[test]
         fn versioned_to_versioned_migration() {
             const PREV: u8 = 1;

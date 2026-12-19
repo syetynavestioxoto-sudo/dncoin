@@ -19,9 +19,9 @@ pub(crate) enum HubEvent {
 /// Hub of active peers (represented as Router objects). Note that all public methods of this type are exposed through the Adaptor
 #[derive(Debug, Clone)]
 pub struct Hub {
-    /// Map of currently active peers
-    ///
-    /// Note: the map key holds the node id and IP to prevent node impersonating.
+/// Map of currently active peers
+/// ///
+/// Note: the map key holds the node id and IP to prevent node impersonating.
     pub(crate) peers: Arc<RwLock<HashMap<PeerKey, Arc<Router>>>>,
 }
 
@@ -30,8 +30,8 @@ impl Hub {
         Self { peers: Arc::new(RwLock::new(HashMap::new())) }
     }
 
-    /// Starts a loop for receiving central hub events from all peer routers. This mechanism is used for
-    /// managing a collection of active peers and for supporting a broadcast operation.
+/// Starts a loop for receiving central hub events from all peer routers. This mechanism is used for
+/// managing a collection of active peers and for supporting a broadcast operation.
     pub(crate) fn start_event_loop(self, mut hub_receiver: MpscReceiver<HubEvent>) {
         tokio::spawn(async move {
             while let Some(new_event) = hub_receiver.recv().await {
@@ -77,7 +77,7 @@ impl Hub {
         }
     }
 
-    /// Selects a random subset of peers, trying to select at least half for outbound when possible
+/// Selects a random subset of peers, trying to select at least half for outbound when possible
     fn select_some_peers(&self, num_peers: usize) -> impl Iterator<Item = Arc<Router>> {
         let peers = self.peers.read();
         let total_outbound = peers.values().filter(|peer| peer.is_outbound()).count();
@@ -106,7 +106,7 @@ impl Hub {
             .chain(peers.values().filter(|peer| !peer.is_outbound()).cloned().choose_multiple(thread_rng, inbound_count))
     }
 
-    /// Send a message to a specific peer
+/// Send a message to a specific peer
     pub async fn send(&self, peer_key: PeerKey, msg: KaspadMessage) -> Result<bool, ProtocolError> {
         let op = self.peers.read().get(&peer_key).cloned();
         if let Some(router) = op {
@@ -117,7 +117,7 @@ impl Hub {
         }
     }
 
-    /// Broadcast a message to all peers (except an optional filtered peer)
+/// Broadcast a message to all peers (except an optional filtered peer)
     pub async fn broadcast(&self, msg: KaspadMessage, filter_peer: Option<PeerKey>) {
         let peers = self
             .peers
@@ -131,7 +131,7 @@ impl Hub {
         }
     }
 
-    /// Broadcast a message to only some number of peers
+/// Broadcast a message to only some number of peers
     pub async fn broadcast_to_some_peers(&self, msg: KaspadMessage, num_peers: usize) {
         assert!(num_peers > 0);
 
@@ -142,7 +142,7 @@ impl Hub {
         }
     }
 
-    /// Broadcast a vector of messages to all peers (except an optional filtered peer)
+/// Broadcast a vector of messages to all peers (except an optional filtered peer)
     pub async fn broadcast_many(&self, msgs: Vec<KaspadMessage>, filter_peer: Option<PeerKey>) {
         if msgs.is_empty() {
             return;
@@ -161,7 +161,7 @@ impl Hub {
         }
     }
 
-    /// Terminate a specific peer
+/// Terminate a specific peer
     pub async fn terminate(&self, peer_key: PeerKey) {
         let op = self.peers.read().get(&peer_key).cloned();
         if let Some(router) = op {
@@ -170,7 +170,7 @@ impl Hub {
         }
     }
 
-    /// Terminate all peers
+/// Terminate all peers
     pub async fn terminate_all_peers(&self) {
         let peers = self.peers.write().drain().map(|(_, r)| r).collect::<Vec<_>>();
         for router in peers {
@@ -178,27 +178,27 @@ impl Hub {
         }
     }
 
-    /// Returns a list of all currently active peers
+/// Returns a list of all currently active peers
     pub fn active_peers(&self) -> Vec<Peer> {
         self.peers.read().values().map(|r| r.as_ref().into()).collect()
     }
 
-    /// Returns the number of currently active peers
+/// Returns the number of currently active peers
     pub fn active_peers_len(&self) -> usize {
         self.peers.read().len()
     }
 
-    /// Returns the number of outbound/inbound active peers (depending on the `outbound` argument)
+/// Returns the number of outbound/inbound active peers (depending on the `outbound` argument)
     pub fn peers_query(&self, outbound: bool) -> usize {
         self.peers.read().values().filter(|r| r.is_outbound() == outbound).count()
     }
 
-    /// Returns whether there are currently active peers
+/// Returns whether there are currently active peers
     pub fn has_peers(&self) -> bool {
         !self.peers.read().is_empty()
     }
 
-    /// Returns whether a peer matching `peer_key` is registered
+/// Returns whether a peer matching `peer_key` is registered
     pub fn has_peer(&self, peer_key: PeerKey) -> bool {
         self.peers.read().contains_key(&peer_key)
     }

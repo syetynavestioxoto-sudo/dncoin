@@ -39,7 +39,7 @@ macro_rules! impl_verbosity_from {
 }
 
 impl RpcDataVerbosityLevel {
-    /// Check if this verbosity level is at least the specified level
+/// Check if this verbosity level is at least the specified level
     pub const fn is_at_least(&self, other: Self) -> bool {
         *self as u8 >= other as u8
     }

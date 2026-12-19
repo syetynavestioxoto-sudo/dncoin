@@ -19,14 +19,14 @@ pub enum MemMode {
 /// containers of items with pre-compilation known static size should implement the `_units`
 /// estimation and return the number of logical items (i.e. number of items in
 /// the container). Objects with more complex and varying runtime sizes should implement the `_bytes` estimation.
-///
+/// 
 /// By panicking on the remaining unimplemented function we ensure that tests will catch any inconsistency over the
 /// used units between the object implementing the contract and the code using its size for various purposes (e.g. cache
 /// size tracking).
 /// Exceptions to the above are objects which delegate the estimation to an underlying inner field (such as Arc or RwLock),
 /// which should implement both methods and rely on the inner object to be implemented correctly
 pub trait MemSizeEstimator {
-    /// Estimates the size of this object depending on the passed mem mode
+/// Estimates the size of this object depending on the passed mem mode
     fn estimate_size(&self, mem_mode: MemMode) -> usize {
         match mem_mode {
             MemMode::Bytes => self.estimate_mem_bytes(),
@@ -35,13 +35,13 @@ pub trait MemSizeEstimator {
         }
     }
 
-    /// Estimates the (deep) size of this object in bytes (including heap owned inner data)
+/// Estimates the (deep) size of this object in bytes (including heap owned inner data)
     fn estimate_mem_bytes(&self) -> usize {
         unimplemented!()
     }
 
-    /// Estimates the number of units this object holds in memory where the unit byte size is usually
-    /// a constant known to the caller as well (and hence we avoid computing it over and over)
+/// Estimates the number of units this object holds in memory where the unit byte size is usually
+/// a constant known to the caller as well (and hence we avoid computing it over and over)
     fn estimate_mem_units(&self) -> usize {
         unimplemented!()
     }

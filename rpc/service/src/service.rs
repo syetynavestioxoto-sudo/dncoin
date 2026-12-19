@@ -91,17 +91,17 @@ use tokio::join;
 use workflow_rpc::server::WebSocketCounters as WrpcServerCounters;
 
 /// A service implementing the Rpc API at kaspa_rpc_core level.
-///
+/// 
 /// Collects notifications from the consensus and forwards them to
 /// actual protocol-featured services. Thanks to the subscription pattern,
 /// notifications are sent to the registered services only if the actually
 /// need them.
-///
+/// 
 /// ### Implementation notes
-///
+/// 
 /// This was designed to have a unique instance in the whole application,
 /// though multiple instances could coexist safely.
-///
+/// 
 /// Any lower-level service providing an actual protocol, like gPRC should
 /// register into this instance in order to get notifications. The data flow
 /// from this instance to registered services and backwards should occur
@@ -1646,20 +1646,20 @@ NOTE: This error usually indicates an RPC conversion error between the node and 
     // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     // Notification API
 
-    /// Register a new listener and returns an id identifying it.
+/// Register a new listener and returns an id identifying it.
     fn register_new_listener(&self, connection: ChannelConnection) -> ListenerId {
         self.notifier.register_new_listener(connection, ListenerLifespan::Dynamic)
     }
 
-    /// Unregister an existing listener.
-    ///
-    /// Stop all notifications for this listener, unregister the id and its associated connection.
+/// Unregister an existing listener.
+/// ///
+/// Stop all notifications for this listener, unregister the id and its associated connection.
     async fn unregister_listener(&self, id: ListenerId) -> RpcResult<()> {
         self.notifier.unregister_listener(id)?;
         Ok(())
     }
 
-    /// Start sending notifications of some type to a listener.
+/// Start sending notifications of some type to a listener.
     async fn start_notify(&self, id: ListenerId, scope: Scope) -> RpcResult<()> {
         match scope {
             Scope::UtxosChanged(ref utxos_changed_scope) if !self.config.unsafe_rpc && utxos_changed_scope.addresses.is_empty() => {
@@ -1679,7 +1679,7 @@ NOTE: This error usually indicates an RPC conversion error between the node and 
         }
     }
 
-    /// Stop sending notifications of some type to a listener.
+/// Stop sending notifications of some type to a listener.
     async fn stop_notify(&self, id: ListenerId, scope: Scope) -> RpcResult<()> {
         self.notifier.clone().stop_notify(id, scope).await?;
         Ok(())

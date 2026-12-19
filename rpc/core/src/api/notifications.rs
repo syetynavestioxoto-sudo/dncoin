@@ -52,7 +52,7 @@ pub enum Notification {
 }
 
 impl Notification {
-    ///
+/// ///
     pub fn to_value(&self) -> std::result::Result<JsValue, serde_wasm_bindgen::Error> {
         match self {
             Notification::BlockAdded(v) => to_value(&v),

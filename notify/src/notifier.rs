@@ -53,55 +53,55 @@ pub type DynNotify<N> = Arc<dyn Notify<N>>;
 /// broadcasts those downstream to its _children_ listeners. Symmetrically, it receives subscriptions
 /// from its downward listeners, compounds those internally and pushes upward the subscriptions resulting
 /// of the compounding, if any, to the _parents_.
-///
+/// 
 /// ### Enabled event types
-///
+/// 
 /// A notifier has a set of enabled event type (see [`EventType`]). It only broadcasts notifications whose
 /// event type is enabled and drops the others. The same goes for subscriptions.
-///
+/// 
 /// Each subscriber has a set of enabled event type. No two subscribers may have the same event type enabled.
 /// The union of the sets of all subscribers should match the set of the notifier, though this is not mandatory.
-///
+/// 
 /// ### Mutation policies
-///
+/// 
 /// The notifier is built with some mutation policies defining how an processed listener mutation must be propagated
 /// to the _parent_.
-///
+/// 
 /// ### Architecture
-///
+/// 
 /// #### Internal structure
-///
+/// 
 /// The notifier notably owns:
-///
+/// 
 /// - a vector of [`DynCollector`]
 /// - a vector of [`Subscriber`]
 /// - a pool of `Broadcaster`
 /// - a map of `Listener`
-///
+/// 
 /// Collectors and subscribers form the scaffold. They are provided to the ctor, are immutable and share its
 /// lifespan. Both do materialize a connection to the notifier _parents_, collectors for incoming notifications
 /// and subscribers for outgoing subscriptions. They may usually be paired by index in their respective
 /// vector but this by no means is mandatory, opening a field for special edge cases.
-///
+/// 
 /// The broadcasters are built in the ctor according to a provided count. They act as a pool of workers competing
 /// for the processing of an incoming notification.
-///
+/// 
 /// The listeners are managed dynamically through registration/unregistration calls.
-///
+/// 
 /// #### External conformation
-///
+/// 
 /// The notifier is designed so that many instances can be interconnected and form a DAG of notifiers.
-///
+/// 
 /// However, the notifications path from the root all the way downstream to the final clients is forming a tree,
 /// not a DAG. This is because, for a given type of notification (see [`EventType`]), a notifier has at most a single
 /// _parent_ provider.
-///
+/// 
 /// The same is symmetrically true about subscriptions which travel upstream from clients to the root along a tree,
 /// meaning that, for a given type of subscription (see [`EventType`]), a notifier has at most a single subscriber,
 /// targeting a single _parent_.
-///
+/// 
 /// ### Special considerations
-///
+/// 
 /// A notifier is built with a specific set of enabled event types. It is however possible to manually subscribe
 /// to a disabled scope and thus have a custom-made collector of the notifier receive notifications of this disabled scope,
 /// allowing some handling of the notification into the collector before it gets dropped by the notifier.
@@ -171,9 +171,9 @@ where
         self.inner.register_new_listener(connection, lifespan)
     }
 
-    /// Resend the compounded subscription state of the notifier to its subscribers (its parents).
-    ///
-    /// The typical use case is a RPC client reconnecting to a server and resending the compounded subscriptions of its listeners.
+/// Resend the compounded subscription state of the notifier to its subscribers (its parents).
+/// ///
+/// The typical use case is a RPC client reconnecting to a server and resending the compounded subscriptions of its listeners.
     pub fn try_renew_subscriptions(&self) -> Result<()> {
         self.inner.clone().renew_subscriptions()
     }
@@ -234,43 +234,43 @@ where
     N: Notification,
     C: Connection,
 {
-    /// Event types this notifier is configured to accept, broadcast and subscribe to
+/// Event types this notifier is configured to accept, broadcast and subscribe to
     enabled_events: EventSwitches,
 
-    /// Map of registered listeners
+/// Map of registered listeners
     listeners: Mutex<HashMap<ListenerId, Listener<C>>>,
 
-    /// Compounded subscriptions by event type
+/// Compounded subscriptions by event type
     subscriptions: Mutex<EventArray<CompoundedSubscription>>,
 
-    /// Has this notifier been started?
+/// Has this notifier been started?
     started: Arc<AtomicBool>,
 
-    /// Channel used to send the notifications to the broadcasters
+/// Channel used to send the notifications to the broadcasters
     notification_channel: Channel<N>,
 
-    /// Array of notification broadcasters
+/// Array of notification broadcasters
     broadcasters: Vec<Arc<Broadcaster<N, C>>>,
 
-    /// Collectors
+/// Collectors
     collectors: Vec<DynCollector<N>>,
 
-    /// Subscribers
+/// Subscribers
     subscribers: Vec<Arc<Subscriber>>,
 
-    /// Enabled Subscriber by event type
+/// Enabled Subscriber by event type
     enabled_subscriber: EventArray<Option<Arc<Subscriber>>>,
 
-    /// Subscription context
+/// Subscription context
     subscription_context: SubscriptionContext,
 
-    /// Mutation policies
+/// Mutation policies
     policies: MutationPolicies,
 
-    /// Name of the notifier, used in logs
+/// Name of the notifier, used in logs
     pub name: &'static str,
 
-    /// Sync channel, for handling of messages in predictable sequence; exclusively intended for tests.
+/// Sync channel, for handling of messages in predictable sequence; exclusively intended for tests.
     _sync: Option<Sender<()>>,
 }
 

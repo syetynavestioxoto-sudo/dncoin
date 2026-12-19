@@ -15,7 +15,7 @@ pub struct EngineContext<'a, Reused> {
 }
 
 impl<'a, Reused> EngineContext<'a, Reused> {
-    /// Attach a covenants context to an existing engine context.
+/// Attach a covenants context to an existing engine context.
     #[inline]
     pub fn with_covenants_ctx(mut self, covenants_ctx: &'a CovenantsContext) -> Self {
         self.covenants_ctx = covenants_ctx;
@@ -40,12 +40,12 @@ type SigCache = Cache<SigCacheKey, bool>;
 impl<'a> EngineContext<'a, MissingReusedValues> {
     const MISSING: MissingReusedValues = MissingReusedValues;
 
-    /// Create a context without bound reused values, using an empty covenants context.
+/// Create a context without bound reused values, using an empty covenants context.
     pub fn new(sig_cache: &'a SigCache) -> Self {
         Self { reused_values: &Self::MISSING, sig_cache, covenants_ctx: &EMPTY_COV_CONTEXT, seq_commit_accessor: None }
     }
 
-    /// Upgrade the context by binding concrete sig-hash reused values (one-way).
+/// Upgrade the context by binding concrete sig-hash reused values (one-way).
     #[inline]
     pub fn with_reused<New: SigHashReusedValues>(self, reused_values: &'a New) -> EngineContext<'a, New> {
         EngineContext {

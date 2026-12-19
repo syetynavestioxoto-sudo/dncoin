@@ -69,9 +69,9 @@ type DirectSubscriptions = Mutex<EventArray<DynSubscription>>;
 #[derive(Debug, Clone)]
 pub struct GrpcClient {
     inner: Arc<Inner>,
-    /// In multi listener mode, a full-featured Notifier
+/// In multi listener mode, a full-featured Notifier
     notifier: Option<Arc<GrpcClientNotifier>>,
-    /// In direct mode, a Collector relaying incoming notifications via a channel (see `self.notification_channel_receiver()`)
+/// In direct mode, a Collector relaying incoming notifications via a channel (see `self.notification_channel_receiver()`)
     collector: Option<Arc<GrpcClientCollector>>,
     subscriptions: Option<Arc<DirectSubscriptions>>,
     subscription_context: SubscriptionContext,
@@ -88,30 +88,30 @@ impl GrpcClient {
         Self::connect_with_args(NotificationMode::Direct, url, None, false, None, false, None, Default::default()).await
     }
 
-    /// Connects to a gRPC server.
-    ///
-    /// `notification_mode` determines how notifications are handled:
-    ///
-    /// - `MultiListeners` => Multiple listeners are supported via the [`RpcApi`] implementation.
-    ///   Registering listeners is needed before subscribing to notifications.
-    /// - `Direct` => A single listener receives the notification via a channel (see  `self.notification_channel_receiver()`).
-    ///   Registering a listener is pointless and ignored.
-    ///   Subscribing to notifications ignores the listener ID.
-    ///
-    /// `url`: the server to connect to
-    ///
-    /// `subscription_context`: it is advised to provide a clone of the same instance if multiple clients dealing with
-    /// `UtxosChangedNotifications` are connected concurrently in order to optimize the memory footprint.
-    ///
-    /// `reconnect`: features an automatic reconnection to the server, reactivating all subscriptions on success.
-    ///
-    /// `connection_event_sender`: when provided will notify of connection and disconnection events via the channel.
-    ///
-    /// `override_handle_stop_notify`: legacy, should be removed in near future, always set to `false`.
-    ///
-    /// `timeout_duration`: request timeout duration
-    ///
-    /// `counters`: collects some bandwidth metrics
+/// Connects to a gRPC server.
+/// ///
+/// `notification_mode` determines how notifications are handled:
+/// ///
+/// - `MultiListeners` => Multiple listeners are supported via the [`RpcApi`] implementation.
+///   Registering listeners is needed before subscribing to notifications.
+/// - `Direct` => A single listener receives the notification via a channel (see  `self.notification_channel_receiver()`).
+///   Registering a listener is pointless and ignored.
+///   Subscribing to notifications ignores the listener ID.
+/// ///
+/// `url`: the server to connect to
+/// ///
+/// `subscription_context`: it is advised to provide a clone of the same instance if multiple clients dealing with
+/// `UtxosChangedNotifications` are connected concurrently in order to optimize the memory footprint.
+/// ///
+/// `reconnect`: features an automatic reconnection to the server, reactivating all subscriptions on success.
+/// ///
+/// `connection_event_sender`: when provided will notify of connection and disconnection events via the channel.
+/// ///
+/// `override_handle_stop_notify`: legacy, should be removed in near future, always set to `false`.
+/// ///
+/// `timeout_duration`: request timeout duration
+/// ///
+/// `counters`: collects some bandwidth metrics
     pub async fn connect_with_args(
         notification_mode: NotificationMode,
         url: String,
@@ -173,7 +173,7 @@ impl GrpcClient {
         self.notifier.clone()
     }
 
-    /// Starts RPC services.
+/// Starts RPC services.
     pub async fn start(&self, notify: Option<GrpcClientNotify>) {
         match &self.notification_mode {
             NotificationMode::MultiListeners => {
@@ -188,7 +188,7 @@ impl GrpcClient {
         }
     }
 
-    /// Joins on RPC services.
+/// Joins on RPC services.
     pub async fn join(&self) -> Result<()> {
         match &self.notification_mode {
             NotificationMode::MultiListeners => {
@@ -287,7 +287,7 @@ impl RpcApi for GrpcClient {
     // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     // Notification API
 
-    /// Register a new listener and returns an id identifying it.
+/// Register a new listener and returns an id identifying it.
     fn register_new_listener(&self, connection: ChannelConnection) -> ListenerId {
         match self.notification_mode {
             NotificationMode::MultiListeners => {
@@ -298,9 +298,9 @@ impl RpcApi for GrpcClient {
         }
     }
 
-    /// Unregister an existing listener.
-    ///
-    /// Stop all notifications for this listener, unregister the id and its associated connection.
+/// Unregister an existing listener.
+/// ///
+/// Stop all notifications for this listener, unregister the id and its associated connection.
     async fn unregister_listener(&self, id: ListenerId) -> RpcResult<()> {
         match self.notification_mode {
             NotificationMode::MultiListeners => {
@@ -312,7 +312,7 @@ impl RpcApi for GrpcClient {
         Ok(())
     }
 
-    /// Start sending notifications of some type to a listener.
+/// Start sending notifications of some type to a listener.
     async fn start_notify(&self, id: ListenerId, scope: Scope) -> RpcResult<()> {
         match self.notification_mode {
             NotificationMode::MultiListeners => {
@@ -333,7 +333,7 @@ impl RpcApi for GrpcClient {
         Ok(())
     }
 
-    /// Stop sending notifications of some type to a listener.
+/// Stop sending notifications of some type to a listener.
     async fn stop_notify(&self, id: ListenerId, scope: Scope) -> RpcResult<()> {
         if self.handle_stop_notify() {
             match self.notification_mode {
@@ -376,36 +376,36 @@ struct ServerFeatures {
 /// A struct to handle messages flowing to (requests) and from (responses) a protowire server.
 /// Incoming responses are associated to pending requests based on their matching operation
 /// type and, for some operations like [`ClientApiOps::GetBlock`], on their properties.
-///
+/// 
 /// Data flow:
 /// ```
-/// //   KaspadRequest -> request_send -> stream -> KaspadResponse
+/// //   DNCoindRequest -> request_send -> stream -> DNCoindResponse
 /// ```
-///
+/// 
 /// Execution flow:
 /// ```
 /// // | call ---------------------------------------------------->|
 /// //                                  | response_receiver_task ->|
 /// ```
-///
-///
+/// 
+/// 
 /// #### Further development
-///
+/// 
 /// TODO:
-///
+/// 
 /// Carry any subscribe call result up to the initial GrpcClient::start_notify execution.
 /// For now, GrpcClient::start_notify only gets a result reflecting the call to
 /// Notifier::try_send_dispatch. This is not complete.
-///
+/// 
 /// Investigate a possible bottleneck in handle_response with the processing of pendings.
 /// If this is the case, some concurrent alternative should be considered.
-///
+/// 
 /// Design/flow:
-///
+/// 
 /// Currently call is blocking until response_receiver_task or timeout_task do solve the pending.
 /// So actual concurrency must happen higher in the code.
 /// Is there a better way to handle the flow?
-///
+/// 
 #[derive(Debug)]
 struct Inner {
     url: String,
@@ -423,7 +423,7 @@ struct Inner {
     receiver_is_running: AtomicBool,
     receiver_shutdown: DuplexTrigger,
 
-    /// Matching responses with pending requests
+/// Matching responses with pending requests
     resolver: DynResolver,
 
     // Pending timeout cleaning task
@@ -703,8 +703,8 @@ impl Inner {
         }
     }
 
-    /// Launch a task that periodically checks pending requests and deletes those that have
-    /// waited longer than a predefined delay.
+/// Launch a task that periodically checks pending requests and deletes those that have
+/// waited longer than a predefined delay.
     fn spawn_request_timeout_monitor(self: Arc<Self>) {
         // Note: self is a cloned Arc here so that it can be used in the spawned task.
 
@@ -740,7 +740,7 @@ impl Inner {
         });
     }
 
-    /// Launch a task receiving and handling response messages sent by the server.
+/// Launch a task receiving and handling response messages sent by the server.
     fn spawn_response_receiver_task(self: Arc<Self>, mut stream: Streaming<KaspadResponse>) {
         // Note: self is a cloned Arc here so that it can be used in the spawned task.
 
@@ -810,8 +810,8 @@ impl Inner {
         });
     }
 
-    /// Launch a task that periodically checks if the connection to the server is alive
-    /// and if not that tries to reconnect to the server.
+/// Launch a task that periodically checks if the connection to the server is alive
+/// and if not that tries to reconnect to the server.
     fn spawn_connection_monitor(
         self: Arc<Self>,
         notifier: Option<Arc<GrpcClientNotifier>>,
@@ -915,14 +915,14 @@ impl Inner {
         Ok(())
     }
 
-    /// Start sending notifications of some type to the client.
+/// Start sending notifications of some type to the client.
     async fn start_notify_to_client(&self, scope: Scope) -> RpcResult<()> {
         let request = kaspad_request::Payload::from_notification_type(&scope, Command::Start);
         self.call((&request).into(), request).await?;
         Ok(())
     }
 
-    /// Stop sending notifications of some type to the client.
+/// Stop sending notifications of some type to the client.
     async fn stop_notify_to_client(&self, scope: Scope) -> RpcResult<()> {
         if self.handle_stop_notify() {
             let request = kaspad_request::Payload::from_notification_type(&scope, Command::Stop);

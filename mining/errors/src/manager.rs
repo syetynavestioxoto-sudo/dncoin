@@ -3,11 +3,11 @@ use thiserror::Error;
 
 #[derive(Error, Debug, Clone)]
 pub enum MiningManagerError {
-    /// A consensus rule error
+/// A consensus rule error
     #[error(transparent)]
     BlockTemplateBuilderError(#[from] BuilderError),
 
-    /// A mempool rule error
+/// A mempool rule error
     #[error(transparent)]
     MempoolError(#[from] RuleError),
 }

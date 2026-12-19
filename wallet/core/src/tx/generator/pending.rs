@@ -15,37 +15,37 @@ use kaspa_consensus_core::tx::{SignableTransaction, Transaction, TransactionId, 
 use kaspa_rpc_core::{RpcTransaction, RpcTransactionId};
 
 pub(crate) struct PendingTransactionInner {
-    /// Generator that produced the transaction
+/// Generator that produced the transaction
     pub(crate) generator: Generator,
-    /// UtxoEntryReferences of the pending transaction
+/// UtxoEntryReferences of the pending transaction
     pub(crate) utxo_entries: AHashMap<UtxoEntryId, UtxoEntryReference>,
-    /// Transaction Id (cached in pending to avoid mutex lock)
+/// Transaction Id (cached in pending to avoid mutex lock)
     pub(crate) id: TransactionId,
-    /// Signable transaction (actual transaction that will be signed and sent)
+/// Signable transaction (actual transaction that will be signed and sent)
     pub(crate) signable_tx: Mutex<SignableTransaction>,
-    /// UTXO addresses used by this transaction
+/// UTXO addresses used by this transaction
     pub(crate) addresses: Vec<Address>,
-    /// Whether the transaction has been committed to the mempool via RPC
+/// Whether the transaction has been committed to the mempool via RPC
     pub(crate) is_submitted: AtomicBool,
-    /// Payment value of the transaction (transaction destination amount)
+/// Payment value of the transaction (transaction destination amount)
     pub(crate) payment_value: Option<u64>,
-    /// The index (position) of the change output in the transaction
+/// The index (position) of the change output in the transaction
     pub(crate) change_output_index: Option<usize>,
-    /// Change value of the transaction (transaction change amount)
+/// Change value of the transaction (transaction change amount)
     pub(crate) change_output_value: u64,
-    /// Total aggregate value of all inputs
+/// Total aggregate value of all inputs
     pub(crate) aggregate_input_value: u64,
-    /// Total aggregate value of all outputs
+/// Total aggregate value of all outputs
     pub(crate) aggregate_output_value: u64,
-    /// Minimum number of signatures required for the transaction
-    /// (passed in during transaction creation). This value is used
-    /// to estimate the mass of the transaction.
+/// Minimum number of signatures required for the transaction
+/// (passed in during transaction creation). This value is used
+/// to estimate the mass of the transaction.
     pub(crate) minimum_signatures: u16,
     // Transaction mass
     pub(crate) mass: u64,
-    /// Fees of the transaction
+/// Fees of the transaction
     pub(crate) fees: u64,
-    /// Indicates the type of the transaction
+/// Indicates the type of the transaction
     pub(crate) kind: DataKind,
 }
 
@@ -134,12 +134,12 @@ impl PendingTransaction {
         self.inner.generator.destination_utxo_context()
     }
 
-    /// Addresses used by the pending transaction
+/// Addresses used by the pending transaction
     pub fn addresses(&self) -> &Vec<Address> {
         &self.inner.addresses
     }
 
-    /// Get UTXO entries [`AHashSet<UtxoEntryReference>`] of the pending transaction
+/// Get UTXO entries [`AHashSet<UtxoEntryReference>`] of the pending transaction
     pub fn utxo_entries(&self) -> &AHashMap<UtxoEntryId, UtxoEntryReference> {
         &self.inner.utxo_entries
     }
@@ -200,7 +200,7 @@ impl PendingTransaction {
         self.inner.signable_tx.lock().unwrap().tx.as_ref().into()
     }
 
-    /// Submit the transaction on the supplied rpc
+/// Submit the transaction on the supplied rpc
     pub async fn try_submit(&self, rpc: &Arc<DynRpcApi>) -> Result<RpcTransactionId> {
         // sanity check to prevent multiple invocations (for API use)
         self.inner.is_submitted.load(Ordering::SeqCst).then(|| {

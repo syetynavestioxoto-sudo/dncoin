@@ -31,9 +31,9 @@ impl Interval {
         Self::new(1, 0)
     }
 
-    /// Returns the maximally allowed `u64` interval. We leave a margin of 1 from
-    /// both `u64` bounds (`0` and `u64::MAX`) in order to support the reduction of any
-    /// legal interval to an empty one by setting `end = start - 1` or `start = end + 1`
+/// Returns the maximally allowed `u64` interval. We leave a margin of 1 from
+/// both `u64` bounds (`0` and `u64::MAX`) in order to support the reduction of any
+/// legal interval to an empty one by setting `end = start - 1` or `start = end + 1`
     pub fn maximal() -> Self {
         Self::new(1, u64::MAX - 1)
     }
@@ -77,20 +77,20 @@ impl Interval {
         self.split_fraction(0.5)
     }
 
-    /// Splits this interval to two parts such that their
-    /// union is equal to the original interval and the first (left) part
-    /// contains the given fraction of the original interval's size.
-    /// Note: if the split results in fractional parts, this method rounds
-    /// the first part up and the last part down.
+/// Splits this interval to two parts such that their
+/// union is equal to the original interval and the first (left) part
+/// contains the given fraction of the original interval's size.
+/// Note: if the split results in fractional parts, this method rounds
+/// the first part up and the last part down.
     fn split_fraction(&self, fraction: f32) -> (Self, Self) {
         let left_size = f32::ceil(self.size() as f32 * fraction) as u64;
 
         (Self::new(self.start, self.start + left_size - 1), Self::new(self.start + left_size, self.end))
     }
 
-    /// Splits this interval to exactly |sizes| parts where
-    /// |part_i| = sizes\[i\]. This method expects sum(sizes) to be exactly
-    /// equal to the interval's size.
+/// Splits this interval to exactly |sizes| parts where
+/// |part_i| = sizes\[i\]. This method expects sum(sizes) to be exactly
+/// equal to the interval's size.
     pub fn split_exact(&self, sizes: &[u64]) -> Vec<Self> {
         assert_eq!(sizes.iter().sum::<u64>(), self.size(), "sum of sizes must be equal to the interval's size");
         let mut start = self.start;
@@ -104,17 +104,17 @@ impl Interval {
             .collect()
     }
 
-    /// Splits this interval to |sizes| parts
-    /// by the allocation rule described below. This method expects sum(sizes)
-    /// to be smaller or equal to the interval's size. Every part_i is
-    /// allocated at least sizes\[i\] capacity. The remaining budget is
-    /// split by an exponentially biased rule described below.
-    ///
-    /// This rule follows the GHOSTDAG protocol behavior where the child
-    /// with the largest subtree is expected to dominate the competition
-    /// for new blocks and thus grow the most. However, we may need to
-    /// add slack for non-largest subtrees in order to make CPU reindexing
-    /// attacks unworthy.
+/// Splits this interval to |sizes| parts
+/// by the allocation rule described below. This method expects sum(sizes)
+/// to be smaller or equal to the interval's size. Every part_i is
+/// allocated at least sizes\[i\] capacity. The remaining budget is
+/// split by an exponentially biased rule described below.
+/// ///
+/// This rule follows the GHOSTDAG protocol behavior where the child
+/// with the largest subtree is expected to dominate the competition
+/// for new blocks and thus grow the most. However, we may need to
+/// add slack for non-largest subtrees in order to make CPU reindexing
+/// attacks unworthy.
     pub fn split_exponential(&self, sizes: &[u64]) -> Vec<Self> {
         let interval_size = self.size();
         let sizes_sum = sizes.iter().sum::<u64>();

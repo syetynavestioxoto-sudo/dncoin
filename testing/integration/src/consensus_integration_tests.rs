@@ -1700,7 +1700,7 @@ async fn staging_consensus_lifecycle_test() {
 /// Tests the KIP-10 transaction introspection opcodes by verifying that:
 /// 1. Transactions using these opcodes are accepted from genesis (DAA score 0)
 /// 2. The introspection opcodes (like OpInputSpk) function correctly in transaction validation
-///
+/// 
 /// KIP-10 is now enabled by default from the genesis block, allowing scripts to access
 /// transaction data through introspection opcodes for advanced smart contract capabilities.
 #[tokio::test]
@@ -2356,12 +2356,12 @@ async fn accepts_one_valid_stark_proof_but_rejects_two() {
 /// Tests runtime signature operation counting by verifying that:
 /// 1. Transactions are validated using runtime (execution-time) sig op counting from genesis (DAA score 0)
 /// 2. Only executed signature operations are counted, not all opcodes in the script
-///
+/// 
 /// Runtime sig op counting is now enabled by default from genesis. This allows scripts with
 /// multiple signature opcodes to pass validation if only a subset are actually executed
 /// (e.g., in if-branches), as opposed to static counting which counts all sig ops regardless
 /// of execution path.
-///
+/// 
 /// Test scenario: A P2SH script with sig_op_count=1 contains 3 CheckSig opcodes, but only 1
 /// is executed due to conditional logic. With runtime counting enabled from genesis, this
 /// transaction is accepted because only 1 sig op is actually executed, even though static

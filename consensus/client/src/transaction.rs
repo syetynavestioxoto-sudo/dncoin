@@ -64,8 +64,8 @@ export interface ITransactionVerboseData {
 
 #[wasm_bindgen]
 extern "C" {
-    /// WASM (TypeScript) type representing `ITransaction | Transaction`
-    /// @category Consensus
+/// WASM (TypeScript) type representing `ITransaction | Transaction`
+/// @category Consensus
     #[wasm_bindgen(typescript_type = "ITransaction | Transaction")]
     pub type TransactionT;
 }
@@ -88,7 +88,7 @@ pub struct TransactionInner {
     pub id: TransactionId,
 }
 
-/// Represents a Kaspa transaction.
+/// Represents a DNCoin transaction.
 /// This is an artificial construct that includes additional
 /// transaction-related data such as additional data from UTXOs
 /// used by transaction inputs.
@@ -146,22 +146,22 @@ impl Transaction {
 
 #[wasm_bindgen]
 impl Transaction {
-    /// Determines whether or not a transaction is a coinbase transaction. A coinbase
-    /// transaction is a special transaction created by miners that distributes fees and block subsidy
-    /// to the previous blocks' miners, and specifies the script_pub_key that will be used to pay the current
-    /// miner in future blocks.
+/// Determines whether or not a transaction is a coinbase transaction. A coinbase
+/// transaction is a special transaction created by miners that distributes fees and block subsidy
+/// to the previous blocks' miners, and specifies the script_pub_key that will be used to pay the current
+/// miner in future blocks.
     pub fn is_coinbase(&self) -> bool {
         self.inner().subnetwork_id == subnets::SUBNETWORK_ID_COINBASE
     }
 
-    /// Recompute and finalize the tx id based on updated tx fields
+/// Recompute and finalize the tx id based on updated tx fields
     pub fn finalize(&self) -> Result<TransactionId> {
         let tx: cctx::Transaction = self.into();
         self.inner().id = tx.id();
         Ok(self.inner().id)
     }
 
-    /// Returns the transaction ID
+/// Returns the transaction ID
     #[wasm_bindgen(getter, js_name = id)]
     pub fn id_string(&self) -> String {
         self.inner().id.to_string()
@@ -178,9 +178,9 @@ impl Transaction {
         Array::from_iter(inputs).unchecked_into()
     }
 
-    /// Returns a list of unique addresses used by transaction inputs.
-    /// This method can be used to determine addresses used by transaction inputs
-    /// in order to select private keys needed for transaction signing.
+/// Returns a list of unique addresses used by transaction inputs.
+/// This method can be used to determine addresses used by transaction inputs
+/// in order to select private keys needed for transaction signing.
     pub fn addresses(&self, network_type: &NetworkTypeT) -> Result<kaspa_addresses::AddressArrayT> {
         let mut list = std::collections::HashSet::new();
         for input in &self.inner.lock().unwrap().inputs {
@@ -274,13 +274,13 @@ impl Transaction {
         self.inner.lock().unwrap().payload = js_value.try_as_vec_u8().unwrap_or_else(|err| panic!("payload value error: {err}"));
     }
 
-    /// @deprecated Use `storageMass` instead
+/// @deprecated Use `storageMass` instead
     #[wasm_bindgen(getter = mass)]
     pub fn get_mass(&self) -> u64 {
         self.inner().storage_mass
     }
 
-    /// @deprecated Use `storageMass` instead
+/// @deprecated Use `storageMass` instead
     #[wasm_bindgen(setter = mass)]
     pub fn set_mass(&self, v: u64) {
         self.inner().storage_mass = v;
@@ -507,40 +507,40 @@ impl Transaction {
 
 #[wasm_bindgen]
 impl Transaction {
-    /// Serializes the transaction to a pure JavaScript Object.
-    /// The schema of the JavaScript object is defined by {@link ISerializableTransaction}.
-    /// @see {@link ISerializableTransaction}
+/// Serializes the transaction to a pure JavaScript Object.
+/// The schema of the JavaScript object is defined by {@link ISerializableTransaction}.
+/// @see {@link ISerializableTransaction}
     #[wasm_bindgen(js_name = "serializeToObject")]
     pub fn serialize_to_object(&self) -> Result<SerializableTransactionT> {
         Ok(numeric::SerializableTransaction::from_client_transaction(self)?.serialize_to_object()?.into())
     }
 
-    /// Serializes the transaction to a JSON string.
-    /// The schema of the JSON is defined by {@link ISerializableTransaction}.
+/// Serializes the transaction to a JSON string.
+/// The schema of the JSON is defined by {@link ISerializableTransaction}.
     #[wasm_bindgen(js_name = "serializeToJSON")]
     pub fn serialize_to_json(&self) -> Result<String> {
         numeric::SerializableTransaction::from_client_transaction(self)?.serialize_to_json()
     }
 
-    /// Serializes the transaction to a "Safe" JSON schema where it converts all `bigint` values to `string` to avoid potential client-side precision loss.
+/// Serializes the transaction to a "Safe" JSON schema where it converts all `bigint` values to `string` to avoid potential client-side precision loss.
     #[wasm_bindgen(js_name = "serializeToSafeJSON")]
     pub fn serialize_to_json_safe(&self) -> Result<String> {
         string::SerializableTransaction::from_client_transaction(self)?.serialize_to_json()
     }
 
-    /// Deserialize the {@link Transaction} Object from a pure JavaScript Object.
+/// Deserialize the {@link Transaction} Object from a pure JavaScript Object.
     #[wasm_bindgen(js_name = "deserializeFromObject")]
     pub fn deserialize_from_object(js_value: &JsValue) -> Result<Transaction> {
         numeric::SerializableTransaction::deserialize_from_object(js_value.clone())?.try_into()
     }
 
-    /// Deserialize the {@link Transaction} Object from a JSON string.
+/// Deserialize the {@link Transaction} Object from a JSON string.
     #[wasm_bindgen(js_name = "deserializeFromJSON")]
     pub fn deserialize_from_json(json: &str) -> Result<Transaction> {
         numeric::SerializableTransaction::deserialize_from_json(json)?.try_into()
     }
 
-    /// Deserialize the {@link Transaction} Object from a "Safe" JSON schema where all `bigint` values are represented as `string`.
+/// Deserialize the {@link Transaction} Object from a "Safe" JSON schema where all `bigint` values are represented as `string`.
     #[wasm_bindgen(js_name = "deserializeFromSafeJSON")]
     pub fn deserialize_from_safe_json(json: &str) -> Result<Transaction> {
         string::SerializableTransaction::deserialize_from_json(json)?.try_into()

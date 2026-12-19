@@ -39,7 +39,7 @@ pub struct QueuedMessage {
 }
 
 impl QueuedMessage {
-    /// Hold an acquired memory reservation until the message leaves its queue.
+/// Hold an acquired memory reservation until the message leaves its queue.
     pub fn new(message: KaspadMessage, permit: OwnedSemaphorePermit) -> Self {
         Self { message, _permit: permit }
     }
@@ -66,7 +66,7 @@ impl IncomingRoute {
         Self { rx, id }
     }
 
-    /// Receive a message and release its queue reservation before handing it to the flow.
+/// Receive a message and release its queue reservation before handing it to the flow.
     pub async fn recv(&mut self) -> Option<KaspadMessage> {
         self.rx.recv().await.map(QueuedMessage::into_message)
     }
@@ -92,10 +92,10 @@ impl SharedIncomingRoute {
 /// The policy for handling the case where route capacity is reached for a specific route type
 #[derive(Clone, Copy)]
 pub enum IncomingRouteOverflowPolicy {
-    /// Drop the incoming message
+/// Drop the incoming message
     Drop,
 
-    /// Disconnect from this peer
+/// Disconnect from this peer
     Disconnect,
 }
 
@@ -117,16 +117,16 @@ impl From<KaspadMessagePayloadType> for IncomingRouteOverflowPolicy {
 
 #[derive(Debug, Default)]
 struct RouterMutableState {
-    /// Used on router init to signal the router receive loop to start listening
+/// Used on router init to signal the router receive loop to start listening
     start_signal: Option<OneshotSender<()>>,
 
-    /// Used on router close to signal the router receive loop to exit
+/// Used on router close to signal the router receive loop to exit
     shutdown_signal: Option<OneshotSender<()>>,
 
-    /// Properties of the peer
+/// Properties of the peer
     properties: Arc<PeerProperties>,
 
-    /// Duration of the last ping to this peer
+/// Duration of the last ping to this peer
     last_ping_duration: u64,
 }
 
@@ -140,34 +140,34 @@ impl RouterMutableState {
 /// for internally routing messages to P2P flows based on registration and message types
 #[derive(Debug)]
 pub struct Router {
-    /// Internal identity of this peer
+/// Internal identity of this peer
     identity: SeqLock<PeerId>,
 
-    /// The socket address of this peer
+/// The socket address of this peer
     net_address: SocketAddr,
 
-    /// Indicates whether this connection is an outbound connection
+/// Indicates whether this connection is an outbound connection
     is_outbound: bool,
 
-    /// Time of creation of this object and the connection it holds
+/// Time of creation of this object and the connection it holds
     connection_started: Instant,
 
-    /// Routing map for mapping messages to subscribed flows
+/// Routing map for mapping messages to subscribed flows
     routing_map_by_type: RwLock<HashMap<KaspadMessagePayloadType, MpscSender<QueuedMessage>>>,
 
     routing_map_by_id: RwLock<HashMap<u32, MpscSender<QueuedMessage>>>,
 
-    /// The outgoing route for sending messages to this peer
+/// The outgoing route for sending messages to this peer
     outgoing_route: MpscSender<QueuedMessage>,
-    /// Shared by all incoming flow routes for this peer.
+/// Shared by all incoming flow routes for this peer.
     incoming_budget: Arc<Semaphore>,
-    /// Shared by all outgoing messages for this peer.
+/// Shared by all outgoing messages for this peer.
     outgoing_budget: Arc<Semaphore>,
 
-    /// A channel sender for internal event management. Used to send information from each router to a central hub object
+/// A channel sender for internal event management. Used to send information from each router to a central hub object
     hub_sender: MpscSender<HubEvent>,
 
-    /// Used for managing router mutable state
+/// Used for managing router mutable state
     mutable_state: Mutex<RouterMutableState>,
 }
 
@@ -289,7 +289,7 @@ impl Router {
         router_clone
     }
 
-    /// Internal identity of this peer
+/// Internal identity of this peer
     pub fn identity(&self) -> PeerId {
         self.identity.read()
     }
@@ -298,7 +298,7 @@ impl Router {
         *self.identity.lock_write() = identity;
     }
 
-    /// The socket address of this peer
+/// The socket address of this peer
     pub fn net_address(&self) -> SocketAddr {
         self.net_address
     }
@@ -307,7 +307,7 @@ impl Router {
         self.into()
     }
 
-    /// Indicates whether this connection is an outbound connection
+/// Indicates whether this connection is an outbound connection
     pub fn is_outbound(&self) -> bool {
         self.is_outbound
     }
@@ -332,7 +332,7 @@ impl Router {
         self.mutable_state.lock().properties = properties;
     }
 
-    /// Sets the duration of the last ping
+/// Sets the duration of the last ping
     pub fn set_last_ping_duration(&self, last_ping_duration: u64) {
         self.mutable_state.lock().last_ping_duration = last_ping_duration;
     }
@@ -345,7 +345,7 @@ impl Router {
         256
     }
 
-    /// Send a signal to start this router's receive loop
+/// Send a signal to start this router's receive loop
     pub fn start(&self) {
         // Acquire state mutex and send the start signal
         let op = self.mutable_state.lock().start_signal.take();
@@ -356,16 +356,16 @@ impl Router {
         }
     }
 
-    /// Subscribe to specific message types.
-    ///
-    /// This should be used by `ConnectionInitializer` instances to register application-specific flows
+/// Subscribe to specific message types.
+/// ///
+/// This should be used by `ConnectionInitializer` instances to register application-specific flows
     pub fn subscribe(&self, msg_types: Vec<KaspadMessagePayloadType>) -> IncomingRoute {
         self.subscribe_with_capacity(msg_types, Self::incoming_flow_baseline_channel_size())
     }
 
-    /// Subscribe to specific message types with a specific channel capacity.
-    ///
-    /// This should be used by `ConnectionInitializer` instances to register application-specific flows.
+/// Subscribe to specific message types with a specific channel capacity.
+/// ///
+/// This should be used by `ConnectionInitializer` instances to register application-specific flows.
     pub fn subscribe_with_capacity(&self, msg_types: Vec<KaspadMessagePayloadType>, capacity: usize) -> IncomingRoute {
         let (sender, receiver) = mpsc_channel(capacity);
         let incoming_route = IncomingRoute::new(receiver);
@@ -408,7 +408,7 @@ impl Router {
         incoming_route
     }
 
-    /// Routes a message coming from the network to the corresponding registered flow.
+/// Routes a message coming from the network to the corresponding registered flow.
     pub async fn route_to_flow(&self, msg: KaspadMessage) -> Result<(), ProtocolError> {
         if msg.payload.is_none() {
             debug!("P2P, Route to flow got empty payload, peer: {}", self);
@@ -458,7 +458,7 @@ impl Router {
         }
     }
 
-    /// Retry a full message or byte queue once per interval, retaining no permit while waiting.
+/// Retry a full message or byte queue once per interval, retaining no permit while waiting.
     async fn queue_message_with_retry(
         sender: &MpscSender<QueuedMessage>,
         budget: &Arc<Semaphore>,
@@ -492,15 +492,15 @@ impl Router {
         }
     }
 
-    /// Enqueues a locally-originated message to be sent to the network peer
+/// Enqueues a locally-originated message to be sent to the network peer
     pub async fn enqueue(&self, msg: KaspadMessage) -> Result<(), ProtocolError> {
         self.enqueue_with_timeout(msg, QUEUE_RETRY_TIMEOUT).await
     }
 
-    /// Enqueues a locally-originated message, waiting at most `timeout` for queue capacity.
-    /// A zero timeout makes a single attempt without waiting.
+/// Enqueues a locally-originated message, waiting at most `timeout` for queue capacity.
+/// A zero timeout makes a single attempt without waiting.
     async fn enqueue_with_timeout(&self, msg: KaspadMessage, timeout: Duration) -> Result<(), ProtocolError> {
-        assert!(msg.payload.is_some(), "Kaspad P2P message should always have a value");
+        assert!(msg.payload.is_some(), "DNCoin node P2P message should always have a value");
         let msg_type: KaspadMessagePayloadType = msg.payload.as_ref().unwrap().into();
         let policy = IncomingRouteOverflowPolicy::from(msg_type);
         let bytes = u32::try_from(crate::message_size::message_storage_bytes(&msg))
@@ -529,7 +529,7 @@ impl Router {
         }
     }
 
-    /// Based on the type of the protocol error, tries sending a reject message before shutting down the connection
+/// Based on the type of the protocol error, tries sending a reject message before shutting down the connection
     pub async fn try_sending_reject_message(&self, err: &ProtocolError) {
         if err.can_send_outgoing_message() {
             // Send an explicit reject message for easier tracing of logical bugs causing protocol errors.
@@ -540,8 +540,8 @@ impl Router {
         }
     }
 
-    /// Closes the router, signals exit, and cleans up all resources so that underlying connections will be aborted correctly.
-    /// Returns true of this is the first call to close
+/// Closes the router, signals exit, and cleans up all resources so that underlying connections will be aborted correctly.
+/// Returns true of this is the first call to close
     pub async fn close(self: &Arc<Router>) -> bool {
         // Acquire state mutex and send the shutdown signal
         // NOTE: Using a block to drop the lock asap

@@ -43,14 +43,14 @@ pub mod as_slice;
 /// let v = vec![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 /// let len = v.len();
 /// let test_struct = MyStructVec { v: v.clone() };
-///
+/// 
 /// // Serialize using bincode
 /// let encoded = bincode::serialize(&test_struct).unwrap();
 /// assert_eq!(encoded, len.to_le_bytes().into_iter().chain(v.into_iter()).collect::<Vec<_>>());
 /// // Deserialize using bincode
 /// let decoded: MyStructVec = bincode::deserialize(&encoded).unwrap();
 /// assert_eq!(test_struct, decoded);
-///
+/// 
 /// let expected_str = r#"{"v":"000102030405060708090a0b0c0d0e0f10111213"}"#;
 /// // Serialize using serde_json
 /// let json = serde_json::to_string(&test_struct).unwrap();
@@ -70,14 +70,14 @@ pub mod as_slice;
 /// let v = smallvec![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 /// let len = v.len();
 /// let test_struct = MyStructSmallVec { v: v.clone() };
-///
+/// 
 /// // Serialize using bincode
 /// let encoded = bincode::serialize(&test_struct).unwrap();
 /// assert_eq!(encoded, len.to_le_bytes().into_iter().chain(v.into_iter()).collect::<Vec<_>>());
 /// // Deserialize using bincode
 /// let decoded: MyStructSmallVec = bincode::deserialize(&encoded).unwrap();
 /// assert_eq!(test_struct, decoded);
-///
+/// 
 /// let expected_str = r#"{"v":"000102030405060708090a0b0c0d0e0f10111213"}"#;
 /// // Serialize using serde_json
 /// let json = serde_json::to_string(&test_struct).unwrap();
@@ -99,15 +99,15 @@ pub mod serde_bytes;
 /// let v = vec![0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 /// let len = v.len();
 /// let test_struct = MyStructVec { v: Some(v.clone()) };
-///
-///
+/// 
+/// 
 /// // Serialize using bincode
 /// let encoded = bincode::serialize(&test_struct).unwrap();
 /// assert_eq!(encoded, std::iter::once(1).chain(len.to_le_bytes().into_iter()).chain(v.into_iter()).collect::<Vec<_>>());
 /// // Deserialize using bincode
 /// let decoded: MyStructVec = bincode::deserialize(&encoded).unwrap();
 /// assert_eq!(test_struct, decoded);
-///
+/// 
 /// let expected_str = r#"{"v":"000102030405060708090a0b0c0d0e0f10111213"}"#;
 /// // Serialize using serde_json
 /// let json = serde_json::to_string(&test_struct).unwrap();
@@ -118,7 +118,7 @@ pub mod serde_bytes;
 pub mod serde_bytes_optional;
 
 /// # Examples
-///
+/// 
 /// ```
 /// #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 /// struct TestStruct {
@@ -126,14 +126,14 @@ pub mod serde_bytes_optional;
 ///     v: [u8; 20],
 /// }
 /// let test_struct = TestStruct { v: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] };
-///
+/// 
 /// // Serialize using bincode
 /// let encoded = bincode::serialize(&test_struct).unwrap();
 /// assert_eq!(encoded, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
 /// // Deserialize using bincode
 /// let decoded: TestStruct = bincode::deserialize(&encoded).unwrap();
 /// assert_eq!(test_struct, decoded);
-///
+/// 
 /// let expected_str = r#"{"v":"000102030405060708090a0b0c0d0e0f10111213"}"#;
 /// // Serialize using serde_json
 /// let json = serde_json::to_string(&test_struct).unwrap();
@@ -149,7 +149,7 @@ pub mod serde_bytes_fixed;
 /// use std as alloc;
 /// #[derive(Debug, Copy, Clone, PartialEq, Eq)]
 /// struct MyStruct([u8; 20]);
-///
+/// 
 /// impl AsRef<[u8; 20]> for MyStruct {
 ///     fn as_ref(&self) -> &[u8; 20] {
 ///         &self.0
@@ -170,7 +170,7 @@ pub mod serde_bytes_fixed;
 /// }
 /// kaspa_utils::serde_impl_ser_fixed_bytes_ref!(MyStruct, 20);
 /// kaspa_utils::serde_impl_deser_fixed_bytes_ref!(MyStruct, 20);
-///
+/// 
 /// let test_struct = MyStruct([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
 /// let expected_str = r#""000102030405060708090a0b0c0d0e0f10111213""#;
 /// // Serialize using serde_json
@@ -186,12 +186,12 @@ pub mod serde_bytes_fixed;
 /// let decoded: MyStruct = bincode::deserialize(&encoded).unwrap();
 /// assert_eq!(test_struct, decoded);
 /// ```
-///
+/// 
 /// ## Implement serde::Serialize/serde::Deserialize for the field of the struct
 /// ```
 /// #[derive(Debug, Copy, Clone, PartialEq, Eq)]
 /// struct MyStruct([u8; 20]);
-///
+/// 
 /// impl AsRef<[u8; 20]> for MyStruct {
 ///     fn as_ref(&self) -> &[u8; 20] {
 ///         &self.0
@@ -210,22 +210,22 @@ pub mod serde_bytes_fixed;
 ///         MyStruct(value)
 ///     }
 /// }
-///
+/// 
 /// #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 /// struct TestStruct {
 ///     #[serde(with = "kaspa_utils::serde_bytes_fixed_ref")]
 ///     v: MyStruct,
 /// }
-///
+/// 
 /// let test_struct = TestStruct { v: MyStruct([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]) };
-///
+/// 
 /// // Serialize using bincode
 /// let encoded = bincode::serialize(&test_struct).unwrap();
 /// assert_eq!(encoded, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
 /// // Deserialize using bincode
 /// let decoded: TestStruct = bincode::deserialize(&encoded).unwrap();
 /// assert_eq!(test_struct, decoded);
-///
+/// 
 /// let expected_str = r#"{"v":"000102030405060708090a0b0c0d0e0f10111213"}"#;
 /// // Serialize using serde_json
 /// let json = serde_json::to_string(&test_struct).unwrap();

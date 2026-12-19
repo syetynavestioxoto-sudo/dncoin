@@ -36,7 +36,7 @@ use kaspa_hashes::{Hash, ZERO_HASH};
 
 use crate::store::{BranchKey, CollapsedLeaf};
 /// Cache of already-computed branch hashes, keyed by `(depth, key_prefix)`.
-///
+/// 
 /// Used by [`SmtProof::verify_cached`] to skip redundant `hash_node` calls when
 /// verifying multiple proofs against the same tree root. Upper branches are
 /// shared across proofs, so this can significantly reduce hashing work.
@@ -63,12 +63,12 @@ fn bitmap_clear_count(bitmap: &[u8; 32]) -> usize {
 }
 
 /// Describes how proof traversal terminated.
-///
+/// 
 /// Because this SMT uses the SLO (Suffix-Only Leaf) optimization, a subtree with
 /// exactly one leaf is stored as a single [`Collapsed`](crate::store::Node::Collapsed)
 /// node rather than a full chain of 256 internal nodes. Proof generation can therefore
 /// stop before reaching the leaf level.
-///
+/// 
 /// The verifier needs this information for three reasons:
 /// 1. **Loop bound** — `depth()` tells the verifier where to start hashing upward.
 /// 2. **Sibling count** — only siblings at depths `0..depth()` are present in the proof.
@@ -76,38 +76,38 @@ fn bitmap_clear_count(bitmap: &[u8; 32]) -> usize {
 ///    (the verifier starts from the foreign leaf hash, not the queried key).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ProofTerminal {
-    /// Proof descends the full 256 levels to the leaf layer. This is the classic
-    /// SMT proof where every level has a real internal node.
+/// Proof descends the full 256 levels to the leaf layer. This is the classic
+/// SMT proof where every level has a real internal node.
     Full,
 
-    /// Proof stopped at `depth` because the queried key lives inside a collapsed
-    /// (single-leaf) subtree. This is an inclusion proof with early termination.
-    /// The verifier seeds with `hash(collapsed_hasher, queried_key, leaf_hash)` and
-    /// hashes upward from `depth - 1` to the root.
+/// Proof stopped at `depth` because the queried key lives inside a collapsed
+/// (single-leaf) subtree. This is an inclusion proof with early termination.
+/// The verifier seeds with `hash(collapsed_hasher, queried_key, leaf_hash)` and
+/// hashes upward from `depth - 1` to the root.
     Collapsed { depth: u8 },
 
-    /// Proof stopped at `depth` because a *different* key occupies the collapsed subtree.
-    /// This is a non-inclusion witness: the queried key is absent, and `leaf` is the
-    /// conflicting [`CollapsedLeaf`] that the verifier needs to reconstruct the subtree hash.
+/// Proof stopped at `depth` because a *different* key occupies the collapsed subtree.
+/// This is a non-inclusion witness: the queried key is absent, and `leaf` is the
+/// conflicting [`CollapsedLeaf`] that the verifier needs to reconstruct the subtree hash.
     CollapsedOther { depth: u8, leaf: CollapsedLeaf },
 }
 
 impl ProofTerminal {
-    /// Wire-format tag for [`Full`](Self::Full).
+/// Wire-format tag for [`Full`](Self::Full).
     pub const FULL_TAG: u8 = 0;
-    /// Wire-format tag for [`Collapsed`](Self::Collapsed).
+/// Wire-format tag for [`Collapsed`](Self::Collapsed).
     pub const COLLAPSED_TAG: u8 = 1;
-    /// Wire-format tag for [`CollapsedOther`](Self::CollapsedOther).
+/// Wire-format tag for [`CollapsedOther`](Self::CollapsedOther).
     pub const COLLAPSED_OTHER_TAG: u8 = 2;
 
-    /// The tree depth at which this proof terminates.
-    ///
-    /// - `Full` → `DEPTH` (256): the proof covers all levels.
-    /// - `Collapsed` / `CollapsedOther` → the depth of the collapsed node.
-    ///
-    /// The verifier uses this to determine:
-    /// - how many siblings to expect (only levels `0..depth()` are present), and
-    /// - the starting level for the upward hashing loop (`depth() - 1`).
+/// The tree depth at which this proof terminates.
+/// ///
+/// - `Full` → `DEPTH` (256): the proof covers all levels.
+/// - `Collapsed` / `CollapsedOther` → the depth of the collapsed node.
+/// ///
+/// The verifier uses this to determine:
+/// - how many siblings to expect (only levels `0..depth()` are present), and
+/// - the starting level for the upward hashing loop (`depth() - 1`).
     pub fn depth(self) -> usize {
         match self {
             Self::Full => DEPTH,
@@ -117,7 +117,7 @@ impl ProofTerminal {
 }
 
 /// Count non-empty siblings in `bitmap` up to (but not including) the terminal depth.
-///
+/// 
 /// Only levels `0..terminal.depth()` contribute siblings to the proof. Levels at or
 /// beyond the terminal depth are either inside the collapsed subtree or absent, so
 /// their bitmap bits are ignored for sibling-count validation.
@@ -127,21 +127,21 @@ fn bitmap_clear_count_before(bitmap: &[u8; 32], terminal: ProofTerminal) -> usiz
 }
 
 /// Reconstruct the Merkle root from a proof, optionally using a branch cache.
-///
+/// 
 /// # Terminal-dependent initial state
-///
+/// 
 /// The starting hash (`current`) depends on [`ProofTerminal`]:
-///
+/// 
 /// | Terminal | `leaf_hash` | Initial `current` |
 /// |---|---|---|
 /// | `CollapsedOther` | `None`, different key | `hash(collapsed, foreign_key, foreign_leaf)` — non-inclusion witness |
 /// | `CollapsedOther` | `None`, same key | `ZERO_HASH` — proves non-membership inside that subtree |
 /// | any | `Some(lh)` | `hash(collapsed, queried_key, lh)` — inclusion proof |
 /// | any | `None` | `ZERO_HASH` — non-inclusion (empty subtree) |
-///
+/// 
 /// After seeding `current`, the function hashes upward from `terminal.depth() - 1`
 /// to the root (depth 0), consuming siblings in reverse bitmap order.
-///
+/// 
 /// If `cache` is provided, each intermediate branch node is looked up before hashing;
 /// cache hits skip the hash computation and new results are inserted.
 fn compute_root_inner<H: SmtHasher>(
@@ -205,44 +205,44 @@ fn compute_root_inner<H: SmtHasher>(
 }
 
 /// Borrowed, zero-copy compressed proof for a 256-bit Sparse Merkle Tree.
-///
+/// 
 /// Suitable for `no_std` / ZK contexts since it requires no allocation.
 /// See [`OwnedSmtProof`] for the owned variant and [`OwnedSmtProof::as_proof`] for conversion.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SmtProof<'a> {
-    /// 32-byte bitmap (256 bits). A set bit at position `d` means the sibling at depth `d`
-    /// equals the canonical empty-subtree hash and is therefore omitted from `siblings`.
+/// 32-byte bitmap (256 bits). A set bit at position `d` means the sibling at depth `d`
+/// equals the canonical empty-subtree hash and is therefore omitted from `siblings`.
     pub bitmap: &'a [u8; 32],
-    /// Non-empty sibling hashes, in ascending depth order, up to [`terminal.depth()`](ProofTerminal::depth).
+/// Non-empty sibling hashes, in ascending depth order, up to [`terminal.depth()`](ProofTerminal::depth).
     pub siblings: &'a [Hash],
-    /// How proof traversal ended. Determines verification loop bounds and initial hash seed.
+/// How proof traversal ended. Determines verification loop bounds and initial hash seed.
     pub terminal: ProofTerminal,
 }
 
 impl<'a> SmtProof<'a> {
-    /// Reconstruct the Merkle root that this proof implies for `key` with an optional `leaf_hash`.
-    ///
-    /// - `leaf_hash = Some(h)` — inclusion proof: the key is present with value `h`.
-    /// - `leaf_hash = None` — non-inclusion proof: the key is absent.
-    ///
-    /// The reconstruction respects [`self.terminal`](ProofTerminal) to determine the starting
-    /// hash and loop depth. Returns an error if the sibling count doesn't match the bitmap.
+/// Reconstruct the Merkle root that this proof implies for `key` with an optional `leaf_hash`.
+/// ///
+/// - `leaf_hash = Some(h)` — inclusion proof: the key is present with value `h`.
+/// - `leaf_hash = None` — non-inclusion proof: the key is absent.
+/// ///
+/// The reconstruction respects [`self.terminal`](ProofTerminal) to determine the starting
+/// hash and loop depth. Returns an error if the sibling count doesn't match the bitmap.
     pub fn compute_root<H: SmtHasher>(&self, key: &Hash, leaf_hash: Option<Hash>) -> Result<Hash, SmtProofError> {
         compute_root_inner::<H>(self.bitmap, self.siblings, self.terminal, key, leaf_hash, None)
     }
 
-    /// Verify that the proof is consistent with the given `root`.
-    ///
-    /// Equivalent to `self.compute_root(key, leaf_hash)? == root`.
+/// Verify that the proof is consistent with the given `root`.
+/// ///
+/// Equivalent to `self.compute_root(key, leaf_hash)? == root`.
     pub fn verify<H: SmtHasher>(&self, key: &Hash, leaf_hash: Option<Hash>, root: Hash) -> Result<bool, SmtProofError> {
         Ok(self.compute_root::<H>(key, leaf_hash)? == root)
     }
 
-    /// Verify the proof while populating `cache` with intermediate branch hashes.
-    ///
-    /// Branches already in the cache are reused (skipping the hash computation),
-    /// and newly computed branches are inserted. This is useful when verifying
-    /// many proofs against the same tree, since upper branches are shared.
+/// Verify the proof while populating `cache` with intermediate branch hashes.
+/// ///
+/// Branches already in the cache are reused (skipping the hash computation),
+/// and newly computed branches are inserted. This is useful when verifying
+/// many proofs against the same tree, since upper branches are shared.
     pub fn verify_cached<H: SmtHasher>(
         &self,
         key: &Hash,
@@ -254,43 +254,43 @@ impl<'a> SmtProof<'a> {
         Ok(computed == root)
     }
 
-    /// Number of non-empty (explicitly stored) sibling hashes in this proof.
+/// Number of non-empty (explicitly stored) sibling hashes in this proof.
     pub fn non_empty_count(&self) -> usize {
         self.siblings.len()
     }
 
-    /// Number of empty (bitmap-elided) sibling positions in this proof.
+/// Number of empty (bitmap-elided) sibling positions in this proof.
     pub fn empty_count(&self) -> usize {
         DEPTH - self.siblings.len()
     }
 }
 
 /// Owned compressed proof for a 256-bit Sparse Merkle Tree.
-///
+/// 
 /// This is the serializable/deserializable form of a proof. Use [`as_proof`](Self::as_proof)
 /// to obtain a borrowed [`SmtProof`] for verification.
-///
+/// 
 /// # Wire format
-///
+/// 
 /// ```text
 /// bitmap[32] || terminal_tag[1] || terminal_payload || siblings[N × 32]
 /// ```
-///
+/// 
 /// - `Full`: tag `0`, no payload.
 /// - `Collapsed`: tag `1`, payload = `depth[1]`.
 /// - `CollapsedOther`: tag `2`, payload = `depth[1] || lane_key[32] || leaf_hash[32]`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OwnedSmtProof {
-    /// 32-byte bitmap. See [`SmtProof::bitmap`].
+/// 32-byte bitmap. See [`SmtProof::bitmap`].
     pub bitmap: [u8; 32],
-    /// Non-empty sibling hashes. See [`SmtProof::siblings`].
+/// Non-empty sibling hashes. See [`SmtProof::siblings`].
     pub siblings: Vec<Hash>,
-    /// How proof traversal ended. See [`ProofTerminal`].
+/// How proof traversal ended. See [`ProofTerminal`].
     pub terminal: ProofTerminal,
 }
 
 impl OwnedSmtProof {
-    /// Parse from wire format: `bitmap[32] || terminal_tag[1] || terminal_payload || siblings[N * 32]`.
+/// Parse from wire format: `bitmap[32] || terminal_tag[1] || terminal_payload || siblings[N * 32]`.
     pub fn from_bytes(data: &[u8]) -> Result<Self, SmtProofError> {
         let Some((&bitmap, rem)) = data.split_first_chunk::<32>() else {
             return Err(SmtProofError::SiblingCountMismatch { expected: 0, actual: 0 });
@@ -341,7 +341,7 @@ impl OwnedSmtProof {
         Ok(Self { bitmap, siblings, terminal })
     }
 
-    /// Serialize to wire format: `bitmap[32] || terminal_tag[1] || terminal_payload || siblings[N × 32]`.
+/// Serialize to wire format: `bitmap[32] || terminal_tag[1] || terminal_payload || siblings[N × 32]`.
     pub fn to_bytes(&self) -> Vec<u8> {
         let terminal_len = match self.terminal {
             ProofTerminal::Full => 1,
@@ -369,27 +369,27 @@ impl OwnedSmtProof {
         out
     }
 
-    /// Borrow as a [`SmtProof`] for zero-copy verification.
+/// Borrow as a [`SmtProof`] for zero-copy verification.
     pub fn as_proof(&self) -> SmtProof<'_> {
         SmtProof { bitmap: &self.bitmap, siblings: &self.siblings, terminal: self.terminal }
     }
 
-    /// Reconstruct the Merkle root. Delegates to [`SmtProof::compute_root`].
+/// Reconstruct the Merkle root. Delegates to [`SmtProof::compute_root`].
     pub fn compute_root<H: SmtHasher>(&self, key: &Hash, leaf_hash: Option<Hash>) -> Result<Hash, SmtProofError> {
         self.as_proof().compute_root::<H>(key, leaf_hash)
     }
 
-    /// Verify against `root`. Delegates to [`SmtProof::verify`].
+/// Verify against `root`. Delegates to [`SmtProof::verify`].
     pub fn verify<H: SmtHasher>(&self, key: &Hash, leaf_hash: Option<Hash>, root: Hash) -> Result<bool, SmtProofError> {
         self.as_proof().verify::<H>(key, leaf_hash, root)
     }
 
-    /// Number of non-empty (explicitly stored) sibling hashes.
+/// Number of non-empty (explicitly stored) sibling hashes.
     pub fn non_empty_count(&self) -> usize {
         self.siblings.len()
     }
 
-    /// Number of empty (bitmap-elided) sibling positions.
+/// Number of empty (bitmap-elided) sibling positions.
     pub fn empty_count(&self) -> usize {
         DEPTH - self.siblings.len()
     }

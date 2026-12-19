@@ -8,16 +8,16 @@ use std::{ops::Deref, sync::Arc};
 use tokio::sync::{mpsc::channel as mpsc_channel, oneshot::Sender as OneshotSender};
 
 pub struct Adaptor {
-    /// If a server was started, it will get cleaned up when this sender is dropped or invoked
+/// If a server was started, it will get cleaned up when this sender is dropped or invoked
     _server_termination: Option<OneshotSender<()>>,
 
-    /// An object for handling new connections coming from clients
+/// An object for handling new connections coming from clients
     connection_handler: ConnectionHandler,
 
-    /// An object for managing a list of active connections
+/// An object for managing a list of active connections
     manager: Manager,
 
-    /// The network address of the server
+/// The network address of the server
     serve_address: NetAddress,
 }
 
@@ -66,7 +66,7 @@ impl Adaptor {
         self.connection_handler.start()
     }
 
-    /// Terminates all connections and cleans up any additional async resources
+/// Terminates all connections and cleans up any additional async resources
     pub async fn stop(&self) -> RpcResult<()> {
         debug!("GRPC, Stopping the adaptor");
         self.terminate_all_connections().await;

@@ -14,11 +14,11 @@ use kaspa_txscript::{extract_script_pub_key_address, pay_to_address_script, pay_
 use serde::{Deserialize, Serialize};
 use std::ops::Deref;
 
-///
+/// 
 /// Bundle is a [`PSKT`] bundle - a sequence of PSKT transactions
 /// meant for batch processing and transport as a
 /// single serialized payload.
-///
+/// 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Bundle(pub Vec<PSKTInner>);
@@ -41,24 +41,24 @@ impl Bundle {
         Self(Vec::new())
     }
 
-    /// Adds an Inner instance to the bundle
+/// Adds an Inner instance to the bundle
     pub fn add_inner(&mut self, inner: PSKTInner) {
         self.0.push(inner);
     }
 
-    /// Adds a PSKT instance to the bundle
+/// Adds a PSKT instance to the bundle
     pub fn add_pskt<ROLE>(&mut self, pskt: PSKT<ROLE>) {
         self.0.push(pskt.deref().clone());
     }
 
-    /// Merges another bundle into the current bundle
+/// Merges another bundle into the current bundle
     pub fn merge(&mut self, other: Bundle) {
         for inner in other.0 {
             self.0.push(inner);
         }
     }
 
-    /// Iterator over the inner PSKT instances
+/// Iterator over the inner PSKT instances
     pub fn iter(&self) -> std::slice::Iter<'_, PSKTInner> {
         self.0.iter()
     }

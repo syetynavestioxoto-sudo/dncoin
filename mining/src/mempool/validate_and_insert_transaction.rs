@@ -137,7 +137,7 @@ impl Mempool {
         Ok(TransactionPostValidation { removed: removed_transaction, accepted: Some(accepted_transaction) })
     }
 
-    /// Validates that the transaction wasn't already accepted into the DAG
+/// Validates that the transaction wasn't already accepted into the DAG
     fn validate_transaction_unacceptance(&self, transaction_id: TransactionId) -> RuleResult<()> {
         // Reject if the transaction is registered as an accepted transaction
         match self.accepted_transactions.has(&transaction_id) {
@@ -168,8 +168,8 @@ impl Mempool {
         Ok(())
     }
 
-    /// Returns a list with all successfully unorphaned transactions after some
-    /// transaction has been accepted.
+/// Returns a list with all successfully unorphaned transactions after some
+/// transaction has been accepted.
     pub(crate) fn get_unorphaned_transactions_after_accepted_transaction(
         &mut self,
         transaction: &Transaction,
@@ -245,7 +245,7 @@ impl Mempool {
         Ok(transaction)
     }
 
-    /// Returns the RBF policy to apply to an orphan/unorphaned transaction by inferring it from the transaction priority.
+/// Returns the RBF policy to apply to an orphan/unorphaned transaction by inferring it from the transaction priority.
     pub(crate) fn get_orphan_transaction_rbf_policy(priority: Priority) -> RbfPolicy {
         // The RBF policy applied to an orphaned transaction is not recorded in the orphan pool
         // but we can infer it from the priority:

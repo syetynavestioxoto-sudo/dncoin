@@ -28,7 +28,7 @@ struct MergedBlock {
     hash: Hash,
     blue_work: u64,
     coinbase_payload: Vec<u8>,
-    /// Accepted transactions in block order.
+/// Accepted transactions in block order.
     accepted_txs: Vec<Transaction>,
 }
 

@@ -80,7 +80,7 @@ impl ClientHandler {
         });
     }
 
-    /// Sync Prometheus session metrics for an authorized worker (hashrate/uptime labels).
+/// Sync Prometheus session metrics for an authorized worker (hashrate/uptime labels).
     pub fn sync_worker_prom_metrics(&self, ctx: &StratumContext) {
         if ctx.wallet_addr.lock().is_empty() {
             return;
@@ -88,8 +88,8 @@ impl ClientHandler {
         self.share_handler.get_create_stats(ctx);
     }
 
-    /// Assign extranonce to a client based on detected miner type
-    /// Called from handle_subscribe after miner type is detected
+/// Assign extranonce to a client based on detected miner type
+/// Called from handle_subscribe after miner type is detected
     pub fn assign_extranonce_for_miner(&self, ctx: &StratumContext, remote_app: &str) {
         use std::sync::atomic::Ordering;
 
@@ -176,8 +176,8 @@ impl ClientHandler {
         self.clients.lock().clear();
     }
 
-    /// Send an immediate job to a specific client (for use after authorization)
-    /// This ensures IceRiver and other ASICs get a job immediately, not waiting for polling
+/// Send an immediate job to a specific client (for use after authorization)
+/// This ensures IceRiver and other ASICs get a job immediately, not waiting for polling
     pub async fn send_immediate_job_to_client<T: KaspaApiTrait + Send + Sync + ?Sized + 'static>(
         &self,
         client: Arc<StratumContext>,
@@ -564,7 +564,7 @@ impl ClientHandler {
                             client_clone.disconnect();
                         } else {
                             record_worker_error(&instance_id, &wallet_addr, crate::errors::ErrorShortCode::FailedBlockFetch.as_str());
-                            error!("failed fetching new block template from kaspa: {}", e);
+                            error!("failed fetching new block template from dnc: {}", e);
                         }
                         return;
                     }

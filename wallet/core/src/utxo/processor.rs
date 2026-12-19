@@ -33,14 +33,14 @@ use kaspa_rpc_core::{
 };
 
 pub struct Inner {
-    /// Coinbase UTXOs in stasis
+/// Coinbase UTXOs in stasis
     stasis: DashMap<UtxoEntryId, PendingUtxoEntryReference>,
-    /// UTXOs pending maturity
+/// UTXOs pending maturity
     pending: DashMap<UtxoEntryId, PendingUtxoEntryReference>,
-    /// Outgoing Transactions
+/// Outgoing Transactions
     outgoing: DashMap<TransactionId, OutgoingTransaction>,
-    /// Address to UtxoContext map (maps all addresses used by
-    /// all UtxoContexts to their respective UtxoContexts)
+/// Address to UtxoContext map (maps all addresses used by
+/// all UtxoContexts to their respective UtxoContexts)
     address_to_utxo_context_map: DashMap<Arc<Address>, UtxoContext>,
     // ---
     current_daa_score: Arc<AtomicU64>,
@@ -552,8 +552,8 @@ impl UtxoProcessor {
         Ok(())
     }
 
-    /// Allows use to supply a channel Sender that will
-    /// receive the result of the wRPC connection attempt.
+/// Allows use to supply a channel Sender that will
+/// receive the result of the wRPC connection attempt.
     pub fn set_connection_signaler(&self, signal: Sender<std::result::Result<(), String>>) {
         *self.inner.connection_signaler.lock().unwrap() = Some(signal);
     }

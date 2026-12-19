@@ -35,7 +35,7 @@ interface IGeneratorSettingsObject {
     /**
      * Final transaction outputs (do not supply change transaction).
      *
-     * Typical usage: { address: "kaspa:...", amount: 1000n }
+     * Typical usage: { address: "dnc:...", amount: 1000n }
      */
     outputs: PaymentOutput | IPaymentOutput[];
 
@@ -126,31 +126,31 @@ extern "C" {
 /// a new transaction.  Such sequence of daisy-chained transactions is known as a "batch".
 /// Each compound transaction results in a new UTXO, which is immediately reused in the
 /// subsequent transaction.
-///
+/// 
 /// The Generator constructor accepts a single {@link IGeneratorSettingsObject} object.
-///
+/// 
 /// ```javascript
-///
+/// 
 /// let generator = new Generator({
 ///     utxoEntries : [...],
-///     changeAddress : "kaspa:...",
+///     changeAddress : "dnc:...",
 ///     outputs : [
-///         { amount : kaspaToSompi(10.0), address: "kaspa:..."},
-///         { amount : kaspaToSompi(20.0), address: "kaspa:..."},
+///         { amount : kaspaToSompi(10.0), address: "dnc:..."},
+///         { amount : kaspaToSompi(20.0), address: "dnc:..."},
 ///         ...
 ///     ],
 ///     priorityFee : 1000n,
 /// });
-///
+/// 
 /// let pendingTransaction;
 /// while(pendingTransaction = await generator.next()) {
 ///     await pendingTransaction.sign(privateKeys);
 ///     await pendingTransaction.submit(rpc);
 /// }
-///
+/// 
 /// let summary = generator.summary();
 /// console.log(summary);
-///
+/// 
 /// ```
 /// @see
 ///     {@link IGeneratorSettingsObject},
@@ -234,7 +234,7 @@ impl Generator {
         Ok(Self { inner: Arc::new(generator) })
     }
 
-    /// Generate next transaction
+/// Generate next transaction
     pub async fn next(&self) -> Result<JsValue> {
         if let Some(transaction) = self.inner.generate_transaction().transpose() {
             let transaction = PendingTransaction::from(transaction?);

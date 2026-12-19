@@ -16,33 +16,33 @@ pub use session::{
 /// Consensus controller trait. Includes methods required to start/stop/control consensus, but which should not
 /// be exposed to ordinary users
 pub trait ConsensusCtl: Sync + Send {
-    /// Initialize and start workers etc    
+/// Initialize and start workers etc    
     fn start(&self) -> Vec<JoinHandle<()>>;
 
-    /// Shutdown all workers and clear runtime resources
+/// Shutdown all workers and clear runtime resources
     fn stop(&self);
 
-    /// Set as current active consensus
+/// Set as current active consensus
     fn make_active(&self);
 }
 
 pub type DynConsensusCtl = Arc<dyn ConsensusCtl>;
 
 pub trait ConsensusFactory: Sync + Send {
-    /// Load an instance of current active consensus or create one if no such exists
+/// Load an instance of current active consensus or create one if no such exists
     fn new_active_consensus(&self) -> (ConsensusInstance, DynConsensusCtl);
 
-    /// Create a new empty staging consensus
+/// Create a new empty staging consensus
     fn new_staging_consensus(&self) -> (ConsensusInstance, DynConsensusCtl);
 
-    /// Close the factory and cleanup any shared resources used by it
+/// Close the factory and cleanup any shared resources used by it
     fn close(&self);
 
-    /// If the node is not configured as archival -- delete inactive consensus entries and their databases  
+/// If the node is not configured as archival -- delete inactive consensus entries and their databases  
     fn delete_inactive_consensus_entries(&self);
 
-    /// Delete the staging consensus entry and its database (this is done even if the node is archival
-    /// since staging reflects non-final data)
+/// Delete the staging consensus entry and its database (this is done even if the node is archival
+/// since staging reflects non-final data)
     fn delete_staging_entry(&self);
 }
 
@@ -91,13 +91,13 @@ impl ConsensusInner {
 }
 
 struct ManagerInner {
-    /// Current consensus
+/// Current consensus
     current: ConsensusInner,
 
-    /// Service join handles
+/// Service join handles
     handles: VecDeque<JoinHandle<()>>,
 
-    /// Handlers called when the consensus is reset to a staging consensus
+/// Handlers called when the consensus is reset to a staging consensus
     consensus_reset_handlers: Vec<Arc<dyn ConsensusResetHandler>>,
 }
 
@@ -124,8 +124,8 @@ impl ConsensusManager {
         Self { factory, inner: RwLock::new(ManagerInner::new(consensus, ctl)) }
     }
 
-    /// Creates a consensus manager with a fixed consensus. Will panic if staging API is used. To be
-    /// used for test purposes only.
+/// Creates a consensus manager with a fixed consensus. Will panic if staging API is used. To be
+/// used for test purposes only.
     pub fn from_consensus<T: ConsensusApi + ConsensusCtl + 'static>(consensus: Arc<T>) -> Self {
         let (consensus, ctl) = (consensus.clone() as DynConsensus, consensus as DynConsensusCtl);
         Self {
@@ -172,12 +172,12 @@ impl ConsensusManager {
         self.factory.delete_staging_entry();
     }
 
-    /// Synchronously invokes all registered consensus-reset handlers.
-    ///
-    /// This is used to notify external system components that the consensus state
-    /// has been explicitly reset. Handlers are invoked synchronously (rather than
-    /// via the generic notification system) to ensure state consistency across
-    /// components before normal operation resumes.
+/// Synchronously invokes all registered consensus-reset handlers.
+/// ///
+/// This is used to notify external system components that the consensus state
+/// has been explicitly reset. Handlers are invoked synchronously (rather than
+/// via the generic notification system) to ensure state consistency across
+/// components before normal operation resumes.
     pub fn invoke_consensus_reset_handlers(&self) {
         let handlers = self.inner.read().consensus_reset_handlers.iter().cloned().collect_vec();
         for handler in handlers {

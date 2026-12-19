@@ -56,7 +56,7 @@ impl From<StratumMethod> for String {
 /// JSON-RPC event (request from client)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct JsonRpcEvent {
-    /// ID can be null, string, or number
+/// ID can be null, string, or number
     #[serde(skip_serializing_if = "Option::is_none")]
     pub id: Option<Value>,
     #[serde(default = "default_version")]
@@ -82,7 +82,7 @@ impl JsonRpcEvent {
 /// JSON-RPC response (to client)
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct JsonRpcResponse {
-    /// ID can be null, string, or number
+/// ID can be null, string, or number
     #[serde(skip_serializing_if = "Option::is_none")]
     pub id: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]

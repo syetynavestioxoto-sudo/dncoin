@@ -3,11 +3,11 @@ use thiserror::Error;
 
 #[derive(Error, Debug, Clone)]
 pub enum BuilderError {
-    /// A consensus rule error
+/// A consensus rule error
     #[error(transparent)]
     ConsensusError(#[from] RuleError),
 
-    /// A coinbase error
+/// A coinbase error
     #[error(transparent)]
     CoinbaseError(#[from] CoinbaseError),
 }

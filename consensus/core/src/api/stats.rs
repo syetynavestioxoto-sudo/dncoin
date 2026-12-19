@@ -39,7 +39,7 @@ impl Deserializer for BlockCount {
 
 #[derive(Clone, Default)]
 pub struct VirtualStateStats {
-    /// Number of direct parents of virtual
+/// Number of direct parents of virtual
     pub num_parents: u32,
     pub daa_score: u64,
     pub bits: u32,
@@ -47,12 +47,12 @@ pub struct VirtualStateStats {
 }
 
 pub struct ConsensusStats {
-    /// Block and header counts
+/// Block and header counts
     pub block_counts: BlockCount,
 
-    /// Overall number of current DAG tips
+/// Overall number of current DAG tips
     pub num_tips: u64,
 
-    /// Virtual-related stats
+/// Virtual-related stats
     pub virtual_stats: VirtualStateStats,
 }

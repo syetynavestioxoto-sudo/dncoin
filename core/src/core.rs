@@ -31,13 +31,13 @@ impl Core {
         self.services.lock().unwrap().iter().find(|s| (*s).clone().ident() == ident).cloned()
     }
 
-    /// Starts all services and blocks waiting to join them. For performing other operations in between
-    /// use start and join explicitly
+/// Starts all services and blocks waiting to join them. For performing other operations in between
+/// use start and join explicitly
     pub fn run(self: &Arc<Core>) {
         self.join(self.start());
     }
 
-    /// Start all services and return `std::thread` join handles
+/// Start all services and return `std::thread` join handles
     pub fn start(self: &Arc<Core>) -> Vec<std::thread::JoinHandle<()>> {
         let mut workers = Vec::new();
         for service in self.services.lock().unwrap().iter() {
@@ -47,7 +47,7 @@ impl Core {
         workers
     }
 
-    /// Join workers previously returned from `start`
+/// Join workers previously returned from `start`
     pub fn join(&self, workers: Vec<std::thread::JoinHandle<()>>) {
         for worker in workers {
             match worker.join() {

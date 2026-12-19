@@ -18,14 +18,14 @@ pub struct ScoreIndexValueOwned {
 }
 
 /// Append-only score index.
-///
+/// 
 /// Records lane changes per block, keyed by `(rev_blue_score, kind, block_hash)`.
 /// Each block may produce two entries:
 /// - `LeafUpdate` — lanes inserted or updated (score = lane's blue_score)
 /// - `Structural` — lanes expired by this block (score = block's blue_score),
 ///   recorded only so pruning can delete the branch_version entries on those
 ///   lanes' paths; expired lane_keys do not reappear in `LeafUpdate`.
-///
+/// 
 /// These are **historical records** of what happened at a given score,
 /// not a reflection of current lane state.
 pub struct DbScoreIndex {
@@ -43,10 +43,10 @@ impl DbScoreIndex {
         DirectDbWriter::new(&self.db).delete_range(vec![self.prefix], vec![self.prefix + 1]).unwrap();
     }
 
-    /// Write lane keys for a block with the given change kind.
-    ///
-    /// `max_depth` is the deepest branch depth touched by this block; pruning
-    /// uses it to bound the depth range of branch-version deletes.
+/// Write lane keys for a block with the given change kind.
+/// ///
+/// `max_depth` is the deepest branch depth touched by this block; pruning
+/// uses it to bound the depth range of branch-version deletes.
     pub fn put(
         &self,
         mut writer: impl DbWriter,
@@ -61,10 +61,10 @@ impl DbScoreIndex {
         writer.put(key, value).map_err(StoreError::DbError)
     }
 
-    /// Write lane keys with a batch_id suffix to prevent key collisions during IBD.
-    ///
-    /// Uses [`BatchedScoreIndexKey`] (46 bytes) instead of [`ScoreIndexKey`] (42 bytes),
-    /// ensuring unique keys when multiple chunks share the same `(blue_score, kind, block_hash)`.
+/// Write lane keys with a batch_id suffix to prevent key collisions during IBD.
+/// ///
+/// Uses [`BatchedScoreIndexKey`] (46 bytes) instead of [`ScoreIndexKey`] (42 bytes),
+/// ensuring unique keys when multiple chunks share the same `(blue_score, kind, block_hash)`.
     pub fn put_batched(
         &self,
         mut writer: impl DbWriter,
@@ -105,10 +105,10 @@ impl DbScoreIndex {
         Ok(count)
     }
 
-    /// Iterate `LeafUpdate` entries across the inclusive score band.
-    ///
-    /// Skips `Structural` entries. Used by expiration logic to find lanes whose
-    /// last active update is falling out of the inactivity window.
+/// Iterate `LeafUpdate` entries across the inclusive score band.
+/// ///
+/// Skips `Structural` entries. Used by expiration logic to find lanes whose
+/// last active update is falling out of the inactivity window.
     pub fn get_leaf_updates(
         &self,
         blue_score_range: RangeInclusive<u64>,
@@ -181,16 +181,16 @@ impl DbScoreIndex {
         })
     }
 
-    /// Iterate **all** entries (both `LeafUpdate` and `Structural`) across the inclusive score band.
-    ///
-    /// Returns `(ScoreIndexValueOwned, blue_score, block_hash)` for pruning
-    /// lane_version and branch_version stores. The owned value carries
-    /// `max_depth` so pruning can bound branch deletes by the deepest depth
-    /// touched by the block, and the lane keys for which to delete entries.
-    /// The score index itself is pruned separately via [`delete_range`].
-    ///
-    /// Uses a reacquiring iterator; callers must ensure compatible consistency
-    /// semantics for the scanned range while consuming the iterator.
+/// Iterate **all** entries (both `LeafUpdate` and `Structural`) across the inclusive score band.
+/// ///
+/// Returns `(ScoreIndexValueOwned, blue_score, block_hash)` for pruning
+/// lane_version and branch_version stores. The owned value carries
+/// `max_depth` so pruning can bound branch deletes by the deepest depth
+/// touched by the block, and the lane keys for which to delete entries.
+/// The score index itself is pruned separately via [`delete_range`].
+/// ///
+/// Uses a reacquiring iterator; callers must ensure compatible consistency
+/// semantics for the scanned range while consuming the iterator.
     pub fn get_all(
         &self,
         blue_score_range: RangeInclusive<u64>,
@@ -249,11 +249,11 @@ impl DbScoreIndex {
         })
     }
 
-    /// Range delete for pruning: remove all entries with `actual_blue_score <= up_to_blue_score`.
-    ///
-    /// With [`ReverseBlueScore`], entries with low actual scores have high
-    /// reversed values, so they appear at the END of the key space.
-    /// We delete from `prefix | ReverseBlueScore(up_to_blue_score)` to `prefix_end`.
+/// Range delete for pruning: remove all entries with `actual_blue_score <= up_to_blue_score`.
+/// ///
+/// With [`ReverseBlueScore`], entries with low actual scores have high
+/// reversed values, so they appear at the END of the key space.
+/// We delete from `prefix | ReverseBlueScore(up_to_blue_score)` to `prefix_end`.
     pub fn delete_range(&self, mut writer: impl DbWriter, up_to_blue_score: u64) -> StoreResult<()> {
         let from_key = ScoreIndexKey::seek_key(self.prefix, up_to_blue_score);
         let from = from_key.as_ref().to_vec();

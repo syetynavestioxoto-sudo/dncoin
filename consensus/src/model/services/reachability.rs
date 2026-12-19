@@ -9,44 +9,44 @@ use crate::processes::reachability::{Result, inquirer};
 use kaspa_hashes::Hash;
 
 pub trait ReachabilityService {
-    /// Checks if `this` block is a chain ancestor of `queried` block (i.e., `this ∈ chain(queried) ∪ {queried}`).
-    /// Note that we use the graph theory convention here which defines that a block is also an ancestor of itself.
+/// Checks if `this` block is a chain ancestor of `queried` block (i.e., `this ∈ chain(queried) ∪ {queried}`).
+/// Note that we use the graph theory convention here which defines that a block is also an ancestor of itself.
     fn is_chain_ancestor_of(&self, this: Hash, queried: Hash) -> bool {
         self.try_is_chain_ancestor_of(this, queried).unwrap()
     }
 
-    /// Result version of [`Self::is_chain_ancestor_of`] (avoids unwrapping internally)
+/// Result version of [`Self::is_chain_ancestor_of`] (avoids unwrapping internally)
     fn try_is_chain_ancestor_of(&self, this: Hash, queried: Hash) -> Result<bool>;
 
-    /// Result version of [`Self::is_dag_ancestor_of`] (avoids unwrapping internally)
+/// Result version of [`Self::is_dag_ancestor_of`] (avoids unwrapping internally)
     fn try_is_dag_ancestor_of(&self, this: Hash, queried: Hash) -> Result<bool>;
 
-    /// Returns true if `this` is a DAG ancestor of `queried` (i.e., `queried ∈ future(this) ∪ {this}`).
-    /// Note: this method will return true if `this == queried`.
-    /// The complexity of this method is `O(log(|future_covering_set(this)|))`
+/// Returns true if `this` is a DAG ancestor of `queried` (i.e., `queried ∈ future(this) ∪ {this}`).
+/// Note: this method will return true if `this == queried`.
+/// The complexity of this method is `O(log(|future_covering_set(this)|))`
     fn is_dag_ancestor_of(&self, this: Hash, queried: Hash) -> bool {
         self.try_is_dag_ancestor_of(this, queried).unwrap()
     }
 
-    /// Checks if `this` is DAG ancestor of any of the blocks in `queried`. See [`Self::is_dag_ancestor_of`] as well.
+/// Checks if `this` is DAG ancestor of any of the blocks in `queried`. See [`Self::is_dag_ancestor_of`] as well.
     fn is_dag_ancestor_of_any(&self, this: Hash, queried: &mut impl Iterator<Item = Hash>) -> bool;
 
-    /// Checks if any of the blocks in `list` is DAG ancestor of `queried`. See [`Self::is_dag_ancestor_of`] as well.
+/// Checks if any of the blocks in `list` is DAG ancestor of `queried`. See [`Self::is_dag_ancestor_of`] as well.
     fn is_any_dag_ancestor(&self, list: &mut impl Iterator<Item = Hash>, queried: Hash) -> bool {
         self.try_is_any_dag_ancestor(list, queried).unwrap()
     }
 
-    /// Result version of [`Self::is_any_dag_ancestor`] (avoids unwrapping internally)
+/// Result version of [`Self::is_any_dag_ancestor`] (avoids unwrapping internally)
     fn try_is_any_dag_ancestor(&self, list: &mut impl Iterator<Item = Hash>, queried: Hash) -> Result<bool>;
 
-    /// Finds the tree child of `ancestor` which is also a chain ancestor of `descendant`.
-    /// (A "tree child of X" is a block which X is its chain parent)
+/// Finds the tree child of `ancestor` which is also a chain ancestor of `descendant`.
+/// (A "tree child of X" is a block which X is its chain parent)
     fn get_next_chain_ancestor(&self, descendant: Hash, ancestor: Hash) -> Hash;
 
-    /// Returns the chain parent of `this`
+/// Returns the chain parent of `this`
     fn get_chain_parent(&self, this: Hash) -> Hash;
 
-    /// Checks whether `this` has reachability data
+/// Checks whether `this` has reachability data
     fn has_reachability_data(&self, this: Hash) -> bool;
 }
 
@@ -132,30 +132,30 @@ impl<T: ReachabilityStoreReader + ?Sized> ReachabilityService for MTReachability
 }
 
 impl<T: ReachabilityStoreReader + ?Sized> MTReachabilityService<T> {
-    /// Returns a forward iterator walking up the chain-selection tree from `from_ancestor`
-    /// to `to_descendant`, where `to_descendant` is included if `inclusive` is set to true.
-    ///
-    /// To skip `from_ancestor` simply apply `skip(1)`.
-    ///
-    /// The caller is expected to verify that `from_ancestor` is indeed a chain ancestor of
-    /// `to_descendant`, otherwise the function will panic.
+/// Returns a forward iterator walking up the chain-selection tree from `from_ancestor`
+/// to `to_descendant`, where `to_descendant` is included if `inclusive` is set to true.
+/// ///
+/// To skip `from_ancestor` simply apply `skip(1)`.
+/// ///
+/// The caller is expected to verify that `from_ancestor` is indeed a chain ancestor of
+/// `to_descendant`, otherwise the function will panic.
     pub fn forward_chain_iterator(&self, from_ancestor: Hash, to_descendant: Hash, inclusive: bool) -> impl Iterator<Item = Hash> {
         ForwardChainIterator::new(self.store.clone(), from_ancestor, to_descendant, inclusive)
     }
 
-    /// Returns a backward iterator walking down the selected chain from `from_descendant`
-    /// to `to_ancestor`, where `to_ancestor` is included if `inclusive` is set to true.
-    ///
-    /// To skip `from_descendant` simply apply `skip(1)`.
-    ///
-    /// The caller is expected to verify that `to_ancestor` is indeed a chain ancestor of
-    /// `from_descendant`, otherwise the function will panic.
+/// Returns a backward iterator walking down the selected chain from `from_descendant`
+/// to `to_ancestor`, where `to_ancestor` is included if `inclusive` is set to true.
+/// ///
+/// To skip `from_descendant` simply apply `skip(1)`.
+/// ///
+/// The caller is expected to verify that `to_ancestor` is indeed a chain ancestor of
+/// `from_descendant`, otherwise the function will panic.
     pub fn backward_chain_iterator(&self, from_descendant: Hash, to_ancestor: Hash, inclusive: bool) -> impl Iterator<Item = Hash> {
         BackwardChainIterator::new(self.store.clone(), from_descendant, to_ancestor, inclusive)
     }
 
-    /// Returns the default chain iterator, walking from `from` backward down the
-    /// selected chain until `virtual genesis` (aka `blockhash::ORIGIN`; exclusive)
+/// Returns the default chain iterator, walking from `from` backward down the
+/// selected chain until `virtual genesis` (aka `blockhash::ORIGIN`; exclusive)
     pub fn default_backward_chain_iterator(&self, from: Hash) -> impl Iterator<Item = Hash> {
         BackwardChainIterator::new(self.store.clone(), from, blockhash::ORIGIN, false)
     }
@@ -164,7 +164,7 @@ impl<T: ReachabilityStoreReader + ?Sized> MTReachabilityService<T> {
 /// Iterator design: we currently read-lock at each movement of the iterator.
 /// Other options are to keep the read guard throughout the iterator lifetime, or
 /// a compromise where the lock is released every constant number of items.
-///
+/// 
 /// TODO: decide if these alternatives require overall system benchmarking
 struct BackwardChainIterator<T: ReachabilityStoreReader + ?Sized> {
     store: Arc<RwLock<T>>,

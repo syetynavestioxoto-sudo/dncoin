@@ -50,13 +50,13 @@ pub enum ConsensusEntryType {
 pub struct MultiConsensusMetadata {
     current_consensus_key: Option<u64>,
     staging_consensus_key: Option<u64>,
-    /// Max key used for a consensus entry
+/// Max key used for a consensus entry
     max_key_used: u64,
-    /// Memorizes whether this node was recently an archive node
+/// Memorizes whether this node was recently an archive node
     is_archival_node: bool,
-    /// General serialized properties to be used cross DB versions
+/// General serialized properties to be used cross DB versions
     props: HashMap<Vec<u8>, Vec<u8>>,
-    /// The DB scheme version
+/// The DB scheme version
     version: u32,
 }
 
@@ -105,7 +105,7 @@ impl MultiConsensusManagementStore {
         }
     }
 
-    /// The directory name of the active consensus, if one exists. None otherwise
+/// The directory name of the active consensus, if one exists. None otherwise
     pub fn active_consensus_dir_name(&self) -> StoreResult<Option<String>> {
         let metadata = self.metadata.read()?;
         match metadata.current_consensus_key {
@@ -114,7 +114,7 @@ impl MultiConsensusManagementStore {
         }
     }
 
-    /// The entry type signifies whether the returned entry is an existing/new consensus
+/// The entry type signifies whether the returned entry is an existing/new consensus
     pub fn active_consensus_entry(&mut self) -> StoreResult<ConsensusEntryType> {
         let mut metadata = self.metadata.read()?;
         match metadata.current_consensus_key {
@@ -223,7 +223,7 @@ impl MultiConsensusManagementStore {
         }
     }
 
-    /// Returns the current version of this database
+/// Returns the current version of this database
     pub fn version(&self) -> StoreResult<u32> {
         match self.metadata.read() {
             Ok(data) => Ok(data.version),
@@ -231,7 +231,7 @@ impl MultiConsensusManagementStore {
         }
     }
 
-    /// Set the database version to a different one
+/// Set the database version to a different one
     pub fn set_version(&mut self, version: u32) -> StoreResult<()> {
         self.metadata.update(DirectDbWriter::new(&self.db), |mut data| {
             data.version = version;

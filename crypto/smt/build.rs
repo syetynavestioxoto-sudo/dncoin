@@ -5,7 +5,7 @@
 // of 257 `Hash` values (levels 0..=256).
 
 /// BLAKE3 hashers used for SMT internal nodes.
-///
+/// 
 /// Each entry is `(hasher_name, domain_bytes, collapsed_hasher_name)`.
 /// `collapsed_hasher_name` is the associated `CollapsedHasher` type used
 /// for collapsed (single-leaf subtree) nodes in the SLO optimization.
@@ -14,7 +14,7 @@ const KNOWN_HASHERS: &[(&str, &[u8], &str)] = &[("SeqCommitActiveNode", b"SeqCom
 const DEPTH: usize = 256;
 
 /// Compute the 257 empty subtree hashes for a BLAKE3 keyed hasher.
-///
+/// 
 /// Mirrors the runtime `hash_node` logic: `H(left || right)` where H is
 /// `blake3::Hasher::new_keyed` with the domain string zero-padded to 32 bytes.
 fn compute_empty_hashes(domain: &[u8]) -> Vec<[u8; 32]> {

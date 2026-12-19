@@ -5,16 +5,16 @@ use alloc::vec::Vec;
 
 /// Something that can be seen as an immutable slice
 pub trait AsSlice {
-    /// The element type of the slice view
+/// The element type of the slice view
     type Element;
 
-    /// Returns the immutable slice view of `Self`
+/// Returns the immutable slice view of `Self`
     fn as_slice(&self) -> &[Self::Element];
 }
 
 /// Something that can be seen as an mutable slice
 pub trait AsMutSlice: AsSlice {
-    /// Returns the mutable slice view of `Self`
+/// Returns the mutable slice view of `Self`
     fn as_mut_slice(&mut self) -> &mut [Self::Element];
 }
 

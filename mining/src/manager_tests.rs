@@ -192,9 +192,9 @@ mod tests {
         assert!(mining_manager.get_transaction(&transaction_id, TransactionQuery::All).is_none());
     }
 
-    /// test_simulated_error_in_consensus verifies that a predefined result is actually
-    /// returned by the consensus mock as expected when the mempool tries to validate and
-    /// insert a transaction.
+/// test_simulated_error_in_consensus verifies that a predefined result is actually
+/// returned by the consensus mock as expected when the mempool tries to validate and
+/// insert a transaction.
     #[test]
     fn test_simulated_error_in_consensus() {
         for (priority, orphan, rbf_policy) in all_priority_orphan_rbf_policy_combinations() {
@@ -233,8 +233,8 @@ mod tests {
         }
     }
 
-    /// test_insert_double_transactions_to_mempool verifies that an attempt to insert a transaction
-    /// more than once into the mempool will result in raising an appropriate error.
+/// test_insert_double_transactions_to_mempool verifies that an attempt to insert a transaction
+/// more than once into the mempool will result in raising an appropriate error.
     #[test]
     fn test_insert_double_transactions_to_mempool() {
         for (priority, orphan, rbf_policy) in all_priority_orphan_rbf_policy_combinations() {
@@ -289,8 +289,8 @@ mod tests {
         }
     }
 
-    /// test_double_spend_in_mempool verifies that an attempt to insert a transaction double-spending
-    /// another transaction already in the mempool will result in raising an appropriate error.
+/// test_double_spend_in_mempool verifies that an attempt to insert a transaction double-spending
+/// another transaction already in the mempool will result in raising an appropriate error.
     #[test]
     fn test_double_spend_in_mempool() {
         for (priority, orphan, rbf_policy) in all_priority_orphan_rbf_policy_combinations() {
@@ -355,23 +355,23 @@ mod tests {
         }
     }
 
-    /// test_replace_by_fee_in_mempool verifies that an attempt to insert a double-spending transaction
-    /// will cause or not the transaction(s) double spending in the mempool to be replaced/removed,
-    /// depending on varying factors.
+/// test_replace_by_fee_in_mempool verifies that an attempt to insert a double-spending transaction
+/// will cause or not the transaction(s) double spending in the mempool to be replaced/removed,
+/// depending on varying factors.
     #[test]
     fn test_replace_by_fee_in_mempool() {
         const BASE_FEE: u64 = DEFAULT_MINIMUM_RELAY_TRANSACTION_FEE;
 
         struct TxOp {
-            /// Funding transaction indexes
+///         /// Funding transaction indexes
             tx: Vec<usize>,
-            /// Funding transaction output indexes
+///         /// Funding transaction output indexes
             output: Vec<usize>,
-            /// Add a change output to the transaction
+///         /// Add a change output to the transaction
             change: bool,
-            /// Transaction fee
+///         /// Transaction fee
             fee: u64,
-            /// Children binary tree depth
+///         /// Children binary tree depth
             depth: usize,
         }
 
@@ -383,11 +383,11 @@ mod tests {
 
         struct Test {
             name: &'static str,
-            /// Initial transactions in the mempool
+///         /// Initial transactions in the mempool
             starts: Vec<TxOp>,
-            /// Replacement transaction submitted to the mempool
+///         /// Replacement transaction submitted to the mempool
             replacement: TxOp,
-            /// Expected RBF result for the 3 policies [Forbidden, Allowed, Mandatory]
+///         /// Expected RBF result for the 3 policies [Forbidden, Allowed, Mandatory]
             expected: [bool; 3],
         }
 
@@ -592,7 +592,7 @@ mod tests {
         }
     }
 
-    /// test_handle_new_block_transactions verifies that all the transactions in the block were successfully removed from the mempool.
+/// test_handle_new_block_transactions verifies that all the transactions in the block were successfully removed from the mempool.
     #[test]
     fn test_handle_new_block_transactions() {
         let consensus = Arc::new(ConsensusMock::new());
@@ -652,8 +652,8 @@ mod tests {
     }
 
     #[test]
-    /// test_double_spend_with_block verifies that any transactions which are now double spends as a result of the block's new transactions
-    /// will be removed from the mempool.
+/// test_double_spend_with_block verifies that any transactions which are now double spends as a result of the block's new transactions
+/// will be removed from the mempool.
     fn test_double_spend_with_block() {
         let consensus = Arc::new(ConsensusMock::new());
         let mining_manager = default_mining_manager();
@@ -683,7 +683,7 @@ mod tests {
         );
     }
 
-    /// test_orphan_transactions verifies that a transaction could be a part of a new block template only if it's not an orphan.
+/// test_orphan_transactions verifies that a transaction could be a part of a new block template only if it's not an orphan.
     #[test]
     fn test_orphan_transactions() {
         let consensus = Arc::new(ConsensusMock::new());
@@ -893,8 +893,8 @@ mod tests {
         assert_eq!(0, orphans.len(), "the orphan pool is expected to be empty: {}, got: {}", 0, orphans.len());
     }
 
-    /// test_high_priority_transactions verifies that inserting a high priority orphan transaction when the orphan pool is full
-    /// evicts a low-priority transaction, if available, or fails if the pool is already filled with high priority transactions.
+/// test_high_priority_transactions verifies that inserting a high priority orphan transaction when the orphan pool is full
+/// evicts a low-priority transaction, if available, or fails if the pool is already filled with high priority transactions.
     #[test]
     fn test_high_priority_transactions() {
         struct TestStep {
@@ -1049,9 +1049,9 @@ mod tests {
         }
     }
 
-    /// test_revalidate_high_priority_transactions verifies that a transaction spending an output of a transaction initially
-    /// accepted by the consensus is later removed from the mempool when the funding transaction gets invalidated in consensus
-    /// by a reorg.
+/// test_revalidate_high_priority_transactions verifies that a transaction spending an output of a transaction initially
+/// accepted by the consensus is later removed from the mempool when the funding transaction gets invalidated in consensus
+/// by a reorg.
     #[test]
     fn test_revalidate_high_priority_transactions() {
         let consensus = Arc::new(ConsensusMock::new());
@@ -1119,7 +1119,7 @@ mod tests {
         assert!(orphan_txs.is_empty(), "orphan pool should be empty");
     }
 
-    /// test_modify_block_template verifies that modifying a block template changes coinbase data correctly.
+/// test_modify_block_template verifies that modifying a block template changes coinbase data correctly.
     #[test]
     fn test_modify_block_template() {
         let consensus = Arc::new(ConsensusMock::new());

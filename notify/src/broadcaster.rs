@@ -109,7 +109,7 @@ where
     ctl: Channel<Ctl<C>>,
     incoming: Receiver<N>,
     shutdown: Channel<()>,
-    /// Sync channel, for handling of messages in predictable sequence; exclusively intended for tests.
+/// Sync channel, for handling of messages in predictable sequence; exclusively intended for tests.
     _sync: Option<Sender<()>>,
 }
 
@@ -274,7 +274,7 @@ mod tests {
     struct Test {
         name: &'static str,
         broadcaster: Arc<TestBroadcaster>,
-        /// Listeners, vector index = ListenerId
+///     /// Listeners, vector index = ListenerId
         listeners: Vec<Listener<TestConnection>>,
         subscription_context: SubscriptionContext,
         ctl_sender: Sender<Ctl<TestConnection>>,

@@ -12,7 +12,7 @@ pub enum NodeMode {
 }
 
 /// Parses a boolean value from a string, matching `clap::builder::BoolishValueParser` behavior.
-///
+/// 
 /// Accepts the following values (case-insensitive):
 /// - True: "true", "1", "yes", "y", "on", "enable", "enabled"
 /// - False: "false", "0", "no", "n", "off", "disable", "disabled"
@@ -118,7 +118,7 @@ pub struct Cli {
     #[arg(long)]
     pub appdir: Option<PathBuf>,
 
-    #[arg(last = true, help = "Kaspad arguments (use '--' separator if kaspad args start with hyphens)")]
+    #[arg(last = true, help = "DNCoin node arguments (use '--' separator if kaspad args start with hyphens)")]
     pub kaspad_args: Vec<String>,
 
     #[arg(long)]
@@ -136,7 +136,7 @@ pub struct Cli {
     #[arg(long)]
     pub health_check_port: Option<String>,
 
-    /// Global Web UI / aggregated metrics server port (optional). Examples: ":3030", "0.0.0.0:3030"
+/// Global Web UI / aggregated metrics server port (optional). Examples: ":3030", "0.0.0.0:3030"
     #[arg(long)]
     pub web_dashboard_port: Option<String>,
 
@@ -188,27 +188,27 @@ pub struct Cli {
     // ---------------------------
     // Internal CPU miner (feature-gated)
     // ---------------------------
-    /// Enable the built-in CPU miner (solo mining). Requires `--internal-cpu-miner-address`.
+/// Enable the built-in CPU miner (solo mining). Requires `--internal-cpu-miner-address`.
     #[cfg(feature = "rkstratum_cpu_miner")]
     #[arg(long, default_value_t = false)]
     pub internal_cpu_miner: bool,
 
-    /// Mining address (reward address) used by the internal CPU miner.
+/// Mining address (reward address) used by the internal CPU miner.
     #[cfg(feature = "rkstratum_cpu_miner")]
     #[arg(long)]
     pub internal_cpu_miner_address: Option<String>,
 
-    /// Number of CPU mining threads.
+/// Number of CPU mining threads.
     #[cfg(feature = "rkstratum_cpu_miner")]
     #[arg(long)]
     pub internal_cpu_miner_threads: Option<usize>,
 
-    /// Optional per-hash sleep (throttle) in milliseconds.
+/// Optional per-hash sleep (throttle) in milliseconds.
     #[cfg(feature = "rkstratum_cpu_miner")]
     #[arg(long)]
     pub internal_cpu_miner_throttle_ms: Option<u64>,
 
-    /// Block template poll interval in milliseconds (how often to refresh work).
+/// Block template poll interval in milliseconds (how often to refresh work).
     #[cfg(feature = "rkstratum_cpu_miner")]
     #[arg(long)]
     pub internal_cpu_miner_template_poll_ms: Option<u64>,

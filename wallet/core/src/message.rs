@@ -17,11 +17,11 @@ impl AsRef<[u8]> for PersonalMessage<'_> {
 
 #[derive(Clone)]
 pub struct SignMessageOptions {
-    /// The auxiliary randomness exists only to mitigate specific kinds of power analysis
-    /// side-channel attacks. Providing it definitely improves security, but omitting it
-    /// should not be considered dangerous, as most legacy signature schemes don't provide
-    /// mitigations against such attacks. To read more about the relevant discussions that
-    /// arose in adding this randomness please see: <https://github.com/sipa/bips/issues/195>
+/// The auxiliary randomness exists only to mitigate specific kinds of power analysis
+/// side-channel attacks. Providing it definitely improves security, but omitting it
+/// should not be considered dangerous, as most legacy signature schemes don't provide
+/// mitigations against such attacks. To read more about the relevant discussions that
+/// arose in adding this randomness please see: <https://github.com/sipa/bips/issues/195>
     pub no_aux_rand: bool,
 }
 
@@ -42,10 +42,10 @@ pub fn sign_message(msg: &PersonalMessage, privkey: &[u8; 32], options: &SignMes
 }
 
 /// Verifies signed message.
-///
+/// 
 /// Produces `Ok(())` if the signature matches the given message and [`secp256k1::Error`]
 /// if any of the inputs are incorrect, or the signature is invalid.
-///
+/// 
 pub fn verify_message(msg: &PersonalMessage, signature: &Vec<u8>, pubkey: &XOnlyPublicKey) -> Result<(), Error> {
     let hash = calc_personal_message_hash(msg);
     let msg = secp256k1::Message::from_digest_slice(hash.as_bytes().as_slice())?;
@@ -63,8 +63,8 @@ fn calc_personal_message_hash(msg: &PersonalMessage) -> Hash {
 mod tests {
     use super::*;
 
-    /// Sign message equivalent that's only used for tests
-    /// Necessary only because of KIP test vectors
+/// Sign message equivalent that's only used for tests
+/// Necessary only because of KIP test vectors
     fn sign_message_with_aux_rand(msg: &PersonalMessage, privkey: &[u8; 32], aux_rand: &[u8; 32]) -> Result<Vec<u8>, Error> {
         let hash = calc_personal_message_hash(msg);
 
@@ -78,7 +78,7 @@ mod tests {
 
     #[test]
     fn test_basic_sign_and_verify_sign() {
-        let pm = PersonalMessage("Hello Kaspa!");
+        let pm = PersonalMessage("Hello DNCoin!");
         let privkey: [u8; 32] = [
             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03,
@@ -99,7 +99,7 @@ mod tests {
 
     #[test]
     fn test_basic_sign_without_rand_twice_should_get_same_signature() {
-        let pm = PersonalMessage("Hello Kaspa!");
+        let pm = PersonalMessage("Hello DNCoin!");
         let privkey: [u8; 32] = [
             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03,
@@ -159,7 +159,7 @@ Ut omnis magnam et accusamus earum rem impedit provident eum commodi repellat qu
 
     #[test]
     fn test_fail_verify() {
-        let pm = PersonalMessage("Not Hello Kaspa!");
+        let pm = PersonalMessage("Not Hello DNCoin!");
         let pubkey = XOnlyPublicKey::from_slice(&[
             0xF9, 0x30, 0x8A, 0x01, 0x92, 0x58, 0xC3, 0x10, 0x49, 0x34, 0x4F, 0x85, 0xF8, 0x9D, 0x52, 0x29, 0xB5, 0x31, 0xC8, 0x45,
             0x83, 0x6F, 0x99, 0xB0, 0x86, 0x01, 0xF1, 0x13, 0xBC, 0xE0, 0x36, 0xF9,
@@ -179,7 +179,7 @@ Ut omnis magnam et accusamus earum rem impedit provident eum commodi repellat qu
 
     #[test]
     fn test_sign_and_verify_test_case_0() {
-        let pm = PersonalMessage("Hello Kaspa!");
+        let pm = PersonalMessage("Hello DNCoin!");
         let privkey: [u8; 32] = [
             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03,
@@ -209,7 +209,7 @@ Ut omnis magnam et accusamus earum rem impedit provident eum commodi repellat qu
 
     #[test]
     fn test_sign_and_verify_test_case_1() {
-        let pm = PersonalMessage("Hello Kaspa!");
+        let pm = PersonalMessage("Hello DNCoin!");
         let privkey: [u8; 32] = [
             0xB7, 0xE1, 0x51, 0x62, 0x8A, 0xED, 0x2A, 0x6A, 0xBF, 0x71, 0x58, 0x80, 0x9C, 0xF4, 0xF3, 0xC7, 0x62, 0xE7, 0x16, 0x0F,
             0x38, 0xB4, 0xDA, 0x56, 0xA7, 0x84, 0xD9, 0x04, 0x51, 0x90, 0xCF, 0xEF,

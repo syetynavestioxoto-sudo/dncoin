@@ -25,10 +25,10 @@ use kaspa_txscript_errors::TxScriptError::{EvalFalse, VerifyError};
 use rand::thread_rng;
 use secp256k1::Keypair;
 
-/// Main function to execute all Kaspa transaction script scenarios.
-///
+/// Main function to execute all DNCoin transaction script scenarios.
+/// 
 /// # Returns
-///
+/// 
 /// * `ScriptBuilderResult<()>` - Result of script builder operations for all scenarios.
 fn main() -> ScriptBuilderResult<()> {
     threshold_scenario()?;
@@ -39,15 +39,15 @@ fn main() -> ScriptBuilderResult<()> {
 }
 
 /// # Standard Threshold Scenario
-///
-/// This scenario demonstrates the use of custom opcodes and script execution within the Kaspa blockchain ecosystem.
+/// 
+/// This scenario demonstrates the use of custom opcodes and script execution within the DNCoin blockchain ecosystem.
 /// There are two main cases:
-///
+/// 
 /// 1. **Owner case:** The script checks if the input is used by the owner and verifies the owner's signature.
 /// 2. **Borrower case:** The script allows the input to be consumed if the output with the same index has a value of input + threshold and goes to the P2SH of the script itself.
-///
+/// 
 /// # Returns
-///
+/// 
 /// * `ScriptBuilderResult<()>` - Result of script builder operations for this scenario.
 fn threshold_scenario() -> ScriptBuilderResult<()> {
     println!("\n[STANDARD] Running standard threshold scenario");
@@ -161,19 +161,19 @@ fn threshold_scenario() -> ScriptBuilderResult<()> {
 }
 
 /// Generate a script for limited-time borrowing scenarios
-///
+/// 
 /// This function creates a script that allows for limited-time borrowing with a threshold,
 /// or spending by the owner at any time. It's generic enough to be used for both one-time
 /// and multi-time borrowing scenarios.
-///
+/// 
 /// # Arguments
-///
+/// 
 /// * `owner` - The public key of the owner
 /// * `threshold` - The threshold amount that must be met for borrowing
 /// * `output_spk` - The output script public key as a vector of bytes
-///
+/// 
 /// # Returns
-///
+/// 
 /// * The generated script as a vector of bytes
 fn generate_limited_time_script(owner: &Keypair, threshold: i64, output_spk: Vec<u8>) -> ScriptBuilderResult<Vec<u8>> {
     let mut builder = ScriptBuilder::new();
@@ -207,28 +207,28 @@ fn p2pk_as_vec(owner: &Keypair) -> Vec<u8> {
 }
 
 /// # Threshold Scenario with Limited One-Time Borrowing
-///
+/// 
 /// This function demonstrates a modified version of the threshold scenario where borrowing
 /// is limited to a single occurrence. The key difference from the standard threshold scenario
 /// is that the output goes to a Pay-to-Public-Key (P2PK) address instead of a Pay-to-Script-Hash (P2SH)
 /// address of the script itself.
-///
+/// 
 /// ## Key Features:
 /// 1. **One-Time Borrowing:** The borrower can only use this mechanism once, as the funds are
 ///    sent to a regular P2PK address instead of back to the script.
 /// 2. **Owner Access:** The owner retains the ability to spend the funds at any time using their private key.
 /// 3. **Threshold Mechanism:** The borrower must still meet the threshold requirement to spend the funds.
 /// 4. **Output Validation:** Ensures the output goes to the correct address.
-///
+/// 
 /// ## Scenarios Tested:
 /// 1. **Owner Spending:** Verifies that the owner can spend the funds using their signature.
 /// 2. **Borrower Spending:** Checks if the borrower can spend when meeting the threshold and
 ///    sending to the correct P2PK address.
 /// 3. **Invalid Borrower Attempt (Threshold):** Ensures the script fails if the borrower doesn't meet the threshold.
 /// 4. **Invalid Borrower Attempt (Wrong Output):** Ensures the script fails if the output goes to an incorrect address.
-///
+/// 
 /// # Returns
-///
+/// 
 /// * `ScriptBuilderResult<()>` - Result of script builder operations for this scenario.
 fn threshold_scenario_limited_one_time() -> ScriptBuilderResult<()> {
     println!("\n[ONE-TIME] Running threshold one-time scenario");
@@ -355,26 +355,26 @@ fn threshold_scenario_limited_one_time() -> ScriptBuilderResult<()> {
 }
 
 /// # Threshold Scenario with Limited Two-Times Borrowing
-///
+/// 
 /// This function demonstrates a modified version of the threshold scenario where borrowing
 /// is limited to two occurrences. The key difference from the one-time scenario is that
 /// the first borrowing outputs to a P2SH of the one-time script, allowing for a second borrowing.
-///
+/// 
 /// ## Key Features:
 /// 1. **Two-Times Borrowing:** The borrower can use this mechanism twice.
 /// 2. **Owner Access:** The owner retains the ability to spend the funds at any time using their private key.
 /// 3. **Threshold Mechanism:** The borrower must still meet the threshold requirement to spend the funds.
 /// 4. **Output Validation:** Ensures the output goes to the correct address (P2SH of one-time script for first borrow).
-///
+/// 
 /// ## Scenarios Tested:
 /// 1. **Owner Spending:** Verifies that the owner can spend the funds using their signature.
 /// 2. **Borrower First Spending:** Checks if the borrower can spend when meeting the threshold and
 ///    sending to the correct P2SH address of the one-time script.
 /// 3. **Invalid Borrower Attempt (Threshold):** Ensures the script fails if the borrower doesn't meet the threshold.
 /// 4. **Invalid Borrower Attempt (Wrong Output):** Ensures the script fails if the output goes to an incorrect address.
-///
+/// 
 /// # Returns
-///
+/// 
 /// * `ScriptBuilderResult<()>` - Result of script builder operations for this scenario.
 fn threshold_scenario_limited_2_times() -> ScriptBuilderResult<()> {
     println!("\n[TWO-TIMES] Running threshold two-times scenario");
@@ -510,22 +510,22 @@ fn threshold_scenario_limited_2_times() -> ScriptBuilderResult<()> {
 }
 
 /// # Shared Secret Scenario
-///
-/// This scenario demonstrates the use of a shared secret within the Kaspa blockchain ecosystem.
+/// 
+/// This scenario demonstrates the use of a shared secret within the DNCoin blockchain ecosystem.
 /// Instead of using a threshold value, it checks the shared secret and the signature associated with it.
-///
+/// 
 /// ## Key Features:
 /// 1. **Owner Access:** The owner can spend funds at any time using their signature.
 /// 2. **Shared Secret:** A separate keypair is used as a shared secret for borrower access.
 /// 3. **Borrower Verification:** The borrower must provide the correct shared secret signature to spend.
-///
+/// 
 /// ## Scenarios Tested:
 /// 1. **Owner Spending:** Verifies that the owner can spend the funds using their signature.
 /// 2. **Borrower with Correct Secret:** Checks if the borrower can spend when providing the correct shared secret.
 /// 3. **Borrower with Incorrect Secret:** Ensures the script fails if the borrower uses an incorrect secret.
-///
+/// 
 /// # Returns
-///
+/// 
 /// * `ScriptBuilderResult<()>` - Result of script builder operations for this scenario.
 fn shared_secret_scenario() -> ScriptBuilderResult<()> {
     println!("\n[SHARED-SECRET] Running shared secret scenario");

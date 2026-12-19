@@ -39,9 +39,9 @@ impl From<WalletCreateArgs> for CreateArgs {
 
 #[derive(Default, Clone, Debug, Serialize, Deserialize, BorshSerialize, BorshDeserialize)]
 pub struct WalletOpenArgs {
-    /// Return account descriptors
+/// Return account descriptors
     pub account_descriptors: bool,
-    /// Enable support for legacy accounts
+/// Enable support for legacy accounts
     pub legacy_accounts: bool,
 }
 

@@ -6,11 +6,11 @@ use std::sync::Arc;
 /// in the transaction selection algorithm
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CandidateTransaction {
-    /// The actual transaction
+/// The actual transaction
     pub tx: Arc<Transaction>,
-    /// Populated fee
+/// Populated fee
     pub calculated_fee: u64,
-    /// Populated mass
+/// Populated mass
     pub calculated_mass: u64,
 }
 

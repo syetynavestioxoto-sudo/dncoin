@@ -22,17 +22,17 @@ use std::sync::{
 
 /// Processor processes incoming consensus UtxosChanged and PruningPointUtxoSetOverride
 /// notifications submitting them to a UtxoIndex.
-///
+/// 
 /// It also acts as a [`Collector`], converting the incoming consensus notifications
 /// into their pending local versions and relaying them to a local notifier.
 #[derive(Debug)]
 pub struct Processor {
-    /// An optional UTXO indexer
+/// An optional UTXO indexer
     utxoindex: Option<UtxoIndexProxy>,
 
     recv_channel: CollectorNotificationReceiver<ConsensusNotification>,
 
-    /// Has this collector been started?
+/// Has this collector been started?
     is_started: Arc<AtomicBool>,
 
     collect_shutdown: Arc<SingleTrigger>,

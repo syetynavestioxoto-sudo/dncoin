@@ -317,7 +317,7 @@ impl TransitiveClosure {
         Some(*self.matrix.get(&x)?.get(&y)?)
     }
 
-    /// Checks if this matrix is a subset of `other`
+/// Checks if this matrix is a subset of `other`
     pub fn subset_of(&self, other: &TransitiveClosure) -> bool {
         for (x, row) in self.matrix.iter() {
             for (y, val) in row.iter() {
@@ -356,14 +356,14 @@ pub enum TestError {
 }
 
 pub trait StoreValidationExtensions {
-    /// Checks if `block` is in the past of `other` (creates hashes from the u64 numbers)
+/// Checks if `block` is in the past of `other` (creates hashes from the u64 numbers)
     fn in_past_of(&self, block: u64, other: u64) -> bool;
 
-    /// Checks if `block` and `other` are in the anticone of each other
-    /// (creates hashes from the u64 numbers)
+/// Checks if `block` and `other` are in the anticone of each other
+/// (creates hashes from the u64 numbers)
     fn are_anticone(&self, block: u64, other: u64) -> bool;
 
-    /// Validates that all tree intervals match the expected interval relations
+/// Validates that all tree intervals match the expected interval relations
     fn validate_intervals(&self, root: Hash) -> std::result::Result<(), TestError>;
 }
 

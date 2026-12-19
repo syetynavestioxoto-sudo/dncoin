@@ -32,13 +32,13 @@ pub struct GhostdagManager<T: GhostdagStoreReader, S: RelationsStoreReader, U: R
     pub(super) headers_store: Arc<V>,
     pub(super) reachability_service: U,
 
-    /// Level work is a lower-bound for the amount of work represented by each block.
-    /// When running GD for higher-level sub-DAGs, this value should be set accordingly
-    /// to the work represented by that level, and then used as a lower bound
-    /// for the work calculated from header bits (which depends on current difficulty).
-    /// For instance, assuming level 80 (i.e., pow hash has at least 80 zeros) is always
-    /// above the difficulty target, all blocks in it should represent the same amount of
-    /// work regardless of whether current difficulty requires 20 zeros or 25 zeros.  
+/// Level work is a lower-bound for the amount of work represented by each block.
+/// When running GD for higher-level sub-DAGs, this value should be set accordingly
+/// to the work represented by that level, and then used as a lower bound
+/// for the work calculated from header bits (which depends on current difficulty).
+/// For instance, assuming level 80 (i.e., pow hash has at least 80 zeros) is always
+/// above the difficulty target, all blocks in it should represent the same amount of
+/// work regardless of whether current difficulty requires 20 zeros or 25 zeros.  
     level_work: BlueWorkType,
 }
 
@@ -107,24 +107,24 @@ impl<T: GhostdagStoreReader, S: RelationsStoreReader, U: ReachabilityService, V:
             .hash
     }
 
-    /// Runs the GHOSTDAG protocol and calculates the block GhostdagData by the given parents.
-    /// The function calculates mergeset blues by iterating over the blocks in
-    /// the anticone of the new block selected parent (which is the parent with the
-    /// highest blue work) and adds any block to the blue set if by adding
-    /// it these conditions will not be violated:
-    ///
-    /// 1) |anticone-of-candidate-block ∩ blue-set-of-new-block| ≤ K
-    ///
-    /// 2) For every blue block in blue-set-of-new-block:
-    ///    |(anticone-of-blue-block ∩ blue-set-new-block) ∪ {candidate-block}| ≤ K.
-    ///    We validate this condition by maintaining a map blues_anticone_sizes for
-    ///    each block which holds all the blue anticone sizes that were affected by
-    ///    the new added blue blocks.
-    ///    So to find out what is |anticone-of-blue ∩ blue-set-of-new-block| we just iterate in
-    ///    the selected parent chain of the new block until we find an existing entry in
-    ///    blues_anticone_sizes.
-    ///
-    /// For further details see the article <https://eprint.iacr.org/2018/104.pdf>
+/// Runs the GHOSTDAG protocol and calculates the block GhostdagData by the given parents.
+/// The function calculates mergeset blues by iterating over the blocks in
+/// the anticone of the new block selected parent (which is the parent with the
+/// highest blue work) and adds any block to the blue set if by adding
+/// it these conditions will not be violated:
+/// ///
+/// 1) |anticone-of-candidate-block ∩ blue-set-of-new-block| ≤ K
+/// ///
+/// 2) For every blue block in blue-set-of-new-block:
+///    |(anticone-of-blue-block ∩ blue-set-new-block) ∪ {candidate-block}| ≤ K.
+///    We validate this condition by maintaining a map blues_anticone_sizes for
+///    each block which holds all the blue anticone sizes that were affected by
+///    the new added blue blocks.
+///    So to find out what is |anticone-of-blue ∩ blue-set-of-new-block| we just iterate in
+///    the selected parent chain of the new block until we find an existing entry in
+///    blues_anticone_sizes.
+/// ///
+/// For further details see the article <https://eprint.iacr.org/2018/104.pdf>
     pub fn ghostdag(&self, parents: &[Hash]) -> GhostdagData {
         assert!(!parents.is_empty(), "genesis must be added via a call to init");
 
@@ -140,7 +140,7 @@ impl<T: GhostdagStoreReader, S: RelationsStoreReader, U: ReachabilityService, V:
         self.ghostdag_from_mergeset(selected_parent, ordered_mergeset)
     }
 
-    /// Compute GHOSTDAG while checking parent relations in the merge-set walk.
+/// Compute GHOSTDAG while checking parent relations in the merge-set walk.
     pub(crate) fn ghostdag_with_checked_parents(&self, parents: &[Hash]) -> Result<GhostdagData, CheckedMergesetError> {
         assert!(!parents.is_empty(), "genesis must be added via a call to init");
         let selected_parent = self.find_selected_parent(parents.iter().copied());
@@ -244,8 +244,8 @@ impl<T: GhostdagStoreReader, S: RelationsStoreReader, U: ReachabilityService, V:
         ColoringState::Pending
     }
 
-    /// Returns the blue anticone size of `block` from the worldview of `context`.
-    /// Expects `block` to be in the blue set of `context`
+/// Returns the blue anticone size of `block` from the worldview of `context`.
+/// Expects `block` to be in the blue set of `context`
     fn blue_anticone_size(&self, block: Hash, context: &GhostdagData) -> KType {
         let mut current_blues_anticone_sizes = HashKTypeMap::clone(&context.blues_anticone_sizes);
         let mut current_selected_parent = context.selected_parent;

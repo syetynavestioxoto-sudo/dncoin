@@ -68,23 +68,23 @@ pub fn default_settings_file() -> &'static str {
 /// data will be stored in this folder. If not set
 /// the storage folder will default to `~/.kaspa`
 /// (note that the folder is hidden).
-///
+/// 
 /// This must be called before using any other wallet
 /// SDK functions.
-///
+/// 
 /// NOTE: This function will create a folder if it
 /// doesn't exist. This function will have no effect
 /// if invoked in the browser environment.
-///
+/// 
 /// # Safety
-///
+/// 
 /// This function is unsafe because it is setting a static
 /// mut variable, meaning this function is not thread-safe.
 /// However the function must be used before any other
 /// wallet operations are performed. You must not change
 /// the default storage folder once the wallet has been
 /// initialized.
-///
+/// 
 pub unsafe fn set_default_storage_folder(folder: String) -> Result<()> {
     create_dir_all_sync(&folder).map_err(|err| Error::custom(format!("Failed to create storage folder: {err}")))?;
     unsafe {
@@ -98,16 +98,16 @@ pub unsafe fn set_default_storage_folder(folder: String) -> Result<()> {
 /// data will be stored in this folder. If not set
 /// the storage folder will default to `~/.kaspa`
 /// (note that the folder is hidden).
-///
+/// 
 /// This must be called before using any other wallet
 /// SDK functions.
-///
+/// 
 /// NOTE: This function will create a folder if it
 /// doesn't exist. This function will have no effect
 /// if invoked in the browser environment.
-///
+/// 
 /// @param {String} folder - the path to the storage folder
-///
+/// 
 /// @category Wallet API
 #[wasm_bindgen(js_name = setDefaultStorageFolder, skip_jsdoc)]
 pub fn js_set_default_storage_folder(folder: String) -> Result<()> {
@@ -122,15 +122,15 @@ pub fn js_set_default_storage_folder(folder: String) -> Result<()> {
 /// is called without a wallet file name, this name
 /// will be used.  Please note that this name
 /// will be suffixed with `.wallet` suffix.
-///
+/// 
 /// This function should be called before using any
 /// other wallet SDK functions.
-///
+/// 
 /// # Safety
-///
+/// 
 /// This function is unsafe because it is setting a static
 /// mut variable, meaning this function is not thread-safe.
-///
+/// 
 pub unsafe fn set_default_wallet_file(folder: String) -> Result<()> {
     unsafe {
         DEFAULT_WALLET_FILE = Some(folder);
@@ -143,12 +143,12 @@ pub unsafe fn set_default_wallet_file(folder: String) -> Result<()> {
 /// is called without a wallet file name, this name
 /// will be used.  Please note that this name
 /// will be suffixed with `.wallet` suffix.
-///
+/// 
 /// This function should be called before using any
 /// other wallet SDK functions.
-///
+/// 
 /// @param {String} folder - the name to the wallet file or key.
-///
+/// 
 /// @category Wallet API
 #[wasm_bindgen(js_name = setDefaultWalletFile)]
 pub fn js_set_default_wallet_file(folder: String) -> Result<()> {

@@ -41,12 +41,12 @@ use serde::{Deserialize, Serialize};
 
 /// COINBASE_TRANSACTION_INDEX is the index of the coinbase transaction in every block
 pub const COINBASE_TRANSACTION_INDEX: usize = 0;
-/// A 32-byte Kaspa transaction identifier.
+/// A 32-byte DNCoin transaction identifier.
 pub type TransactionId = kaspa_hashes::Hash;
 
 pub type TransactionIndexType = u32;
 
-/// Represents a Kaspa transaction outpoint
+/// Represents a DNCoin transaction outpoint
 #[derive(Eq, Default, Hash, PartialEq, Debug, Copy, Clone, Serialize, Deserialize, BorshSerialize, BorshDeserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TransactionOutpoint {
@@ -100,7 +100,7 @@ impl ComputeCommit {
         !Self::version_expects_compute_budget_field(version)
     }
 
-    /// Returns the total script units this input mass allows the engine to consume, including a free per-input budget.
+/// Returns the total script units this input mass allows the engine to consume, including a free per-input budget.
     pub fn allowed_script_units(self) -> ScriptUnits {
         let script_units = ScriptUnits::from(self);
         script_units.saturating_add(free_script_units_per_input())
@@ -128,7 +128,7 @@ impl From<ComputeCommit> for ScriptUnits {
     }
 }
 
-/// Represents a Kaspa transaction input
+/// Represents a DNCoin transaction input
 #[derive(Clone, PartialEq, Eq, BorshSerialize, BorshDeserialize)]
 pub struct TransactionInput {
     pub previous_outpoint: TransactionOutpoint,
@@ -173,7 +173,7 @@ impl core::fmt::Debug for TransactionInput {
     }
 }
 
-/// Represents a Kaspad transaction output
+/// Represents a DNCoind transaction output
 #[derive(Debug, Clone, PartialEq, Eq, BorshSerialize, BorshDeserialize)]
 pub struct TransactionOutput {
     pub value: u64,
@@ -196,10 +196,10 @@ impl TransactionOutput {
 #[serde(rename_all = "camelCase")]
 pub struct CovenantBinding {
     pub authorizing_input: u16,
-    /// Identifier of the covenant this output belongs to.
-    ///
-    /// Genesis covenant ids are computed by
-    /// [`covenant_id()`](fn@crate::hashing::covenant_id::covenant_id).
+/// Identifier of the covenant this output belongs to.
+/// ///
+/// Genesis covenant ids are computed by
+/// [`covenant_id()`](fn@crate::hashing::covenant_id::covenant_id).
     pub covenant_id: Hash,
 }
 
@@ -211,7 +211,7 @@ impl CovenantBinding {
 }
 
 /// A genesis covenant group for bulk covenant binding population.
-///
+/// 
 /// All listed outputs are bound to the same covenant id, derived from the
 /// authorizing input outpoint and this exact ordered output list.
 #[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq, BorshSerialize, BorshDeserialize)]
@@ -304,7 +304,7 @@ impl BorshSerialize for TransactionMass {
     }
 }
 
-/// Represents a Kaspa transaction
+/// Represents a DNCoin transaction
 #[derive(Debug, Clone, PartialEq, Eq, Default, BorshSerialize, BorshDeserialize)]
 pub struct Transaction {
     pub version: u16,
@@ -315,7 +315,7 @@ pub struct Transaction {
     pub gas: u64,
     pub payload: Vec<u8>,
 
-    /// Holds a commitment to the storage mass (KIP-0009)
+/// Holds a commitment to the storage mass (KIP-0009)
     storage_mass: TransactionMass,
 
     // A field that is used to cache the transaction ID.
@@ -376,17 +376,17 @@ impl Transaction {
         }
     }
 
-    /// Populates genesis covenant bindings for multiple output groups.
-    ///
-    /// For each group, this computes `covenant_id(authorizing_input.outpoint, group.outputs)`
-    /// and sets that binding on all listed outputs.
-    ///
-    /// Validation is performed for all groups before mutating the transaction:
-    /// - authorizing input index must exist
-    /// - output indices must exist
-    /// - outputs in each group must be strictly increasing
-    /// - outputs across groups must be disjoint
-    /// - targeted outputs must not already contain a covenant binding
+/// Populates genesis covenant bindings for multiple output groups.
+/// ///
+/// For each group, this computes `covenant_id(authorizing_input.outpoint, group.outputs)`
+/// and sets that binding on all listed outputs.
+/// ///
+/// Validation is performed for all groups before mutating the transaction:
+/// - authorizing input index must exist
+/// - output indices must exist
+/// - outputs in each group must be strictly increasing
+/// - outputs across groups must be disjoint
+/// - targeted outputs must not already contain a covenant binding
     pub fn populate_genesis_covenants(&mut self, groups: &[GenesisCovenantGroup]) -> Result<(), PopulateGenesisCovenantsError> {
         let mut seen_outs = vec![false; self.outputs.len()];
 
@@ -442,49 +442,49 @@ impl Transaction {
 }
 
 impl Transaction {
-    /// Determines whether or not a transaction is a coinbase transaction. A coinbase
-    /// transaction is a special transaction created by miners that distributes fees and block subsidy
-    /// to the previous blocks' miners, and specifies the script_pub_key that will be used to pay the current
-    /// miner in future blocks.
+/// Determines whether or not a transaction is a coinbase transaction. A coinbase
+/// transaction is a special transaction created by miners that distributes fees and block subsidy
+/// to the previous blocks' miners, and specifies the script_pub_key that will be used to pay the current
+/// miner in future blocks.
     pub fn is_coinbase(&self) -> bool {
         self.subnetwork_id == subnets::SUBNETWORK_ID_COINBASE
     }
 
-    /// Recompute and finalize the tx id based on updated tx fields
+/// Recompute and finalize the tx id based on updated tx fields
     pub fn finalize(&mut self) {
         self.id = hashing::tx::id(self);
     }
 
-    /// Returns the transaction ID
+/// Returns the transaction ID
     pub fn id(&self) -> TransactionId {
         self.id
     }
 
-    /// Set the storage mass commitment field of this transaction. This field has been activated on mainnet as part
-    /// of the Crescendo hardfork. The field has no effect on tx ID so no need to finalize following this call.
+/// Set the storage mass commitment field of this transaction. This field has been activated on mainnet as part
+/// of the Crescendo hardfork. The field has no effect on tx ID so no need to finalize following this call.
     #[deprecated = "This function is deprecated to avoid ambiguity with compute mass and transient mass. Use `self.set_storage_mass(mass)` instead."]
     pub fn set_mass(&self, mass: u64) {
         self.set_storage_mass(mass);
     }
 
-    /// Set the storage mass commitment field of this transaction. This field has been activated on mainnet as part
-    /// of the Crescendo hardfork. The field has no effect on tx ID so no need to finalize following this call.
+/// Set the storage mass commitment field of this transaction. This field has been activated on mainnet as part
+/// of the Crescendo hardfork. The field has no effect on tx ID so no need to finalize following this call.
     pub fn set_storage_mass(&self, mass: u64) {
         self.storage_mass.0.write(mass)
     }
 
-    /// Read the storage mass commitment
+/// Read the storage mass commitment
     #[deprecated = "This function is deprecated to avoid ambiguity with compute mass and transient mass. Use `self.storage_mass()` instead."]
     pub fn mass(&self) -> u64 {
         self.storage_mass()
     }
 
-    /// Read the storage mass commitment
+/// Read the storage mass commitment
     pub fn storage_mass(&self) -> u64 {
         self.storage_mass.0.read()
     }
 
-    /// Set the storage mass commitment of the passed transaction
+/// Set the storage mass commitment of the passed transaction
     pub fn with_storage_mass(self, mass: u64) -> Self {
         self.set_storage_mass(mass);
         self
@@ -517,10 +517,10 @@ impl MemSizeEstimator for Transaction {
 pub trait VerifiableTransaction {
     fn tx(&self) -> &Transaction;
 
-    /// Returns the `i`'th populated input
+/// Returns the `i`'th populated input
     fn populated_input(&self, index: usize) -> (&TransactionInput, &UtxoEntry);
 
-    /// Returns an iterator over populated `(input, entry)` pairs
+/// Returns an iterator over populated `(input, entry)` pairs
     fn populated_inputs(&self) -> PopulatedInputIterator<'_, Self>
     where
         Self: Sized,
@@ -656,13 +656,13 @@ impl AsRef<Transaction> for Transaction {
 /// with partially filled UTXO entry data and optional fee and mass
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MutableTransaction<T: AsRef<Transaction> = alloc::sync::Arc<Transaction>> {
-    /// The inner transaction
+/// The inner transaction
     pub tx: T,
-    /// Partially filled UTXO entry data
+/// Partially filled UTXO entry data
     pub entries: Vec<Option<UtxoEntry>>,
-    /// Populated fee
+/// Populated fee
     pub calculated_fee: Option<u64>,
-    /// Populated non-contextual masses (does not include the storage mass)
+/// Populated non-contextual masses (does not include the storage mass)
     pub calculated_non_contextual_masses: Option<NonContextualMasses>,
 }
 
@@ -681,8 +681,8 @@ impl<T: AsRef<Transaction>> MutableTransaction<T> {
         Self { tx, entries: entries.into_iter().map(Some).collect(), calculated_fee: None, calculated_non_contextual_masses: None }
     }
 
-    /// Returns the tx wrapped as a [`VerifiableTransaction`]. Note that this function
-    /// must be called only once all UTXO entries are populated, otherwise it panics.
+/// Returns the tx wrapped as a [`VerifiableTransaction`]. Note that this function
+/// must be called only once all UTXO entries are populated, otherwise it panics.
     pub fn as_verifiable(&self) -> impl VerifiableTransaction + '_ {
         assert!(self.is_verifiable());
         MutableTransactionVerifiableWrapper { inner: self }
@@ -711,12 +711,12 @@ impl<T: AsRef<Transaction>> MutableTransaction<T> {
         }
     }
 
-    /// Returns the calculated feerate. The feerate is calculated as the amount of fee this
-    /// transactions pays per gram of the aggregated contextual mass (max over compute, transient
-    /// and storage masses). The function returns a value when calculated fee and calculated masses
-    /// exist, otherwise `None` is returned.
-    ///
-    /// Relies on floating-point ceiling math from the standard library.
+/// Returns the calculated feerate. The feerate is calculated as the amount of fee this
+/// transactions pays per gram of the aggregated contextual mass (max over compute, transient
+/// and storage masses). The function returns a value when calculated fee and calculated masses
+/// exist, otherwise `None` is returned.
+/// ///
+/// Relies on floating-point ceiling math from the standard library.
     #[cfg(feature = "std")]
     pub fn calculated_feerate(&self, cofactors: &MassCofactors) -> Option<f64> {
         self.calculated_non_contextual_masses
@@ -726,9 +726,9 @@ impl<T: AsRef<Transaction>> MutableTransaction<T> {
             .and_then(|max_mass| self.calculated_fee.map(|fee| fee as f64 / max_mass as f64))
     }
 
-    /// A function for estimating the amount of memory bytes used by this transaction (dedicated to mempool usage).
-    /// We need consistency between estimation calls so only this function should be used for this purpose since
-    /// `estimate_mem_bytes` is sensitive to pointer wrappers such as Arc
+/// A function for estimating the amount of memory bytes used by this transaction (dedicated to mempool usage).
+/// We need consistency between estimation calls so only this function should be used for this purpose since
+/// `estimate_mem_bytes` is sensitive to pointer wrappers such as Arc
     #[cfg(feature = "mem_size")]
     pub fn mempool_estimated_bytes(&self) -> usize {
         self.estimate_mem_bytes()
@@ -1262,7 +1262,7 @@ version = 1
     // use wasm_bindgen_test::wasm_bindgen_test;
     // #[wasm_bindgen_test]
     // pub fn test_wasm_serde_spk_constructor() {
-    //     let str = "kaspa:qpauqsvk7yf9unexwmxsnmg547mhyga37csh0kj53q6xxgl24ydxjsgzthw5j";
+    //     let str = "dnc:qpauqsvk7yf9unexwmxsnmg547mhyga37csh0kj53q6xxgl24ydxjsgzthw5j";
     //     let a = Address::constructor(str);
     //     let value = to_value(&a).unwrap();
     //
@@ -1273,7 +1273,7 @@ version = 1
     //
     // #[wasm_bindgen_test]
     // pub fn test_wasm_js_serde_spk_object() {
-    //     let expected = Address::constructor("kaspa:qpauqsvk7yf9unexwmxsnmg547mhyga37csh0kj53q6xxgl24ydxjsgzthw5j");
+    //     let expected = Address::constructor("dnc:qpauqsvk7yf9unexwmxsnmg547mhyga37csh0kj53q6xxgl24ydxjsgzthw5j");
     //
     //     use web_sys::console;
     //     console::log_4(&"address: ".into(), &expected.version().into(), &expected.prefix().into(), &expected.payload().into());
@@ -1294,7 +1294,7 @@ version = 1
     // pub fn test_wasm_serde_spk_object() {
     //     use wasm_bindgen::convert::IntoWasmAbi;
     //
-    //     let expected = Address::constructor("kaspa:qpauqsvk7yf9unexwmxsnmg547mhyga37csh0kj53q6xxgl24ydxjsgzthw5j");
+    //     let expected = Address::constructor("dnc:qpauqsvk7yf9unexwmxsnmg547mhyga37csh0kj53q6xxgl24ydxjsgzthw5j");
     //     let wasm_js_value: JsValue = expected.clone().into_abi().into();
     //
     //     // use web_sys::console;

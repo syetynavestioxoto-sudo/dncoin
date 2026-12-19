@@ -25,14 +25,14 @@ use super::frontier::Frontier;
 use super::frontier::feerate_key::FeerateTransactionKey;
 
 /// Pool of transactions to be included in a block template
-///
+/// 
 /// ### Rust rewrite notes
-///
+/// 
 /// The main design decision is to have [MempoolTransaction]s owned by [all_transactions]
 /// without any other external reference so no smart pointer is needed.
-///
+/// 
 /// This has following consequences:
-///
+/// 
 /// - highPriorityTransactions is dropped in favour of an in-place filtered iterator.
 /// - MempoolTransaction.parentTransactionsInPool is moved here and replaced by a map from
 ///   an id to a set of parent transaction ids introducing an indirection stage when
@@ -46,33 +46,33 @@ use super::frontier::feerate_key::FeerateTransactionKey;
 ///   prove to be sub-optimal, in which case an index should be implemented, probably
 ///   requiring smart pointers eventually or an indirection stage too.
 pub(crate) struct TransactionsPool {
-    /// Mempool config
+/// Mempool config
     config: Arc<Config>,
 
-    /// Store of transactions.
-    /// Any mutable access to this map should be carefully reviewed for consistency with all other collections
-    /// and fields of this struct. In particular, `estimated_size` must reflect the exact sum of estimated size
-    /// for all current transactions in this collection.
+/// Store of transactions.
+/// Any mutable access to this map should be carefully reviewed for consistency with all other collections
+/// and fields of this struct. In particular, `estimated_size` must reflect the exact sum of estimated size
+/// for all current transactions in this collection.
     all_transactions: MempoolTransactionCollection,
 
-    /// Transactions dependencies formed by inputs present in pool - ancestor relations.
+/// Transactions dependencies formed by inputs present in pool - ancestor relations.
     parent_transactions: TransactionsEdges,
 
-    /// Transactions dependencies formed by outputs present in pool - successor relations.
+/// Transactions dependencies formed by outputs present in pool - successor relations.
     chained_transactions: TransactionsEdges,
 
-    /// Transactions with no parents in the mempool -- ready to be inserted into a block template
+/// Transactions with no parents in the mempool -- ready to be inserted into a block template
     ready_transactions: Frontier,
 
     last_expire_scan_daa_score: u64,
 
-    /// last expire scan time in milliseconds
+/// last expire scan time in milliseconds
     last_expire_scan_time: u64,
 
-    /// Sum of estimated size for all transactions currently held in `all_transactions`
+/// Sum of estimated size for all transactions currently held in `all_transactions`
     estimated_size: usize,
 
-    /// Index of outpoints spent by mempool transactions
+/// Index of outpoints spent by mempool transactions
     spenders: MempoolOutpointSpenders,
 }
 
@@ -92,7 +92,7 @@ impl TransactionsPool {
         }
     }
 
-    /// Add a mutable transaction to the pool
+/// Add a mutable transaction to the pool
     pub(crate) fn add_transaction(
         &mut self,
         transaction: MutableTransaction,
@@ -106,7 +106,7 @@ impl TransactionsPool {
         Ok(self.get(&id).unwrap())
     }
 
-    /// Add a mempool transaction to the pool
+/// Add a mempool transaction to the pool
     pub(crate) fn add_mempool_transaction(&mut self, transaction: MempoolTransaction, transaction_size: usize) -> RuleResult<()> {
         let id = transaction.id();
 
@@ -135,7 +135,7 @@ impl TransactionsPool {
         Ok(())
     }
 
-    /// Fully removes the transaction from all relational sets and the outpoint owner index
+/// Fully removes the transaction from all relational sets and the outpoint owner index
     pub(crate) fn remove_transaction(&mut self, transaction_id: &TransactionId) -> RuleResult<MempoolTransaction> {
         // Remove all bijective parent/chained relations
         if let Some(parents) = self.parent_transactions.get(transaction_id) {
@@ -206,25 +206,25 @@ impl TransactionsPool {
         self.ready_transactions.total_mass()
     }
 
-    /// Dynamically builds a transaction selector based on the specific state of the ready transactions frontier
+/// Dynamically builds a transaction selector based on the specific state of the ready transactions frontier
     pub(crate) fn build_selector(&self) -> Box<dyn TemplateTransactionSelector> {
         self.ready_transactions
             // The reference mass used by the selector policy is the normalized block mass limit.
             .build_selector(&Policy::new(self.config.mempool_mass_cofactors.reference, self.config.block_lane_limits))
     }
 
-    /// Builds a feerate estimator based on internal state of the ready transactions frontier
+/// Builds a feerate estimator based on internal state of the ready transactions frontier
     pub(crate) fn build_feerate_estimator(&self, args: FeerateEstimatorArgs) -> FeerateEstimator {
         self.ready_transactions.build_feerate_estimator(args)
     }
 
-    /// Returns the exceeding low-priority transactions having the lowest fee rates in order
-    /// to make room for `transaction`. The returned transactions
-    /// are guaranteed to be unchained (no successor in mempool) and to not be parent of
-    /// `transaction`.
-    ///
-    /// An error is returned if the mempool is filled with high priority transactions, or
-    /// there are not enough lower feerate transactions that can be removed to accommodate `transaction`
+/// Returns the exceeding low-priority transactions having the lowest fee rates in order
+/// to make room for `transaction`. The returned transactions
+/// are guaranteed to be unchained (no successor in mempool) and to not be parent of
+/// `transaction`.
+/// ///
+/// An error is returned if the mempool is filled with high priority transactions, or
+/// there are not enough lower feerate transactions that can be removed to accommodate `transaction`
     pub(crate) fn limit_transaction_count(
         &self,
         transaction: &MutableTransaction,
@@ -306,12 +306,12 @@ impl TransactionsPool {
         self.spenders.get_outpoint_owner_id(outpoint)
     }
 
-    /// Make sure no other transaction in the mempool is already spending an output which one of this transaction inputs spends
+/// Make sure no other transaction in the mempool is already spending an output which one of this transaction inputs spends
     pub(crate) fn check_double_spends(&self, transaction: &MutableTransaction) -> RuleResult<()> {
         self.spenders.check_double_spends(transaction)
     }
 
-    /// Returns the first double spend of every transaction in the mempool double spending on `transaction`
+/// Returns the first double spend of every transaction in the mempool double spending on `transaction`
     pub(crate) fn get_double_spend_transaction_ids(&self, transaction: &MutableTransaction) -> Vec<DoubleSpend> {
         self.spenders.get_double_spend_transaction_ids(transaction)
     }

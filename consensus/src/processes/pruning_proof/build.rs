@@ -49,7 +49,7 @@ struct LevelProofContext {
 }
 
 /// A relations-store reader restricted to the future of a fixed root block (including the root).
-///
+/// 
 /// Only parents and children that lie within the root’s future are exposed.
 /// This provides a consistent, root-relative view of relations when operating on
 /// proofs or subgraphs confined to that region of the DAG.
@@ -93,7 +93,7 @@ impl<T: RelationsStoreReader, U: ReachabilityService> RelationsStoreReader for F
 }
 
 /// Utility for creating retry-indexed temporary ghostdag stores.
-///
+/// 
 /// Each call to `new_store` returns a fresh temporary `DbGhostdagStore` for the
 /// given level, using an incrementing retry index to avoid namespace collisions.
 /// This is used when multiple ghostdag attempts may be required for the same level.
@@ -109,7 +109,7 @@ impl GhostdagStoreFactory {
         Self { db, cache_policy, level, retries: 0 }
     }
 
-    /// Creates a fresh temporary ghostdag store for the next retry attempt
+/// Creates a fresh temporary ghostdag store for the next retry attempt
     fn new_store(&mut self) -> Arc<DbGhostdagStore> {
         self.retries += 1;
         Arc::new(DbGhostdagStore::new_temp(self.db.clone(), self.level, self.cache_policy, self.cache_policy, self.retries - 1))
@@ -142,10 +142,10 @@ impl ReachabilityStoreFactory {
 }
 
 impl PruningProofManager {
-    /// Builds a pruning-point proof for `pp` by computing per-level MLS proof contexts and
-    /// collecting the headers in `future(root) ∩ past(tip)` for each level.
-    /// Temporary stores are used during construction, and headers are shared (via arcs)
-    /// across levels in the final proof.
+/// Builds a pruning-point proof for `pp` by computing per-level MLS proof contexts and
+/// collecting the headers in `future(root) ∩ past(tip)` for each level.
+/// Temporary stores are used during construction, and headers are shared (via arcs)
+/// across levels in the final proof.
     pub(crate) fn build_pruning_point_proof(&self, pp: Hash) -> PruningPointProof {
         let descriptor = self.pruning_point_store.read().pruning_proof_descriptor().optional().unwrap();
         if let Some(descriptor) = descriptor.as_ref() {
@@ -174,10 +174,10 @@ impl PruningProofManager {
         proof
     }
 
-    /// Reconstructs the pruning proof described by `descriptor` by loading headers from storage
-    /// and collecting, per level, the blocks in `future(root) ∩ past(tip)`.
-    ///
-    /// Uses a local header-arc cache to deduplicate headers shared across levels.
+/// Reconstructs the pruning proof described by `descriptor` by loading headers from storage
+/// and collecting, per level, the blocks in `future(root) ∩ past(tip)`.
+/// ///
+/// Uses a local header-arc cache to deduplicate headers shared across levels.
     fn proof_from_descriptor(&self, descriptor: &PruningProofDescriptor) -> PruningPointProof {
         // The pruning proof can contain many duplicate headers (across levels), so we use a local cache in order
         // to make sure we hold a single Arc per header
@@ -253,8 +253,8 @@ impl PruningProofManager {
             .collect()
     }
 
-    /// Computes level-proof contexts for all levels, processing levels from high to low to satisfy
-    /// MLS inter-level constraints, and aggregates the results into a pruning-proof descriptor.
+/// Computes level-proof contexts for all levels, processing levels from high to low to satisfy
+/// MLS inter-level constraints, and aggregates the results into a pruning-proof descriptor.
     fn calc_new_proof(&self, pp: Hash, prev_descriptor: Option<&PruningProofDescriptor>) -> PruningProofDescriptor {
         let (_db_lifetime, temp_db) = kaspa_database::create_temp_db!(ConnBuilder::default().with_files_limit(10));
         let pp_header = self.headers_store.get_header_with_block_level(pp).unwrap();
@@ -293,27 +293,27 @@ impl PruningProofManager {
         PruningProofDescriptor::new(pp, tips, roots, counts)
     }
 
-    /// Computes a level-proof context by incrementally expanding the level relations subgraph and
-    /// periodically attempting to anchor a proof between a candidate `root` and the selected `tip`.
-    ///
-    /// High-level flow:
-    /// 1. Determine the selected `tip` at `level` (either the pruning point itself, or its approximate
-    ///    selected parent at that level).
-    /// 2. Traverse *backward* from the selected `tip` while populating a temporary relations store.
-    ///    Traversal is performed in reverse-topological order so that all derived data
-    ///    (e.g. future-size tracking, ghostdag inputs) is observed consistently.
-    /// 3. Whenever the current block is a viable root candidate (sufficient base-level depth,
-    ///    sufficient future size, and inclusion constraints), populate a temporary ghostdag store
-    ///    for the region `future(root) ∩ past(tip)` and test whether it satisfies the
-    ///    proof-level requirements.
-    /// 4. If a candidate fails due to insufficient realized blue depth (due to reds),
-    ///    increase the future-size threshold and continue searching further into the past.
-    ///
-    /// If `required_block` is provided, the chosen root must lie in its past.
-    /// Typically, this block is the one at depth `M` from the *next* level, as mandated by the
-    /// MLS (mining-in-log-space) protocol. Since level proofs are computed from higher levels
-    /// to lower ones, the caller already has this block available and supplies it here to
-    /// constrain root selection and ensure inter-level consistency.
+/// Computes a level-proof context by incrementally expanding the level relations subgraph and
+/// periodically attempting to anchor a proof between a candidate `root` and the selected `tip`.
+/// ///
+/// High-level flow:
+/// 1. Determine the selected `tip` at `level` (either the pruning point itself, or its approximate
+///    selected parent at that level).
+/// 2. Traverse *backward* from the selected `tip` while populating a temporary relations store.
+///    Traversal is performed in reverse-topological order so that all derived data
+///    (e.g. future-size tracking, ghostdag inputs) is observed consistently.
+/// 3. Whenever the current block is a viable root candidate (sufficient base-level depth,
+///    sufficient future size, and inclusion constraints), populate a temporary ghostdag store
+///    for the region `future(root) ∩ past(tip)` and test whether it satisfies the
+///    proof-level requirements.
+/// 4. If a candidate fails due to insufficient realized blue depth (due to reds),
+///    increase the future-size threshold and continue searching further into the past.
+/// ///
+/// If `required_block` is provided, the chosen root must lie in its past.
+/// Typically, this block is the one at depth `M` from the *next* level, as mandated by the
+/// MLS (mining-in-log-space) protocol. Since level proofs are computed from higher levels
+/// to lower ones, the caller already has this block available and supplies it here to
+/// constrain root selection and ensure inter-level consistency.
     fn calc_level_proof_context(
         &self,
         pp_header: &HeaderWithBlockLevel,
@@ -497,18 +497,18 @@ impl PruningProofManager {
         panic!("Failed to find sufficient root for level {level} after exhausting all known headers.");
     }
 
-    /// Given a current hash, count the blocks in its future.
-    ///
-    /// The algorithm works as follows:
-    /// 1. Identify the dominant child (the one with the largest future) to minimize traversal,
-    ///    since most of the future is expected to be covered by it.
-    /// 2. Perform a BFS over all other children and their futures, skipping blocks that are
-    ///    already in the future of the dominant child.
-    ///
-    /// This is conceptually similar to mergeset calculation logic
-    /// (effectively a traversal over the reversed mergeset).
-    ///
-    /// Assumes `future_sizes` is populated for all children of `current` (caller is expected to be doing a topological BFS).
+/// Given a current hash, count the blocks in its future.
+/// ///
+/// The algorithm works as follows:
+/// 1. Identify the dominant child (the one with the largest future) to minimize traversal,
+///    since most of the future is expected to be covered by it.
+/// 2. Perform a BFS over all other children and their futures, skipping blocks that are
+///    already in the future of the dominant child.
+/// ///
+/// This is conceptually similar to mergeset calculation logic
+/// (effectively a traversal over the reversed mergeset).
+/// ///
+/// Assumes `future_sizes` is populated for all children of `current` (caller is expected to be doing a topological BFS).
     fn count_future_size(&self, relations: &DbRelationsStore, current: Hash, future_sizes: &BlockHashMap<u64>) -> u64 {
         // Seed the BFS queue with all children of the current hash
         let mut queue: VecDeque<_> = relations.get_children(current).unwrap().read().iter().copied().collect();
@@ -554,10 +554,10 @@ impl PruningProofManager {
         count
     }
 
-    /// Forward-traverses from `root` toward `tip`, and inserts ghostdag data for each visited block.
-    ///
-    /// Traversal is restricted to `future(root) ∩ past(tip)` (i.e., blocks in the antipast of `tip` are ignored).
-    /// Returns `true` iff `required_block` was encountered during traversal.
+/// Forward-traverses from `root` toward `tip`, and inserts ghostdag data for each visited block.
+/// ///
+/// Traversal is restricted to `future(root) ∩ past(tip)` (i.e., blocks in the antipast of `tip` are ignored).
+/// Returns `true` iff `required_block` was encountered during traversal.
     fn populate_level_proof_ghostdag_data(
         &self,
         relations_store: &DbRelationsStore,
@@ -658,13 +658,13 @@ impl PruningProofManager {
         (ghostdag_store, has_required_block, count)
     }
 
-    /// Returns the header's parents at `level` that are reachable according to the reachability service,
-    /// i.e., parents for which reachability data exists in the database.
-    ///
-    /// This function enforces the reachability / storage invariants described in the
-    /// [crate-level documentation](crate): only parents with reachability data are returned.
-    /// By convention, the returned hashes are therefore also guaranteed to have a header
-    /// entry in the database.
+/// Returns the header's parents at `level` that are reachable according to the reachability service,
+/// i.e., parents for which reachability data exists in the database.
+/// ///
+/// This function enforces the reachability / storage invariants described in the
+/// [crate-level documentation](crate): only parents with reachability data are returned.
+/// By convention, the returned hashes are therefore also guaranteed to have a header
+/// entry in the database.
     fn reachable_parents_at_level<'a>(&'a self, level: u8, header: &'a Header) -> impl Iterator<Item = Hash> + 'a {
         // `parents_at_level` may include candidates that are not currently in the database.
         // This is fine here: we only need *some* sufficiently-deep reachable root for a proof at this level,

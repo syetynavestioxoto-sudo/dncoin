@@ -63,8 +63,8 @@ impl BlockWindowCacheStore {
 
 /// Reader API for `BlockWindowCacheStore`.
 pub trait BlockWindowCacheReader {
-    /// Get the cache entry to this hash conditioned that *it matches the provided origin*.
-    /// We demand the origin to be provided in order to prevent reader errors.
+/// Get the cache entry to this hash conditioned that *it matches the provided origin*.
+/// We demand the origin to be provided in order to prevent reader errors.
     fn get(&self, hash: &Hash) -> Option<Arc<BlockWindowHeap>>;
 }
 

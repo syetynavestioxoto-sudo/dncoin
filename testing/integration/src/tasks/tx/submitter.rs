@@ -15,7 +15,7 @@ use tokio::{task::JoinHandle, time::sleep};
 pub type IndexedTransaction = (usize, Arc<Transaction>);
 
 /// Transaction submitter
-///
+/// 
 /// Pay close attention to the submission dynamic and its effect on orphans. The safe configuration is
 /// a single worker and disallowing orphans. If multiple workers are configured, `allow_orphan` should
 /// be set to true unless some special test use case (like fully independent txs) is requiring to

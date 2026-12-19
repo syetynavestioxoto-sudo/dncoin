@@ -15,15 +15,15 @@ use tokio::task::JoinHandle;
 /// Arguments for configuring a [`DaemonTask`]
 #[derive(Parser, Debug)]
 pub struct DaemonArgs {
-    /// Port of gRPC server
+/// Port of gRPC server
     #[arg(long)]
     pub rpc: u16,
 
-    /// Port of P2P server
+/// Port of P2P server
     #[arg(long)]
     pub p2p: u16,
 
-    /// Preallocated UTXOs private key
+/// Preallocated UTXOs private key
     #[arg(long, name = "private-key")]
     pub private_key: String,
 

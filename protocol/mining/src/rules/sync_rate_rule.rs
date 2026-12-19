@@ -39,9 +39,9 @@ impl SyncRateRule {
         }
     }
 
-    /// Adds current observation of received and expected blocks to the sample window, and removes
-    /// old samples. Returns true if there are enough samples in the window to start triggering the
-    /// sync rate rule.
+/// Adds current observation of received and expected blocks to the sample window, and removes
+/// old samples. Returns true if there are enough samples in the window to start triggering the
+/// sync rate rule.
     fn update_sync_rate_window(&self, received_blocks: u64, expected_blocks: u64) -> bool {
         self.total_received_blocks.fetch_add(received_blocks, Ordering::SeqCst);
         self.total_expected_blocks.fetch_add(expected_blocks, Ordering::SeqCst);
@@ -65,7 +65,7 @@ impl SyncRateRule {
 /// Allow mining even if the node is "not nearly synced" if the sync rate is below threshold
 /// and the finality point is recent. This is to prevent the network from undermining and to allow
 /// the network to automatically recover from any short-term mining halt.
-///
+/// 
 /// Trigger: Sync rate is below threshold and finality point is recent
 /// Recovery: Sync rate is back above threshold
 impl MiningRule for SyncRateRule {

@@ -17,19 +17,19 @@ use crate::{
     model::{UtxoChanges, UtxoSetByScriptPublicKey},
 };
 
-///Utxoindex API targeted at retrieval calls.
+/// txoindex API targeted at retrieval calls.
 pub trait UtxoIndexApi: Send + Sync + Debug {
-    /// Retrieve circulating supply from the utxoindex db.
-    ///
-    /// Note: Use a read lock when accessing this method
+/// Retrieve circulating supply from the utxoindex db.
+/// ///
+/// Note: Use a read lock when accessing this method
     fn get_circulating_supply(&self) -> StoreResult<u64>;
 
-    /// Retrieve utxos by script public keys supply from the utxoindex db.
-    ///
-    /// Note: Use a read lock when accessing this method
+/// Retrieve utxos by script public keys supply from the utxoindex db.
+/// ///
+/// Note: Use a read lock when accessing this method
     fn get_utxos_by_script_public_keys(&self, script_public_keys: ScriptPublicKeys) -> StoreResult<UtxoSetByScriptPublicKey>;
 
-    /// Retrieve ordered UTXOs for multiple script public keys with cursor pagination.
+/// Retrieve ordered UTXOs for multiple script public keys with cursor pagination.
     fn get_utxos_from_script_public_keys_by_daa_score_page(
         &self,
         script_public_keys: Vec<ScriptPublicKey>,
@@ -38,10 +38,10 @@ pub trait UtxoIndexApi: Send + Sync + Debug {
         limit: Option<usize>,
     ) -> UtxoIndexResult<OrderedUtxoEntriesPage>;
 
-    /// Retrieve ordered UTXOs for multiple covenant ids with cursor pagination. Ids are traversed
-    /// in ascending covenant id order regardless of request order; an empty script public key list
-    /// includes rows of every script public key; amount and is_coinbase are resolved from the
-    /// script public key store. A cursor resumes at its covenant id, skipping ids that sort before it.
+/// Retrieve ordered UTXOs for multiple covenant ids with cursor pagination. Ids are traversed
+/// in ascending covenant id order regardless of request order; an empty script public key list
+/// includes rows of every script public key; amount and is_coinbase are resolved from the
+/// script public key store. A cursor resumes at its covenant id, skipping ids that sort before it.
     fn get_utxos_by_covenant_ids_page(
         &self,
         covenant_ids: Vec<Hash>,
@@ -56,26 +56,26 @@ pub trait UtxoIndexApi: Send + Sync + Debug {
     // This can have a big memory footprint, so it should be used only for tests.
     fn get_all_outpoints(&self) -> StoreResult<HashSet<TransactionOutpoint>>;
 
-    /// Retrieve the stored tips of the utxoindex (used for testing purposes).
-    ///
-    /// Note: Use a read lock when accessing this method
+/// Retrieve the stored tips of the utxoindex (used for testing purposes).
+/// ///
+/// Note: Use a read lock when accessing this method
     fn get_utxo_index_tips(&self) -> StoreResult<Arc<BlockHashSet>>;
 
-    /// Checks if the utxoindex's db is synced with consensus.
-    ///
-    /// Note:
-    /// 1) Use a read lock when accessing this method
-    /// 2) due to potential sync-gaps is_synced is unreliable while consensus is actively resolving virtual states.
+/// Checks if the utxoindex's db is synced with consensus.
+/// ///
+/// Note:
+/// 1) Use a read lock when accessing this method
+/// 2) due to potential sync-gaps is_synced is unreliable while consensus is actively resolving virtual states.
     fn is_synced(&self) -> UtxoIndexResult<bool>;
 
-    /// Update the utxoindex with the given utxo_diff, and tips.
-    ///
-    /// Note: Use a write lock when accessing this method
+/// Update the utxoindex with the given utxo_diff, and tips.
+/// ///
+/// Note: Use a write lock when accessing this method
     fn update(&mut self, utxo_diff: Arc<UtxoDiff>, tips: Arc<Vec<Hash>>) -> UtxoIndexResult<UtxoChanges>;
 
-    /// Resync the utxoindex from the consensus db
-    ///
-    /// Note: Use a write lock when accessing this method
+/// Resync the utxoindex from the consensus db
+/// ///
+/// Note: Use a write lock when accessing this method
     fn resync(&mut self) -> UtxoIndexResult<()>;
 }
 

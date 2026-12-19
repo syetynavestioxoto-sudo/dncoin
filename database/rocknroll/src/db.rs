@@ -69,11 +69,11 @@ pub fn resolve_consensus_db(args: &DbSourceArgs) -> Result<ResolvedConsensusDb> 
 }
 
 /// Opens a RocksDB instance in read-only mode for diagnostics.
-///
+/// 
 /// RocksDB documents read-only opens against a concurrently open read-write DB
 /// as undefined. This diagnostic still uses read-only mode because secondary
 /// opens can stall on large kaspad DBs; live-node scans are therefore best-effort.
-///
+/// 
 /// Custom WAL directories are not wired here, so scan such nodes only after a
 /// clean shutdown if authoritative results are required.
 pub fn open_readonly_db(db_path: PathBuf, files_limit: i32) -> Result<Arc<DB>> {

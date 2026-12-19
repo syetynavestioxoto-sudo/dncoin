@@ -21,7 +21,7 @@ pub trait RelationsStoreReader {
     fn get_children(&self, hash: Hash) -> StoreResult<ReadLock<BlockHashSet>>;
     fn has(&self, hash: Hash) -> Result<bool, StoreError>;
 
-    /// Returns the counts of entries in parents/children stores. To be used for tests only
+/// Returns the counts of entries in parents/children stores. To be used for tests only
     fn counts(&self) -> Result<(usize, usize), StoreError>;
 }
 
@@ -164,18 +164,18 @@ pub struct StagingRelationsStore<'a> {
     // The underlying DB store to commit to
     store: &'a mut DbRelationsStore,
 
-    /// Full entry deletions (including parents and all children)
-    /// Assumed to be final, i.e., no other mutations to this entry
-    /// are expected
+/// Full entry deletions (including parents and all children)
+/// Assumed to be final, i.e., no other mutations to this entry
+/// are expected
     entry_deletions: BlockHashSet,
 
-    /// Full parents list updates (inner set is not a diff but rather a full replacement)
+/// Full parents list updates (inner set is not a diff but rather a full replacement)
     parents_overrides: BlockHashMap<BlockHashes>,
 
-    /// Children insertions (inner set is a diff and reflects the new children to add)
+/// Children insertions (inner set is a diff and reflects the new children to add)
     children_insertions: BlockHashMap<BlockHashSet>,
 
-    /// Children deletions (inner set is a diff and reflects specific children to delete)
+/// Children deletions (inner set is a diff and reflects specific children to delete)
     children_deletions: BlockHashMap<BlockHashSet>,
 }
 

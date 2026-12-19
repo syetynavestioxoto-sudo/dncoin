@@ -44,11 +44,11 @@ pub type ScriptBuilderResult<T> = std::result::Result<T, ScriptBuilderError>;
 /// data pushes which would exceed the maximum allowed script engine limits and
 /// are therefore guaranteed not to execute will not be pushed and will result in
 /// the Script function returning an error.
-///
+/// 
 /// For example, the following would build a 2-of-3 multisig script for usage in
 /// a pay-to-script-hash (although in this situation MultiSigScript() would be a
 /// better choice to generate the script):
-///
+/// 
 /// ```
 /// use kaspa_txscript::opcodes::codes::*;
 /// use kaspa_txscript::script_builder::{ScriptBuilderResult, ScriptBuilder};
@@ -95,9 +95,9 @@ impl ScriptBuilder {
         std::mem::take(&mut self.script)
     }
 
-    /// Pushes the passed opcode to the end of the script. The script will not
-    /// be modified if pushing the opcode would cause the script to exceed the
-    /// maximum allowed script engine size.
+/// Pushes the passed opcode to the end of the script. The script will not
+/// be modified if pushing the opcode would cause the script to exceed the
+/// maximum allowed script engine size.
     pub fn add_op(&mut self, opcode: u8) -> ScriptBuilderResult<&mut Self> {
         // Pushes that would cause the script to exceed the largest allowed
         // script size would result in a non-canonical script.
@@ -122,7 +122,7 @@ impl ScriptBuilder {
         Ok(self)
     }
 
-    /// Returns the number of bytes the canonical encoding of the data will take.
+/// Returns the number of bytes the canonical encoding of the data will take.
     pub fn canonical_data_size(data: &[u8]) -> usize {
         let data_len = data.len();
 
@@ -143,10 +143,10 @@ impl ScriptBuilder {
             }
     }
 
-    /// Internal function that actually pushes the passed data to the
-    /// end of the script. It automatically chooses canonical opcodes depending on
-    /// the length of the data. A zero length buffer will lead to a push of empty
-    /// data onto the stack (OP_0). No data limits are enforced with this function.
+/// Internal function that actually pushes the passed data to the
+/// end of the script. It automatically chooses canonical opcodes depending on
+/// the length of the data. A zero length buffer will lead to a push of empty
+/// data onto the stack (OP_0). No data limits are enforced with this function.
     fn add_raw_data(&mut self, data: &[u8]) -> &mut Self {
         match data {
             [OP_1_NEGATE_VAL] => {
@@ -165,13 +165,13 @@ impl ScriptBuilder {
         }
     }
 
-    /// This function should not typically be used by ordinary users as it does not
-    /// include the checks which prevent data pushes larger than the maximum allowed
-    /// sizes which leads to scripts that can't be executed. This is provided for
-    /// testing purposes such as tests where sizes are intentionally made larger
-    /// than allowed.
-    ///
-    /// Use add_data instead.
+/// This function should not typically be used by ordinary users as it does not
+/// include the checks which prevent data pushes larger than the maximum allowed
+/// sizes which leads to scripts that can't be executed. This is provided for
+/// testing purposes such as tests where sizes are intentionally made larger
+/// than allowed.
+/// ///
+/// Use add_data instead.
     #[cfg(test)]
     pub fn add_data_unchecked(&mut self, data: &[u8]) -> &mut Self {
         self.add_raw_data(data)
@@ -196,35 +196,35 @@ impl ScriptBuilder {
         Ok(())
     }
 
-    /// AddData pushes the passed data to the end of the script. It automatically
-    /// chooses canonical opcodes depending on the length of the data.
-    ///
-    /// A zero length buffer will lead to a push of empty data onto the stack (Op0 = OpFalse)
-    /// and any push of data greater than the maximum script element size will not modify
-    /// the script since that is not allowed by the script engine.
-    ///
-    /// Also, the script will not be modified if pushing the data would cause the script to
-    /// exceed the maximum allowed script engine size.
+/// AddData pushes the passed data to the end of the script. It automatically
+/// chooses canonical opcodes depending on the length of the data.
+/// ///
+/// A zero length buffer will lead to a push of empty data onto the stack (Op0 = OpFalse)
+/// and any push of data greater than the maximum script element size will not modify
+/// the script since that is not allowed by the script engine.
+/// ///
+/// Also, the script will not be modified if pushing the data would cause the script to
+/// exceed the maximum allowed script engine size.
     pub fn add_data(&mut self, data: &[u8]) -> ScriptBuilderResult<&mut Self> {
         self.validate_data_push(data, Self::canonical_data_size(data))?;
 
         Ok(self.add_raw_data(data))
     }
 
-    /// Adds `data` using an explicit push-data opcode chosen only by payload size.
-    ///
-    /// Unlike `add_data()`, this method does not canonicalize single-byte small
-    /// integers into `Op1Negate` or `Op1..Op16`.
-    ///
-    /// Empty data is encoded as `Op0`, and all other values are emitted using
-    /// one of the push-data forms (`OpDataN`, `OpPushData1`, `OpPushData2`, or
-    /// `OpPushData4`) according to the length of `data`.
+/// Adds `data` using an explicit push-data opcode chosen only by payload size.
+/// ///
+/// Unlike `add_data()`, this method does not canonicalize single-byte small
+/// integers into `Op1Negate` or `Op1..Op16`.
+/// ///
+/// Empty data is encoded as `Op0`, and all other values are emitted using
+/// one of the push-data forms (`OpDataN`, `OpPushData1`, `OpPushData2`, or
+/// `OpPushData4`) according to the length of `data`.
     pub fn add_data_with_push_opcode(&mut self, data: &[u8]) -> ScriptBuilderResult<&mut Self> {
         self.validate_data_push(data, Self::explicit_push_encoded_size(data.len()))?;
         Ok(self.add_raw_data_with_data_opcode(data))
     }
 
-    /// Returns the number of bytes emitted by the explicit push-data encoding.
+/// Returns the number of bytes emitted by the explicit push-data encoding.
     fn explicit_push_encoded_size(data_len: usize) -> usize {
         data_len
             + if data_len <= OP_DATA_MAX_VAL as usize {
@@ -238,12 +238,12 @@ impl ScriptBuilder {
             }
     }
 
-    /// Adds `data` using an explicit push-data opcode chosen only by payload size.
-    ///
-    /// It's an internal function that is used by `add_raw_data` if we can't apply
-    /// small integer optimization, or by `add_data_with_push_opcode`, when the
-    /// caller is not interested in small integer optimization and wants the
-    /// push data prefix to be determined only by the payload length.
+/// Adds `data` using an explicit push-data opcode chosen only by payload size.
+/// ///
+/// It's an internal function that is used by `add_raw_data` if we can't apply
+/// small integer optimization, or by `add_data_with_push_opcode`, when the
+/// caller is not interested in small integer optimization and wants the
+/// push data prefix to be determined only by the payload length.
     fn add_raw_data_with_data_opcode(&mut self, data: &[u8]) -> &mut Self {
         // Empty data can be pushed using Op0.
         let data_len = data.len();
@@ -300,17 +300,17 @@ impl ScriptBuilder {
         self.add_data(&bytes)
     }
 
-    /// Gets a u64 lock time, converts it to byte array in little-endian, and then used the add_data function.
+/// Gets a u64 lock time, converts it to byte array in little-endian, and then used the add_data function.
     pub fn add_lock_time(&mut self, lock_time: u64) -> ScriptBuilderResult<&mut Self> {
         self.add_u64(lock_time)
     }
 
-    /// Gets a u64 sequence, converts it to byte array in little-endian, and then used the add_data function.
+/// Gets a u64 sequence, converts it to byte array in little-endian, and then used the add_data function.
     pub fn add_sequence(&mut self, sequence: u64) -> ScriptBuilderResult<&mut Self> {
         self.add_u64(sequence)
     }
 
-    /// Gets a u64 lock time or sequence, converts it to byte array in little-endian, and then used the add_data function.
+/// Gets a u64 lock time or sequence, converts it to byte array in little-endian, and then used the add_data function.
     fn add_u64(&mut self, val: u64) -> ScriptBuilderResult<&mut Self> {
         let buffer: [u8; 8] = val.to_le_bytes();
         let trimmed_size = 8 - buffer.iter().rev().position(|x| *x != 0u8).unwrap_or(8);
@@ -318,12 +318,12 @@ impl ScriptBuilder {
         self.add_data(trimmed)
     }
 
-    /// Return [`HexViewBuilder`] for the script
+/// Return [`HexViewBuilder`] for the script
     pub fn hex_view_builder(&self) -> HexViewBuilder<'_> {
         HexViewBuilder::new(&self.script)
     }
 
-    /// Return ready to use [`HexView`] for the script
+/// Return ready to use [`HexView`] for the script
     pub fn hex_view(&self, offset: usize, width: usize) -> HexView<'_> {
         HexViewBuilder::new(&self.script).address_offset(offset).row_width(width).finish()
     }
@@ -375,7 +375,7 @@ mod tests {
         }
     }
 
-    /// Tests that pushing signed integers to a script via the ScriptBuilder API works as expected.
+/// Tests that pushing signed integers to a script via the ScriptBuilder API works as expected.
     #[test]
     fn test_add_i64() {
         struct Test {
@@ -446,14 +446,14 @@ mod tests {
         );
     }
 
-    /// Tests that pushing data to a script via the ScriptBuilder API works as expected and conforms to BIP0062.
+/// Tests that pushing data to a script via the ScriptBuilder API works as expected and conforms to BIP0062.
     #[test]
     fn test_add_data() {
         struct Test {
             name: &'static str,
             data: Vec<u8>,
             expected: ScriptBuilderResult<Vec<u8>>,
-            /// use add_data_unchecked instead of add_data
+///         /// use add_data_unchecked instead of add_data
             unchecked: bool,
         }
 
@@ -688,8 +688,8 @@ mod tests {
         }
     }
 
-    /// Ensures that all of the functions that can be used to add data to a script don't allow
-    /// the script to exceed the max allowed size.
+/// Ensures that all of the functions that can be used to add data to a script don't allow
+/// the script to exceed the max allowed size.
     #[test]
     fn test_exceed_max_script_size() {
         fn full_builder() -> ScriptBuilder {

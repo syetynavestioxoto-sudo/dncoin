@@ -44,8 +44,8 @@ impl ConsensusConverter {
         Self { consensus_manager, config }
     }
 
-    /// Returns the proof-of-work difficulty as a multiple of the minimum difficulty using
-    /// the passed bits field from the header of a block.
+/// Returns the proof-of-work difficulty as a multiple of the minimum difficulty using
+/// the passed bits field from the header of a block.
     pub fn get_difficulty_ratio(&self, bits: u32) -> f64 {
         // The minimum difficulty is the max possible proof-of-work limit bits
         // converted back to a number. Note this is not the same as the proof of
@@ -55,9 +55,9 @@ impl ConsensusConverter {
         self.config.max_difficulty_target_f64 / target.as_f64()
     }
 
-    /// Converts a consensus [`Block`] into an [`RpcBlock`], optionally including transaction verbose data.
-    ///
-    /// _GO-KASPAD: PopulateBlockWithVerboseData_
+/// Converts a consensus [`Block`] into an [`RpcBlock`], optionally including transaction verbose data.
+/// ///
+/// _GO-KASPAD: PopulateBlockWithVerboseData_
     pub async fn get_block(
         &self,
         consensus: &ConsensusProxy,
@@ -126,9 +126,9 @@ impl ConsensusConverter {
         transaction_ids.iter().map(|x| self.get_mempool_entry(consensus, transactions.get(x).expect("transaction exists"))).collect()
     }
 
-    /// Converts a consensus [`Transaction`] into an [`RpcTransaction`], optionally including verbose data.
-    ///
-    /// _GO-KASPAD: PopulateTransactionWithVerboseData
+/// Converts a consensus [`Transaction`] into an [`RpcTransaction`], optionally including verbose data.
+/// ///
+/// _GO-KASPAD: PopulateTransactionWithVerboseData
     pub fn get_transaction(
         &self,
         consensus: &ConsensusProxy,

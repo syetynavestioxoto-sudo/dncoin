@@ -1,7 +1,7 @@
 use kaspa_hashes::Hash;
 
 /// Lane version value — just the tip hash.
-///
+/// 
 /// The lane_key (SMT position) is already the DB key, and blue_score
 /// is encoded in the key as well. No need to store lane_id separately
 /// since H_leaf now uses lane_key instead of lane_id.

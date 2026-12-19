@@ -126,7 +126,7 @@ impl Display for UtxoEntryDbKey {
 }
 
 impl UtxoEntryDbKey {
-    /// Creates a new [UtxoEntryDbKey] from a [ScriptPublicKeyBucket] and [TransactionOutpointKey].
+/// Creates a new [UtxoEntryDbKey] from a [ScriptPublicKeyBucket] and [TransactionOutpointKey].
     pub fn new(
         script_public_key_bucket: ScriptPublicKeyBucket,
         daa_score_key: DaaScoreKey,
@@ -167,9 +167,9 @@ impl AsRef<[u8]> for UtxoEntryDbKey {
 // Traits:
 
 pub trait UtxoSetByScriptPublicKeyStoreReader {
-    /// Get [UtxoSetByScriptPublicKey] set by queried [ScriptPublicKeys],
+/// Get [UtxoSetByScriptPublicKey] set by queried [ScriptPublicKeys],
     fn get_utxos_from_script_public_keys(&self, script_public_keys: ScriptPublicKeys) -> StoreResult<UtxoSetByScriptPublicKey>;
-    /// Get ordered UTXOs for multiple script public keys with an optional DAA-score range and cursor pagination.
+/// Get ordered UTXOs for multiple script public keys with an optional DAA-score range and cursor pagination.
     fn get_utxos_from_script_public_keys_by_daa_score_page(
         &self,
         script_public_keys: Vec<ScriptPublicKey>,
@@ -178,18 +178,18 @@ pub trait UtxoSetByScriptPublicKeyStoreReader {
         limit: Option<usize>,
     ) -> UtxoIndexResult<OrderedUtxoEntriesPage>;
     fn get_balance_from_script_public_keys(&self, script_public_keys: ScriptPublicKeys) -> StoreResult<BalanceByScriptPublicKey>;
-    /// This can have a big memory footprint, so it should be used only for tests.
+/// This can have a big memory footprint, so it should be used only for tests.
     fn get_all_outpoints(&self) -> StoreResult<HashSet<TransactionOutpoint>>;
 }
 
 pub trait UtxoSetByScriptPublicKeyStore: UtxoSetByScriptPublicKeyStoreReader {
-    /// remove [UtxoSetByScriptPublicKey] from the [UtxoSetByScriptPublicKeyStore].
+/// remove [UtxoSetByScriptPublicKey] from the [UtxoSetByScriptPublicKeyStore].
     fn remove_utxo_entries(&mut self, utxo_entries: &UtxoSetByScriptPublicKey) -> StoreResult<()>;
 
-    /// add [UtxoSetByScriptPublicKey] into the [UtxoSetByScriptPublicKeyStore].
+/// add [UtxoSetByScriptPublicKey] into the [UtxoSetByScriptPublicKeyStore].
     fn add_utxo_entries(&mut self, utxo_entries: &UtxoSetByScriptPublicKey) -> StoreResult<()>;
 
-    /// removes all entries in the cache and db, besides prefixes themselves.
+/// removes all entries in the cache and db, besides prefixes themselves.
     fn delete_all(&mut self) -> StoreResult<()>;
 }
 
@@ -209,7 +209,7 @@ impl DbUtxoSetByScriptPublicKeyStore {
         }
     }
 
-    /// Streams every row as (script public key, key suffix record, compact entry) in key order.
+/// Streams every row as (script public key, key suffix record, compact entry) in key order.
     pub fn iterate_utxo_entries(
         &self,
     ) -> impl Iterator<Item = StoreResult<(ScriptPublicKey, UtxoEntryKeySuffixRecord, CompactUtxoEntry)>> + '_ {
@@ -220,7 +220,7 @@ impl DbUtxoSetByScriptPublicKeyStore {
         })
     }
 
-    /// Reads a single utxo entry by its full access key.
+/// Reads a single utxo entry by its full access key.
     pub fn get_compact_utxo_entry(
         &self,
         script_public_key: &ScriptPublicKey,
@@ -390,7 +390,7 @@ impl UtxoSetByScriptPublicKeyStoreReader for DbUtxoSetByScriptPublicKeyStore {
         Ok(balance_by_script_public_keys)
     }
 
-    /// This can have a big memory footprint, so it should be used only for tests.
+/// This can have a big memory footprint, so it should be used only for tests.
     fn get_all_outpoints(&self) -> StoreResult<HashSet<TransactionOutpoint>> {
         Ok(HashSet::from_iter(
             self.access
@@ -448,7 +448,7 @@ impl UtxoSetByScriptPublicKeyStore for DbUtxoSetByScriptPublicKeyStore {
         Ok(())
     }
 
-    /// Removes all entries in the cache and db, besides prefixes themselves.
+/// Removes all entries in the cache and db, besides prefixes themselves.
     fn delete_all(&mut self) -> StoreResult<()> {
         self.access.delete_all(DirectDbWriter::new(&self.db))
     }

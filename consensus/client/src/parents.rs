@@ -24,20 +24,20 @@ impl CompressedParents {
         Ok(CompressedParents { inner })
     }
 
-    /// Get the parent hashes at a specific level.
-    /// Returns an array of `HexString`s.
+/// Get the parent hashes at a specific level.
+/// Returns an array of `HexString`s.
     #[wasm_bindgen]
     pub fn get(&self, index: usize) -> Result<JsValue, JsError> {
         Ok(serde_wasm_bindgen::to_value(&self.inner.get(index))?)
     }
 
-    /// The number of levels in the expanded representation.
+/// The number of levels in the expanded representation.
     #[wasm_bindgen(js_name = expandedLen)]
     pub fn expanded_len(&self) -> usize {
         self.inner.expanded_len()
     }
 
-    /// Converts the compressed parents to an expanded `JsValue` of `Array<Array<HexString>>`.
+/// Converts the compressed parents to an expanded `JsValue` of `Array<Array<HexString>>`.
     #[wasm_bindgen(js_name = toExpanded)]
     pub fn to_expanded(&self) -> Result<JsValue, JsError> {
         let expanded: Vec<Vec<Hash>> = self.inner.clone().into();

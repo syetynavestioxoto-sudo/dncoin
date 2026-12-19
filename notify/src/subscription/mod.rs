@@ -48,11 +48,11 @@ impl From<i32> for Command {
 /// Defines how an incoming UtxosChanged mutation must be propagated upwards
 #[derive(Clone, Copy, Default, Debug, PartialEq, Eq)]
 pub enum UtxosChangedMutationPolicy {
-    /// Mutation granularity defined at address level
+/// Mutation granularity defined at address level
     #[default]
     AddressSet,
 
-    /// Mutation granularity reduced to all or nothing
+/// Mutation granularity reduced to all or nothing
     Wildcard,
 }
 
@@ -112,10 +112,10 @@ pub type CompoundedSubscription = Box<dyn Compounded>;
 
 /// The result of applying a [`Mutation`] to a [`DynSubscription`]
 pub struct MutationOutcome {
-    /// Optional new mutated subscription state
+/// Optional new mutated subscription state
     pub mutated: Option<DynSubscription>,
 
-    /// Mutations applied to the [`DynSubscription`]
+/// Mutations applied to the [`DynSubscription`]
     pub mutations: Vec<Mutation>,
 }
 
@@ -132,7 +132,7 @@ impl MutationOutcome {
         Self { mutated: Some(mutated), mutations }
     }
 
-    /// Updates `target` to the mutated state if any, otherwise leave `target` as is.
+/// Updates `target` to the mutated state if any, otherwise leave `target` as is.
     pub fn apply_to(self, target: &mut DynSubscription) -> Self {
         if let Some(ref mutated) = self.mutated {
             *target = mutated.clone();
@@ -159,16 +159,16 @@ impl Default for MutationOutcome {
 
 /// A single subscription (as opposed to a compounded one)
 pub trait Single: Subscription + AsAny + DynHash + DynEq + Debug + Send + Sync {
-    /// Applies a [`Mutation`] to a single subscription.
-    ///
-    /// On success, returns both an optional new state and the mutations, if any, resulting of the process.
-    ///
-    /// Implementation guidelines:
-    ///
-    /// - If the processing of the mutation yields no change, the returned outcome must have no new state and no mutations
-    ///   otherwise the outcome should contain both a new state (see next point for exception) and some mutations.
-    /// - If the subscription has inner mutability and its current state and incoming mutation do allow an inner mutation,
-    ///   the outcome new state must be empty.
+/// Applies a [`Mutation`] to a single subscription.
+/// ///
+/// On success, returns both an optional new state and the mutations, if any, resulting of the process.
+/// ///
+/// Implementation guidelines:
+/// ///
+/// - If the processing of the mutation yields no change, the returned outcome must have no new state and no mutations
+///   otherwise the outcome should contain both a new state (see next point for exception) and some mutations.
+/// - If the subscription has inner mutability and its current state and incoming mutation do allow an inner mutation,
+///   the outcome new state must be empty.
     fn apply_mutation(
         &self,
         arc_self: &Arc<dyn Single>,
@@ -179,10 +179,10 @@ pub trait Single: Subscription + AsAny + DynHash + DynEq + Debug + Send + Sync {
 }
 
 pub trait MutateSingle: Deref<Target = dyn Single> {
-    /// Applies a [`Mutation`] to a single subscription.
-    ///
-    /// On success, updates `self` to the new state if any and returns both the optional new state and the mutations
-    /// resulting of the process as a [`MutationOutcome`].
+/// Applies a [`Mutation`] to a single subscription.
+/// ///
+/// On success, updates `self` to the new state if any and returns both the optional new state and the mutations
+/// resulting of the process as a [`MutationOutcome`].
     fn mutate(&mut self, mutation: Mutation, policies: MutationPolicies, context: &SubscriptionContext) -> Result<MutationOutcome>;
 }
 
@@ -194,11 +194,11 @@ impl MutateSingle for Arc<dyn Single> {
 }
 
 pub trait BroadcastingSingle: Deref<Target = dyn Single> {
-    /// Returns the broadcasting instance of the subscription.
-    ///
-    /// This is used for grouping all the wildcard UtxosChanged subscriptions under
-    /// the same unique instance in the broadcaster plans, allowing message optimizations
-    /// during broadcasting of the notifications.
+/// Returns the broadcasting instance of the subscription.
+/// ///
+/// This is used for grouping all the wildcard UtxosChanged subscriptions under
+/// the same unique instance in the broadcaster plans, allowing message optimizations
+/// during broadcasting of the notifications.
     fn broadcasting(self, context: &SubscriptionContext) -> DynSubscription;
 }
 

@@ -54,16 +54,16 @@ const DEFAULT_BLOCK_LANE_LIMITS: BlockLaneLimits =
 /// the transaction pool which have no mempool ancestors and are essentially ready
 /// to enter the next block template.
 pub struct Frontier {
-    /// Frontier transactions sorted by feerate order and searchable for weight sampling
+/// Frontier transactions sorted by feerate order and searchable for weight sampling
     search_tree: SearchTree,
 
-    /// Frontier transactions additionally grouped by lane for post-LPB capped selection
+/// Frontier transactions additionally grouped by lane for post-LPB capped selection
     by_lane: HashMap<SubnetworkId, BTreeSet<FeerateTransactionKey>>,
 
-    /// Total masses: Σ_{tx in frontier} tx.mass
+/// Total masses: Σ_{tx in frontier} tx.mass
     total_mass: u64,
 
-    /// Tracks the average transaction mass throughout the mempool's lifespan using a decayed weighting mechanism
+/// Tracks the average transaction mass throughout the mempool's lifespan using a decayed weighting mechanism
     average_transaction_mass: f64,
 
     target_time_per_block_seconds: f64,
@@ -76,22 +76,22 @@ struct Lanes {
 }
 
 struct SampleMassTracker {
-    /// Raw sampled mass. This counts every sampled tx, including txs that the
-    /// downstream SequenceSelector might skip because they do not fit the
-    /// remaining block gap.
+/// Raw sampled mass. This counts every sampled tx, including txs that the
+/// downstream SequenceSelector might skip because they do not fit the
+/// remaining block gap.
     sampled: u64,
 
-    /// Remaining mass that the downstream SequenceSelector would see after
-    /// greedily accepting sampled txs that fit in their current order.
+/// Remaining mass that the downstream SequenceSelector would see after
+/// greedily accepting sampled txs that fit in their current order.
     gap: u64,
 
-    /// The normal sampling target, currently 1.2x the block mass limit.
+/// The normal sampling target, currently 1.2x the block mass limit.
     desired: u64,
 
-    /// Number of sampled txs that failed to shrink the greedy pack gap.
+/// Number of sampled txs that failed to shrink the greedy pack gap.
     null_attempts: usize,
 
-    /// Acceptable remaining greedy-pack gap after the normal sampling target is reached.
+/// Acceptable remaining greedy-pack gap after the normal sampling target is reached.
     target_gap: u64,
 }
 
@@ -110,7 +110,7 @@ impl SampleMassTracker {
         Self { sampled: 0, gap: policy.max_block_mass, desired, null_attempts: 0, target_gap }
     }
 
-    /// Returns whether sampling should keep trying to build a useful sequence.
+/// Returns whether sampling should keep trying to build a useful sequence.
     fn should_continue(&self) -> bool {
         // Halt only if both:
         // 1. raw sampled mass already reached the normal target; and
@@ -118,7 +118,7 @@ impl SampleMassTracker {
         self.sampled <= self.desired || (self.null_attempts < MAX_NULL_ATTEMPTS && self.gap > self.target_gap)
     }
 
-    /// Adds the sampled mass and updates the greedy-pack gap/null-attempt counters.
+/// Adds the sampled mass and updates the greedy-pack gap/null-attempt counters.
     fn record(&mut self, mass: u64) {
         self.sampled = self.sampled.saturating_add(mass);
 
@@ -214,38 +214,38 @@ impl Frontier {
         }
     }
 
-    /// Samples the frontier in-place based on the provided policy and returns a SequenceSelector.
-    ///
-    /// This sampling algorithm should be used when frontier total mass is high enough compared to
-    /// policy mass limit so that the probability of sampling collisions remains low.
-    ///
-    /// Sampling follows the usual weighted feerate path until the sampled sequence
-    /// first occupies `policy.lanes_per_block_limit` lanes. From that point on, lane
-    /// selection is frozen and sampling continues only within the already-occupied
-    /// lanes.
-    ///
-    /// Convergence analysis:
-    ///     1. Based on the above we can safely assume that `k << n`, where `n` is the total number of frontier items
-    ///        and `k` is the number of actual samples (since `desired_mass << total_mass` and mass per item is bounded)
-    ///     2. Indeed, if the weight distribution is not too spread (i.e., `max(weights) = O(min(weights))`), `k << n` means
-    ///        that the probability of collisions is low enough and the sampling process will converge in `O(k log(n))` w.h.p.
-    ///     3. It remains to deal with the case where the weight distribution is highly biased. The process implemented below
-    ///        keeps track of the top-weight element. If the distribution is highly biased, this element will be sampled with
-    ///        sufficient probability (in constant time). Following each sampling collision we search for a consecutive range of
-    ///        top elements which were already sampled and narrow the sampling space to exclude them all. We do this by computing
-    ///        the prefix weight up to the top most item which wasn't sampled yet (inclusive) and then continue the sampling process
-    ///        over the narrowed space. This process is repeated until acquiring the desired mass.
-    ///     4. Numerical stability. Naively, one would simply subtract `total_weight -= top.weight` in order to narrow the sampling
-    ///        space. However, if `top.weight` is much larger than the remaining weight, the above f64 subtraction will yield a number
-    ///        close or equal to zero. We fix this by implementing a `log(n)` prefix weight operation.
-    ///     5. Q. Why not just use u64 weights?
-    ///        A. The current weight calculation is `feerate^alpha` with `alpha=3`. Using u64 would mean that the feerate space
-    ///           is limited to a range of size `(2^64)^(1/3) = ~2^21 = ~2M`. Already with current usages, the feerate can vary
-    ///           from `~1/50` (2000 sompi for a transaction with 100K storage mass), to `5M` (100 KAS fee for a transaction with
-    ///           2000 mass = 100·100_000_000/2000), resulting in a range of size 250M (`5M/(1/50)`).
-    ///           By using floating point arithmetics we gain the adjustment of the probability space to the accuracy level required for
-    ///           current samples. And if the space is highly biased, the repeated elimination of top items and the prefix weight computation
-    ///           will readjust it.
+/// Samples the frontier in-place based on the provided policy and returns a SequenceSelector.
+/// ///
+/// This sampling algorithm should be used when frontier total mass is high enough compared to
+/// policy mass limit so that the probability of sampling collisions remains low.
+/// ///
+/// Sampling follows the usual weighted feerate path until the sampled sequence
+/// first occupies `policy.lanes_per_block_limit` lanes. From that point on, lane
+/// selection is frozen and sampling continues only within the already-occupied
+/// lanes.
+/// ///
+/// Convergence analysis:
+///     1. Based on the above we can safely assume that `k << n`, where `n` is the total number of frontier items
+///        and `k` is the number of actual samples (since `desired_mass << total_mass` and mass per item is bounded)
+///     2. Indeed, if the weight distribution is not too spread (i.e., `max(weights) = O(min(weights))`), `k << n` means
+///        that the probability of collisions is low enough and the sampling process will converge in `O(k log(n))` w.h.p.
+///     3. It remains to deal with the case where the weight distribution is highly biased. The process implemented below
+///        keeps track of the top-weight element. If the distribution is highly biased, this element will be sampled with
+///        sufficient probability (in constant time). Following each sampling collision we search for a consecutive range of
+///        top elements which were already sampled and narrow the sampling space to exclude them all. We do this by computing
+///        the prefix weight up to the top most item which wasn't sampled yet (inclusive) and then continue the sampling process
+///        over the narrowed space. This process is repeated until acquiring the desired mass.
+///     4. Numerical stability. Naively, one would simply subtract `total_weight -= top.weight` in order to narrow the sampling
+///        space. However, if `top.weight` is much larger than the remaining weight, the above f64 subtraction will yield a number
+///        close or equal to zero. We fix this by implementing a `log(n)` prefix weight operation.
+///     5. Q. Why not just use u64 weights?
+///        A. The current weight calculation is `feerate^alpha` with `alpha=3`. Using u64 would mean that the feerate space
+///           is limited to a range of size `(2^64)^(1/3) = ~2^21 = ~2M`. Already with current usages, the feerate can vary
+///           from `~1/50` (2000 sompi for a transaction with 100K storage mass), to `5M` (100 KAS fee for a transaction with
+///           2000 mass = 100·100_000_000/2000), resulting in a range of size 250M (`5M/(1/50)`).
+///           By using floating point arithmetics we gain the adjustment of the probability space to the accuracy level required for
+///           current samples. And if the space is highly biased, the repeated elimination of top items and the prefix weight computation
+///           will readjust it.
     pub fn sample_inplace<R>(&self, rng: &mut R, policy: &Policy, _collisions: &mut u64) -> SequenceSelectorInput
     where
         R: Rng + ?Sized,
@@ -314,14 +314,14 @@ impl Frontier {
         sequence
     }
 
-    /// Completes a sample by selecting transactions only from lanes that already occupy LPB slots.
-    ///
-    /// The initial sampling phase remains fully weighted until it first attempts to spill outside
-    /// the first LPB lanes. From that point on, we deterministically fill from the frozen lane set,
-    /// using a heap of per-lane heads so each selected transaction costs `O(log LPB)`.
-    ///
-    /// This is a temporary, deliberately simple policy. It is not globally optimal for miner fees,
-    /// but keeps template construction fast while bounding lane fanout.
+/// Completes a sample by selecting transactions only from lanes that already occupy LPB slots.
+/// ///
+/// The initial sampling phase remains fully weighted until it first attempts to spill outside
+/// the first LPB lanes. From that point on, we deterministically fill from the frozen lane set,
+/// using a heap of per-lane heads so each selected transaction costs `O(log LPB)`.
+/// ///
+/// This is a temporary, deliberately simple policy. It is not globally optimal for miner fees,
+/// but keeps template construction fast while bounding lane fanout.
     fn finish_intra_lane_selection(
         &self,
         sequence: &mut SequenceSelectorInput,
@@ -362,20 +362,20 @@ impl Frontier {
         }
     }
 
-    /// Dynamically builds a transaction selector based on the specific state of the ready transactions frontier.
-    ///
-    /// The logic is divided into three cases:
-    ///     1. The frontier is small and can fit entirely into a block: perform no sampling and return
-    ///        a TakeAllSelector
-    ///     2. The frontier has at least ~4x the capacity of a block: expected collision rate is low, perform
-    ///        in-place k*log(n) sampling and return a SequenceSelector
-    ///     3. The frontier has 1-4x capacity of a block. In this case we expect a high collision rate while
-    ///        the number of overall transactions is still low, so we clone the weighted tree and remove selected
-    ///        or skipped candidates from the clone (performing the actual sampling out of the mempool lock)
-    ///
-    /// The above thresholds were selected based on benchmarks. Overall, this dynamic selection provides
-    /// full transaction selection in less than 150 µs even if the frontier has 1M entries (!!). See mining/benches
-    /// for more details.
+/// Dynamically builds a transaction selector based on the specific state of the ready transactions frontier.
+/// ///
+/// The logic is divided into three cases:
+///     1. The frontier is small and can fit entirely into a block: perform no sampling and return
+///        a TakeAllSelector
+///     2. The frontier has at least ~4x the capacity of a block: expected collision rate is low, perform
+///        in-place k*log(n) sampling and return a SequenceSelector
+///     3. The frontier has 1-4x capacity of a block. In this case we expect a high collision rate while
+///        the number of overall transactions is still low, so we clone the weighted tree and remove selected
+///        or skipped candidates from the clone (performing the actual sampling out of the mempool lock)
+/// ///
+/// The above thresholds were selected based on benchmarks. Overall, this dynamic selection provides
+/// full transaction selection in less than 150 µs even if the frontier has 1M entries (!!). See mining/benches
+/// for more details.
     pub fn build_selector(&self, policy: &Policy) -> Box<dyn TemplateTransactionSelector> {
         #[allow(clippy::arithmetic_side_effects, reason = "policy.max_block_mass and COLLISION_FACTOR are small enough.")]
         if self.total_mass <= policy.max_block_mass {
@@ -389,14 +389,14 @@ impl Frontier {
         }
     }
 
-    /// Exposed for benchmarking purposes
+/// Exposed for benchmarking purposes
     pub fn build_selector_sample_inplace(&self, _collisions: &mut u64) -> Box<dyn TemplateTransactionSelector> {
         let mut rng = rand::thread_rng();
         let policy = Policy::new(500_000, DEFAULT_BLOCK_LANE_LIMITS);
         Box::new(SequenceSelector::new(self.sample_inplace(&mut rng, &policy, _collisions), policy))
     }
 
-    /// Exposed for benchmarking purposes
+/// Exposed for benchmarking purposes
     pub fn build_selector_take_all(&self) -> Box<dyn TemplateTransactionSelector> {
         Box::new(TakeAllSelector::new(
             self.search_tree.descending_iter().map(|k| k.tx.clone()).collect(),
@@ -404,12 +404,12 @@ impl Frontier {
         ))
     }
 
-    /// Exposed for benchmarking purposes
+/// Exposed for benchmarking purposes
     pub fn build_mutating_tree_selector(&self) -> Box<dyn TemplateTransactionSelector> {
         Box::new(MutatingTreeSelector::new(Policy::new(500_000, DEFAULT_BLOCK_LANE_LIMITS), self.search_tree.clone()))
     }
 
-    /// Builds a feerate estimator based on internal state of the ready transactions frontier
+/// Builds a feerate estimator based on internal state of the ready transactions frontier
     pub fn build_feerate_estimator(&self, args: FeerateEstimatorArgs) -> FeerateEstimator {
         let average_transaction_mass = self.average_transaction_mass;
         let bps = args.network_blocks_per_second as f64;
@@ -450,7 +450,7 @@ impl Frontier {
         estimator
     }
 
-    /// Returns an iterator to the transactions in the frontier in increasing feerate order
+/// Returns an iterator to the transactions in the frontier in increasing feerate order
     pub fn ascending_iter(&self) -> impl DoubleEndedIterator<Item = &Arc<Transaction>> + ExactSizeIterator + FusedIterator {
         self.search_tree.ascending_iter().map(|key| &key.tx)
     }
@@ -620,9 +620,9 @@ mod tests {
         assert_eq!(selected_lanes.len(), policy.lanes_per_block_limit);
     }
 
-    /// Epsilon used for various test comparisons
+/// Epsilon used for various test comparisons
     const EPS: f64 = 0.000001;
-    /// Test estimation floors: legacy behavior, current policy, and a higher stress floor.
+/// Test estimation floors: legacy behavior, current policy, and a higher stress floor.
     const TEST_MIN_FEERATES: [f64; 3] = [1.0, 100.0, 1000.0];
 
     fn minimum_standard_feerate() -> f64 {

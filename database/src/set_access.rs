@@ -58,7 +58,7 @@ where
         self.cache.get(&key).map(ReadLock::new)
     }
 
-    /// Returns the set entry wrapped with a read-write lock. If the entry is not cached then it is read from the DB and cached.
+/// Returns the set entry wrapped with a read-write lock. If the entry is not cached then it is read from the DB and cached.
     fn read_locked_entry(&self, key: TKey) -> Result<Arc<RwLock<HashSet<TData, W>>>, StoreError> {
         if let Some(data) = self.cache.get(&key) {
             Ok(data)

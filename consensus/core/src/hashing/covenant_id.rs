@@ -6,10 +6,10 @@ use crate::{
 };
 
 /// Computes the covenant identifier from the genesis outpoint and its authorized outputs.
-///
+/// 
 /// The genesis outpoint serves as a globally unique anchor; the authorized outputs
 /// define the covenant's initial rules and state.
-///
+/// 
 /// The identifier incorporates each authorized output's index, value, and script
 /// public key (excluding the covenant binding itself to avoid self-reference);
 /// any change to these yields a distinct covenant identifier.

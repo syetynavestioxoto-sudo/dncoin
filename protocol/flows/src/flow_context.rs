@@ -74,13 +74,13 @@ const REQUEST_SCOPE_WAIT_TIME: Duration = Duration::from_secs(1);
 /// Represents a block event to be logged
 #[derive(Debug, PartialEq)]
 pub enum BlockLogEvent {
-    /// Accepted block via *relay*
+/// Accepted block via *relay*
     Relay(Hash),
-    /// Accepted block via *submit block*
+/// Accepted block via *submit block*
     Submit(Hash),
-    /// Orphaned block with x missing roots
+/// Orphaned block with x missing roots
     Orphaned(Hash, usize),
-    /// Unorphaned x blocks with hash being a representative
+/// Unorphaned x blocks with hash being a representative
     Unorphaned(Hash, usize),
 }
 
@@ -100,7 +100,7 @@ impl BlockEventLogger {
         self.sender.send(event).unwrap();
     }
 
-    /// Start the logger listener. Must be called from an async tokio context
+/// Start the logger listener. Must be called from an async tokio context
     fn start(&self) {
         #[allow(clippy::arithmetic_side_effects, reason = "bps << usize::MAX")]
         let chunk_limit = self.bps * 10; // We prefer that the 1 sec timeout forces the log, but nonetheless still want a reasonable bound on each chunk
@@ -289,9 +289,9 @@ impl Drop for IbdRunningGuard {
 
 #[derive(Debug, Clone, Copy)]
 struct IbdMetadata {
-    /// The peer from which current IBD is syncing from
+/// The peer from which current IBD is syncing from
     peer: PeerKey,
-    /// The DAA score of the relay block which triggered the current IBD
+/// The DAA score of the relay block which triggered the current IBD
     daa_score: u64,
 }
 
@@ -310,8 +310,8 @@ impl<T: PartialEq + Eq + std::hash::Hash> RequestScope<T> {
         Self { set, req }
     }
 
-    /// Scope holders should use this function to report that the request has
-    /// successfully been obtained from the peer and is now being processed
+/// Scope holders should use this function to report that the request has
+/// successfully been obtained from the peer and is now being processed
     pub fn report_obtained(&self) {
         if let Some(e) = self.set.lock().get_mut(&self.req) {
             e.obtained = true;
@@ -436,12 +436,12 @@ impl FlowContext {
         self.is_ibd_running.load(Ordering::SeqCst)
     }
 
-    /// If IBD is running, returns the IBD peer we are syncing from
+/// If IBD is running, returns the IBD peer we are syncing from
     pub fn ibd_peer_key(&self) -> Option<PeerKey> {
         if self.is_ibd_running() { self.ibd_metadata.read().map(|md| md.peer) } else { None }
     }
 
-    /// If IBD is running, returns the DAA score of the relay block which triggered it
+/// If IBD is running, returns the DAA score of the relay block which triggered it
     pub fn ibd_relay_daa_score(&self) -> Option<u64> {
         if self.is_ibd_running() { self.ibd_metadata.read().map(|md| md.daa_score) } else { None }
     }
@@ -530,7 +530,7 @@ impl FlowContext {
         self.orphans_pool.write().await.revalidate_orphans(consensus).await
     }
 
-    /// Adds the rpc-submitted block to the DAG and propagates it to peers.
+/// Adds the rpc-submitted block to the DAG and propagates it to peers.
     pub async fn submit_rpc_block(&self, consensus: &ConsensusProxy, block: Block) -> Result<(), ProtocolError> {
         if block.transactions.is_empty() {
             Err(RuleError::NoTransactions)?;
@@ -569,10 +569,10 @@ impl FlowContext {
         }
     }
 
-    /// Updates the mempool after a new block arrival, relays newly unorphaned transactions
-    /// and possibly rebroadcast manually added transactions when not in IBD.
-    ///
-    /// _GO-KASPAD: OnNewBlock + broadcastTransactionsAfterBlockAdded_
+/// Updates the mempool after a new block arrival, relays newly unorphaned transactions
+/// and possibly rebroadcast manually added transactions when not in IBD.
+/// ///
+/// _GO-KASPAD: OnNewBlock + broadcastTransactionsAfterBlockAdded_
     pub async fn on_new_block(
         &self,
         consensus: &ConsensusProxy,
@@ -658,23 +658,23 @@ impl FlowContext {
         self.mining_rule_engine.should_mine(sink_daa_score_and_timestamp)
     }
 
-    /// Notifies that the UTXO set was reset due to pruning point change via IBD.
+/// Notifies that the UTXO set was reset due to pruning point change via IBD.
     pub fn on_pruning_point_utxoset_override(&self) {
         // Notifications from the flow context might be ignored if the inner channel is already closing
         // due to global shutdown, hence we ignore the possible error
         let _ = self.notification_root.notify(Notification::PruningPointUtxoSetOverride(PruningPointUtxoSetOverrideNotification {}));
     }
 
-    /// Notifies that a transaction has been added to the mempool.
+/// Notifies that a transaction has been added to the mempool.
     pub async fn on_transaction_added_to_mempool(&self) {
         // TODO: call a handler function or a predefined registered service
     }
 
-    /// Adds the rpc-submitted transaction to the mempool and propagates it to peers.
-    ///
-    /// Transactions submitted through rpc are considered high priority. This definition does not affect the tx selection algorithm
-    /// but only changes how we manage the lifetime of the tx. A high-priority tx does not expire and is repeatedly rebroadcasted to
-    /// peers
+/// Adds the rpc-submitted transaction to the mempool and propagates it to peers.
+/// ///
+/// Transactions submitted through rpc are considered high priority. This definition does not affect the tx selection algorithm
+/// but only changes how we manage the lifetime of the tx. A high-priority tx does not expire and is repeatedly rebroadcasted to
+/// peers
     pub async fn submit_rpc_transaction(
         &self,
         consensus: &ConsensusProxy,
@@ -694,13 +694,13 @@ impl FlowContext {
         Ok(())
     }
 
-    /// Replaces the rpc-submitted transaction into the mempool and propagates it to peers.
-    ///
-    /// Returns the removed mempool transaction on successful replace by fee.
-    ///
-    /// Transactions submitted through rpc are considered high priority. This definition does not affect the tx selection algorithm
-    /// but only changes how we manage the lifetime of the tx. A high-priority tx does not expire and is repeatedly rebroadcasted to
-    /// peers
+/// Replaces the rpc-submitted transaction into the mempool and propagates it to peers.
+/// ///
+/// Returns the removed mempool transaction on successful replace by fee.
+/// ///
+/// Transactions submitted through rpc are considered high priority. This definition does not affect the tx selection algorithm
+/// but only changes how we manage the lifetime of the tx. A high-priority tx does not expire and is repeatedly rebroadcasted to
+/// peers
     pub async fn submit_rpc_transaction_replacement(
         &self,
         consensus: &ConsensusProxy,
@@ -723,12 +723,12 @@ impl FlowContext {
         ))
     }
 
-    /// Returns true if the time has come for running the task cleaning mempool transactions.
+/// Returns true if the time has come for running the task cleaning mempool transactions.
     async fn should_run_mempool_scanning_task(&self) -> bool {
         self.transactions_spread.write().await.should_run_mempool_scanning_task()
     }
 
-    /// Returns true if the time has come for a rebroadcast of the mempool high priority transactions.
+/// Returns true if the time has come for a rebroadcast of the mempool high priority transactions.
     async fn should_rebroadcast(&self) -> bool {
         self.transactions_spread.read().await.should_rebroadcast()
     }
@@ -741,11 +741,11 @@ impl FlowContext {
         self.transactions_spread.write().await.mempool_scanning_is_done()
     }
 
-    /// Add the given transactions IDs to a set of IDs to broadcast. The IDs will be broadcasted to all peers
-    /// within transaction Inv messages.
-    ///
-    /// The broadcast itself may happen only during a subsequent call to this function since it is done at most
-    /// after a predefined interval or when the queue length is larger than the Inv message capacity.
+/// Add the given transactions IDs to a set of IDs to broadcast. The IDs will be broadcasted to all peers
+/// within transaction Inv messages.
+/// ///
+/// The broadcast itself may happen only during a subsequent call to this function since it is done at most
+/// after a predefined interval or when the queue length is larger than the Inv message capacity.
     pub async fn broadcast_transactions<I: IntoIterator<Item = TransactionId>>(&self, transaction_ids: I, should_throttle: bool) {
         self.transactions_spread.write().await.broadcast_transactions(transaction_ids, should_throttle).await
     }

@@ -95,8 +95,8 @@ type SequencePriorityIndex = u32;
 /// The input sequence for the [`SequenceSelector`] transaction selector
 #[derive(Default)]
 pub struct SequenceSelectorInput {
-    /// We use the btree map ordered by insertion order in order to follow
-    /// the initial sequence order while allowing for efficient removal of previous selections
+/// We use the btree map ordered by insertion order in order to follow
+/// the initial sequence order while allowing for efficient removal of previous selections
     inner: BTreeMap<SequencePriorityIndex, SequenceSelectorTransaction>,
 }
 
@@ -129,13 +129,13 @@ struct SequenceSelectorSelection {
 /// A selector which selects transactions in the order they are provided. The selector assumes
 /// that the transactions were already selected via weighted sampling and simply tries them one
 /// after the other until the block mass limit is reached.
-///
+/// 
 /// The input sequence is expected to already be ordered by the chosen sampling strategy.
 /// `SequenceSelector` then enforces block mass, LPB, gas, and rejection/retry behavior.
 pub struct SequenceSelector {
     input_sequence: SequenceSelectorInput,
     selected_vec: Vec<SequenceSelectorSelection>,
-    /// Maps from selected tx ids to resource usage so it can be subtracted on tx reject
+/// Maps from selected tx ids to resource usage so it can be subtracted on tx reject
     selected_map: Option<HashMap<TransactionId, (u64, LaneId, u64)>>,
     total_selected_mass: u64,
     lanes: LaneSelectionState,
@@ -280,14 +280,14 @@ struct TreeSelectorSelection {
 }
 
 /// A weighted selector over a local mutable search tree.
-///
+/// 
 /// This is intended as a simpler replacement candidate for the rebalancing selector: instead of
 /// lazily marking sampled candidates and periodically rebuilding the candidate list, it removes
 /// candidates from a local tree as they are selected or skipped by LPB/gas limits.
 pub struct MutatingTreeSelector {
     tree: SearchTree,
-    /// Sampled candidates which did not fit the current mass gap. They stay out of
-    /// the active tree until the next selection round checks the updated gap.
+/// Sampled candidates which did not fit the current mass gap. They stay out of
+/// the active tree until the next selection round checks the updated gap.
     mass_deferred: Vec<FeerateTransactionKey>,
     selected_vec: Vec<TreeSelectorSelection>,
     selected_map: Option<HashMap<TransactionId, TreeSelectorSelection>>,

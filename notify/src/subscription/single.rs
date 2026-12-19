@@ -25,7 +25,7 @@ use std::{
 };
 
 /// Subscription with a all or none scope.
-///
+/// 
 /// To be used by all notifications which [`Scope`] variant is fieldless.
 #[derive(Eq, PartialEq, Hash, Clone, Debug)]
 pub struct OverallSubscription {
@@ -195,14 +195,14 @@ impl From<(Command, &UtxosChangedScope)> for UtxosChangedMutation {
 
 #[derive(Debug, Clone, Copy, Default, Hash, PartialEq, Eq)]
 pub enum UtxosChangedState {
-    /// Inactive
+/// Inactive
     #[default]
     None,
 
-    /// Active on a set of selected addresses
+/// Active on a set of selected addresses
     Selected,
 
-    /// Active on all addresses
+/// Active on all addresses
     All,
 }
 
@@ -227,14 +227,14 @@ impl Display for UtxosChangedState {
 
 #[derive(Debug, Clone)]
 pub struct UtxosChangedSubscriptionData {
-    /// State of the subscription
-    ///
-    /// Can be mutated without affecting neither equality nor hash of the struct
+/// State of the subscription
+/// ///
+/// Can be mutated without affecting neither equality nor hash of the struct
     state: UtxosChangedState,
 
-    /// Address indexes in `SubscriptionContext`
-    ///
-    /// Can be mutated without affecting neither equality nor hash of the struct
+/// Address indexes in `SubscriptionContext`
+/// ///
+/// Can be mutated without affecting neither equality nor hash of the struct
     indexes: Indexes,
 }
 
@@ -308,12 +308,12 @@ impl Display for UtxosChangedSubscriptionData {
 
 #[derive(Debug)]
 pub struct UtxosChangedSubscription {
-    /// Mutable inner data
+/// Mutable inner data
     data: RwLock<UtxosChangedSubscriptionData>,
 
-    /// ID of the listener owning this subscription
-    ///
-    /// This fully determines both equality and hash.
+/// ID of the listener owning this subscription
+/// ///
+/// This fully determines both equality and hash.
     listener_id: ListenerId,
 }
 
@@ -405,7 +405,7 @@ impl Drop for UtxosChangedSubscription {
 }
 
 impl PartialEq for UtxosChangedSubscription {
-    /// Equality is specifically bound to the listener ID
+/// Equality is specifically bound to the listener ID
     fn eq(&self, other: &Self) -> bool {
         self.listener_id == other.listener_id
     }
@@ -413,7 +413,7 @@ impl PartialEq for UtxosChangedSubscription {
 impl Eq for UtxosChangedSubscription {}
 
 impl Hash for UtxosChangedSubscription {
-    /// Hash is specifically bound to the listener ID
+/// Hash is specifically bound to the listener ID
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.listener_id.hash(state);
     }

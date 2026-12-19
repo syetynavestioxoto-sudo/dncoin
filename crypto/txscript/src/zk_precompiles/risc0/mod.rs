@@ -83,17 +83,17 @@ fn parse_digest_list(bytes: impl AsRef<[u8]>) -> Result<Vec<Digest>, R0Error> {
 #[allow(deprecated)]
 impl ZkPrecompile for R0SuccinctPrecompile {
     type Error = R0Error;
-    /// Verifies the integrity of a RISC0 succinct proof receipt.
-    ///
-    /// Expects the following items on the stack (from top to bottom):
-    /// - hash function id (bytes, u8)
-    /// - control id (bytes, digest length)
-    /// - image id (bytes, digest length)
-    /// - journal (bytes, digest length)
-    /// - seal (bytes, list of u32 le)
-    /// - control inclusion proof digests (bytes)
-    /// - control index (bytes, u32 le)
-    /// - claim (bytes)
+/// Verifies the integrity of a RISC0 succinct proof receipt.
+/// ///
+/// Expects the following items on the stack (from top to bottom):
+/// - hash function id (bytes, u8)
+/// - control id (bytes, digest length)
+/// - image id (bytes, digest length)
+/// - journal (bytes, digest length)
+/// - seal (bytes, list of u32 le)
+/// - control inclusion proof digests (bytes)
+/// - control index (bytes, u32 le)
+/// - claim (bytes)
     fn verify_zk(dstack: &mut Stack, _meter: &mut RuntimeResourceMeter) -> Result<(), Self::Error> {
         let [claim, control_index, control_digests, seal, journal, image_id, control_id, hashfn] = dstack.pop_raw()?;
 

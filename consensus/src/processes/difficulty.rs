@@ -138,7 +138,7 @@ impl<T: HeaderStoreReader, U: GhostdagStoreReader> SampledDifficultyManager<T, U
         self.difficulty_window_size as u64 * self.difficulty_sample_rate
     }
 
-    /// Returns the DAA window lowest accepted blue score
+/// Returns the DAA window lowest accepted blue score
     #[inline]
     #[must_use]
     pub fn lowest_daa_blue_score(&self, ghostdag_data: &GhostdagData) -> u64 {

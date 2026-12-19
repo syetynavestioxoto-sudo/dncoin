@@ -20,7 +20,7 @@ extern "C" {
     pub type WorkT;
 }
 
-/// Represents a Kaspa header PoW manager
+/// Represents a DNCoin header PoW manager
 /// @category Mining
 #[wasm_bindgen(inspectable)]
 pub struct PoW {
@@ -50,14 +50,14 @@ impl PoW {
         Ok(Self { inner: crate::State { matrix, target, hasher }, pre_pow_hash })
     }
 
-    /// The target based on the provided bits.
+/// The target based on the provided bits.
     #[wasm_bindgen(getter)]
     pub fn target(&self) -> Result<BigInt> {
         self.inner.target.try_into().map_err(|err| Error::custom(format!("{err:?}")))
     }
 
-    /// Checks if the computed target meets or exceeds the difficulty specified in the template.
-    /// @returns A boolean indicating if it reached the target and a bigint representing the reached target.
+/// Checks if the computed target meets or exceeds the difficulty specified in the template.
+/// @returns A boolean indicating if it reached the target and a bigint representing the reached target.
     #[wasm_bindgen(js_name=checkWork)]
     pub fn check_work(&self, nonce: u64) -> Result<WorkT> {
         let (c, v) = self.inner.check_pow(nonce);
@@ -68,13 +68,13 @@ impl PoW {
         Ok(array.unchecked_into())
     }
 
-    /// Hash of the header without timestamp and nonce.
+/// Hash of the header without timestamp and nonce.
     #[wasm_bindgen(getter = prePoWHash)]
     pub fn get_pre_pow_hash(&self) -> String {
         self.pre_pow_hash.to_hex()
     }
 
-    /// Can be used for parsing Stratum templates.
+/// Can be used for parsing Stratum templates.
     #[wasm_bindgen(js_name=fromRaw)]
     pub fn from_raw(pre_pow_hash: &str, timestamp: u64, target_bits: Option<u32>) -> Result<PoW> {
         // Convert the pre_pow_hash from hex string to Hash

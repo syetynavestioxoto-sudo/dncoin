@@ -1,7 +1,7 @@
 pub use super::{
     bps::{Bps, TenBps},
     constants::consensus::*,
-    genesis::{DEVNET_GENESIS, GENESIS, HOME_GENESIS, GenesisBlock, SIMNET_GENESIS, TESTNET_GENESIS},
+    genesis::{DEVNET_GENESIS, GENESIS, GenesisBlock, SIMNET_GENESIS, TESTNET_GENESIS},
 };
 use crate::{
     BlockLevel, KType,
@@ -45,9 +45,9 @@ impl ForkActivation {
         Self(Self::ALWAYS)
     }
 
-    /// Returns the actual DAA score triggering the activation. Should be used only
-    /// for cases where the explicit value is required for computations (e.g., coinbase subsidy).
-    /// Otherwise, **activation checks should always go through `self.is_active(..)`**
+/// Returns the actual DAA score triggering the activation. Should be used only
+/// for cases where the explicit value is required for computations (e.g., coinbase subsidy).
+/// Otherwise, **activation checks should always go through `self.is_active(..)`**
     pub fn daa_score(self) -> u64 {
         self.0
     }
@@ -70,14 +70,14 @@ impl ForkActivation {
         }
     }
 
-    /// Checks if the fork was "recently" activated, i.e., in the time frame of the provided range.
-    /// This function returns false for forks that were always active, since they were never activated.
+/// Checks if the fork was "recently" activated, i.e., in the time frame of the provided range.
+/// This function returns false for forks that were always active, since they were never activated.
     pub fn is_within_range_from_activation(self, current_daa_score: u64, range: u64) -> bool {
         self != Self::always() && self.is_active(current_daa_score) && current_daa_score < self.0 + range
     }
 
-    /// Checks if the fork is expected to be activated "soon", i.e., in the time frame of the provided range.
-    /// Returns the distance from activation if so, or `None` otherwise.
+/// Checks if the fork is expected to be activated "soon", i.e., in the time frame of the provided range.
+/// Returns the distance from activation if so, or `None` otherwise.
     pub fn is_within_range_before_activation(self, current_daa_score: u64, range: u64) -> Option<u64> {
         if !self.is_active(current_daa_score) && current_daa_score + range > self.0 { Some(self.0 - current_daa_score) } else { None }
     }
@@ -112,7 +112,7 @@ impl<T: Copy> ForkedParam<T> {
         Self::new(self.pre, self.post, self.activation.delayed_by(delay_daa_score))
     }
 
-    /// Returns the value before activation (=pre unless activation = always)
+/// Returns the value before activation (=pre unless activation = always)
     pub fn before(&self) -> T {
         match self.activation.0 {
             ForkActivation::ALWAYS => self.post,
@@ -120,7 +120,7 @@ impl<T: Copy> ForkedParam<T> {
         }
     }
 
-    /// Returns the permanent long-term value after activation (=post unless the activation is never scheduled)
+/// Returns the permanent long-term value after activation (=post unless the activation is never scheduled)
     pub fn after(&self) -> T {
         match self.activation.0 {
             ForkActivation::NEVER => self.pre,
@@ -128,12 +128,12 @@ impl<T: Copy> ForkedParam<T> {
         }
     }
 
-    /// Returns the configured post-fork value regardless of whether activation is scheduled.
+/// Returns the configured post-fork value regardless of whether activation is scheduled.
     pub fn raw_post(&self) -> T {
         self.post
     }
 
-    /// Maps the ForkedParam<T> to a new ForkedParam<U> by applying a map function on both pre and post
+/// Maps the ForkedParam<T> to a new ForkedParam<U> by applying a map function on both pre and post
     pub fn map<U: Copy, F: Fn(T) -> U>(&self, f: F) -> ForkedParam<U> {
         ForkedParam::new(f(self.pre), f(self.post), self.activation)
     }
@@ -146,11 +146,11 @@ impl<T: Copy> From<T> for ForkedParam<T> {
 }
 
 impl<T: Copy + Ord> ForkedParam<T> {
-    /// Returns the min of `pre` and `post` values. Useful for non-consensus initializations
-    /// which require knowledge of the value bounds.
-    ///
-    /// Note that if activation is not scheduled (set to never) then pre is always returned,
-    /// and if activation is set to always (since inception), post will be returned.
+/// Returns the min of `pre` and `post` values. Useful for non-consensus initializations
+/// which require knowledge of the value bounds.
+/// ///
+/// Note that if activation is not scheduled (set to never) then pre is always returned,
+/// and if activation is set to always (since inception), post will be returned.
     pub fn lower_bound(&self) -> T {
         match self.activation.0 {
             ForkActivation::NEVER => self.pre,
@@ -159,11 +159,11 @@ impl<T: Copy + Ord> ForkedParam<T> {
         }
     }
 
-    /// Returns the max of `pre` and `post` values. Useful for non-consensus initializations
-    /// which require knowledge of the value bounds.
-    ///
-    /// Note that if activation is not scheduled (set to never) then pre is always returned,
-    /// and if activation is set to always (since inception), post will be returned.
+/// Returns the max of `pre` and `post` values. Useful for non-consensus initializations
+/// which require knowledge of the value bounds.
+/// ///
+/// Note that if activation is not scheduled (set to never) then pre is always returned,
+/// and if activation is set to always (since inception), post will be returned.
     pub fn upper_bound(&self) -> T {
         match self.activation.0 {
             ForkActivation::NEVER => self.pre,
@@ -219,16 +219,16 @@ impl BlockrateParams {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct OverrideParams {
-    /// Timestamp deviation tolerance (in seconds)
+/// Timestamp deviation tolerance (in seconds)
     pub timestamp_deviation_tolerance: Option<u64>,
 
-    /// Size of the sampled block window that is used to calculate the past median time of each block
+/// Size of the sampled block window that is used to calculate the past median time of each block
     pub past_median_time_window_size: Option<usize>,
 
-    /// Size of the sampled block window that is used to calculate the required difficulty of each block
+/// Size of the sampled block window that is used to calculate the required difficulty of each block
     pub difficulty_window_size: Option<usize>,
 
-    /// The minimum size a difficulty window (full or sampled) must have to trigger a DAA calculation
+/// The minimum size a difficulty window (full or sampled) must have to trigger a DAA calculation
     pub min_difficulty_window_size: Option<usize>,
 
     pub coinbase_payload_script_public_key_max_len: Option<u8>,
@@ -244,10 +244,10 @@ pub struct OverrideParams {
     pub block_mass_limits: Option<BlockMassLimits>,
     pub block_lane_limits: Option<BlockLaneLimits>,
 
-    /// The parameter for scaling inverse KAS value to mass units (KIP-0009)
+/// The parameter for scaling inverse KAS value to mass units (KIP-0009)
     pub storage_mass_parameter: Option<u64>,
 
-    /// DAA score after which the pre-deflationary period switches to the deflationary period
+/// DAA score after which the pre-deflationary period switches to the deflationary period
     pub deflationary_phase_daa_score: Option<u64>,
 
     pub pre_deflationary_phase_base_subsidy: Option<u64>,
@@ -255,13 +255,13 @@ pub struct OverrideParams {
     pub max_block_level: Option<BlockLevel>,
     pub pruning_proof_m: Option<u64>,
 
-    /// Blockrate-related params
+/// Blockrate-related params
     pub blockrate: Option<BlockrateParams>,
 
-    /// Target time per block prior to the crescendo hardfork (in milliseconds)
+/// Target time per block prior to the crescendo hardfork (in milliseconds)
     pub pre_crescendo_target_time_per_block: Option<u64>,
 
-    /// Crescendo activation DAA score
+/// Crescendo activation DAA score
     pub crescendo_activation: Option<ForkActivation>,
 }
 
@@ -305,22 +305,22 @@ pub struct Params {
     pub net: NetworkId,
     pub genesis: GenesisBlock,
 
-    /// Timestamp deviation tolerance (in seconds)
+/// Timestamp deviation tolerance (in seconds)
     pub timestamp_deviation_tolerance: u64,
 
-    /// Defines the highest allowed proof of work difficulty value for a block as a [`Uint256`]
+/// Defines the highest allowed proof of work difficulty value for a block as a [`Uint256`]
     pub max_difficulty_target: Uint256,
 
-    /// Highest allowed proof of work difficulty as a floating number
+/// Highest allowed proof of work difficulty as a floating number
     pub max_difficulty_target_f64: f64,
 
-    /// Size of the sampled block window that is used to calculate the past median time of each block
+/// Size of the sampled block window that is used to calculate the past median time of each block
     pub past_median_time_window_size: usize,
 
-    /// Size of the sampled block window that is used to calculate the required difficulty of each block
+/// Size of the sampled block window that is used to calculate the required difficulty of each block
     pub difficulty_window_size: usize,
 
-    /// The minimum size a difficulty window must have to trigger a DAA calculation
+/// The minimum size a difficulty window must have to trigger a DAA calculation
     pub min_difficulty_window_size: usize,
 
     pub coinbase_payload_script_public_key_max_len: u8,
@@ -337,10 +337,10 @@ pub struct Params {
     pub block_mass_limits: BlockMassLimits,
     pub block_lane_limits: BlockLaneLimits,
 
-    /// The parameter for scaling inverse KAS value to mass units (KIP-0009)
+/// The parameter for scaling inverse KAS value to mass units (KIP-0009)
     pub storage_mass_parameter: u64,
 
-    /// DAA score after which the pre-deflationary period switches to the deflationary period
+/// DAA score after which the pre-deflationary period switches to the deflationary period
     pub deflationary_phase_daa_score: u64,
 
     pub pre_deflationary_phase_base_subsidy: u64,
@@ -348,48 +348,48 @@ pub struct Params {
     pub max_block_level: BlockLevel,
     pub pruning_proof_m: u64,
 
-    /// Blockrate-related params
+/// Blockrate-related params
     pub blockrate: BlockrateParams,
 
-    /// Target time per block prior to the crescendo hardfork (in milliseconds).
-    /// Required permanently in order to calculate the subsidy month from the current DAA score
+/// Target time per block prior to the crescendo hardfork (in milliseconds).
+/// Required permanently in order to calculate the subsidy month from the current DAA score
     pub pre_crescendo_target_time_per_block: u64,
 
-    /// Crescendo activation DAA score
+/// Crescendo activation DAA score
     pub crescendo_activation: ForkActivation,
 }
 
 impl Params {
-    /// Returns the past median time sample rate
+/// Returns the past median time sample rate
     #[inline]
     #[must_use]
     pub fn past_median_time_sample_rate(&self) -> u64 {
         self.blockrate.past_median_time_sample_rate
     }
 
-    /// Returns the difficulty sample rate
+/// Returns the difficulty sample rate
     #[inline]
     #[must_use]
     pub fn difficulty_sample_rate(&self) -> u64 {
         self.blockrate.difficulty_sample_rate
     }
 
-    /// Returns the target time per block (milliseconds)
+/// Returns the target time per block (milliseconds)
     #[inline]
     #[must_use]
     pub fn target_time_per_block(&self) -> u64 {
         self.blockrate.target_time_per_block
     }
 
-    /// Returns the expected number of blocks per second
+/// Returns the expected number of blocks per second
     #[inline]
     #[must_use]
     pub fn bps(&self) -> u64 {
         1000 / self.blockrate.target_time_per_block
     }
 
-    /// Returns the expected number of blocks per second throughout history (currently represented as [`ForkedParam`]).
-    /// Required permanently in order to calculate the subsidy month from the current DAA score.
+/// Returns the expected number of blocks per second throughout history (currently represented as [`ForkedParam`]).
+/// Required permanently in order to calculate the subsidy month from the current DAA score.
     #[inline]
     #[must_use]
     pub fn bps_history(&self) -> ForkedParam<u64> {
@@ -400,7 +400,7 @@ impl Params {
         )
     }
 
-    /// Returns the cofactors for normalizing block mass dimensions.
+/// Returns the cofactors for normalizing block mass dimensions.
     #[inline]
     #[must_use]
     pub fn block_mass_cofactors(&self) -> MassCofactors {
@@ -447,9 +447,9 @@ impl Params {
         self.blockrate.target_time_per_block * self.blockrate.difficulty_sample_rate * self.difficulty_window_size as u64
     }
 
-    /// Returns the depth at which the anticone of a chain block is final (i.e., is a permanently closed set).
-    /// Based on the analysis at <https://github.com/kaspanet/docs/blob/main/Reference/prunality/Prunality.pdf>
-    /// and on the decomposition of merge depth (rule R-I therein) from finality depth (φ)
+/// Returns the depth at which the anticone of a chain block is final (i.e., is a permanently closed set).
+/// Based on the analysis at <https://github.com/kaspanet/docs/blob/main/Reference/prunality/Prunality.pdf>
+/// and on the decomposition of merge depth (rule R-I therein) from finality depth (φ)
     pub fn anticone_finalization_depth(&self) -> u64 {
         let anticone_finalization_depth = self.blockrate.finality_depth
             + self.blockrate.merge_depth
@@ -575,36 +575,14 @@ impl From<NetworkId> for Params {
                 Some(x) => panic!("Testnet suffix {} is not supported", x),
                 None => panic!("Testnet suffix not provided"),
             },
-            NetworkType::Devnet => match value.suffix {
-                Some(1) => HOME_PARAMS,
-                _ => DEVNET_PARAMS,
-            },
+            NetworkType::Devnet => DEVNET_PARAMS,
             NetworkType::Simnet => SIMNET_PARAMS,
         }
     }
 }
 
 pub const MAINNET_PARAMS: Params = Params {
-    dns_seeders: &[
-        // This DNS seeder is run by Denis Mashkevich
-        "mainnet-dnsseed-1.kaspanet.org",
-        // This DNS seeder is run by Denis Mashkevich
-        "mainnet-dnsseed-2.kaspanet.org",
-        // This DNS seeder is run by Georges Künzli
-        "seeder1.kaspad.net",
-        // This DNS seeder is run by Georges Künzli
-        "seeder2.kaspad.net",
-        // This DNS seeder is run by Georges Künzli
-        "seeder3.kaspad.net",
-        // This DNS seeder is run by Georges Künzli
-        "seeder4.kaspad.net",
-        // This DNS seeder is run by Tim
-        "kaspadns.kaspacalc.net",
-        // This DNS seeder is run by supertypo
-        "n-mainnet.kaspa.ws",
-        // This DNS seeder is run by -gerri-
-        "dnsseeder-kaspa-mainnet.x-con.at",
-    ],
+    dns_seeders: &[],
     net: NetworkId::new(NetworkType::Mainnet),
     genesis: GENESIS,
     timestamp_deviation_tolerance: TIMESTAMP_DEVIATION_TOLERANCE,
@@ -639,29 +617,22 @@ pub const MAINNET_PARAMS: Params = Params {
     // Half a year in seconds = 365.25 / 2 * 24 * 60 * 60 = 15778800
     // The network was down for three days shortly after launch
     // Three days in seconds = 3 * 24 * 60 * 60 = 259200
-    deflationary_phase_daa_score: 15778800 - 259200,
-    pre_deflationary_phase_base_subsidy: 50000000000,
+    deflationary_phase_daa_score: Bps::<1>::deflationary_phase_daa_score(),
+    pre_deflationary_phase_base_subsidy: Bps::<1>::pre_deflationary_phase_base_subsidy(),
     skip_proof_of_work: false,
     max_block_level: 225,
     pruning_proof_m: 1000,
 
     blockrate: BlockrateParams::new::<10>(),
 
-    pre_crescendo_target_time_per_block: 1000,
+    pre_crescendo_target_time_per_block: Bps::<1>::target_time_per_block(),
 
     // Roughly 2025-05-05 1500 UTC
-    crescendo_activation: ForkActivation::new(110_165_000),
+    crescendo_activation: ForkActivation::never(),
 };
 
 pub const TESTNET_PARAMS: Params = Params {
-    dns_seeders: &[
-        // This DNS seeder is run by Tiram
-        "seeder1-tn.kaspad.net",
-        // This DNS seeder is run by -gerri-
-        "dnsseeder-kaspa-testnet.x-con.at",
-        // This DNS seeder is run by supertypo
-        "n-testnet-10.kaspa.ws",
-    ],
+    dns_seeders: &[],
     net: NetworkId::with_suffix(NetworkType::Testnet, 10),
     genesis: TESTNET_GENESIS,
     timestamp_deviation_tolerance: TIMESTAMP_DEVIATION_TOLERANCE,
@@ -695,18 +666,18 @@ pub const TESTNET_PARAMS: Params = Params {
     // Half a year in seconds = 365.25 / 2 * 24 * 60 * 60 = 15778800
     // The network was down for three days shortly after launch
     // Three days in seconds = 3 * 24 * 60 * 60 = 259200
-    deflationary_phase_daa_score: 15778800 - 259200,
-    pre_deflationary_phase_base_subsidy: 50000000000,
+    deflationary_phase_daa_score: Bps::<1>::deflationary_phase_daa_score(),
+    pre_deflationary_phase_base_subsidy: Bps::<1>::pre_deflationary_phase_base_subsidy(),
     skip_proof_of_work: false,
-    max_block_level: 250,
+    max_block_level: 225,
     pruning_proof_m: 1000,
 
     blockrate: BlockrateParams::new::<10>(),
 
-    pre_crescendo_target_time_per_block: 1000,
+    pre_crescendo_target_time_per_block: Bps::<1>::target_time_per_block(),
 
     // 18:30 UTC, March 6, 2025
-    crescendo_activation: ForkActivation::new(88_657_000),
+    crescendo_activation: ForkActivation::never(),
 };
 
 pub const SIMNET_PARAMS: Params = Params {
@@ -720,8 +691,8 @@ pub const SIMNET_PARAMS: Params = Params {
     difficulty_window_size: DIFFICULTY_SAMPLED_WINDOW_SIZE as usize,
     min_difficulty_window_size: MIN_DIFFICULTY_WINDOW_SIZE,
 
-    deflationary_phase_daa_score: TenBps::deflationary_phase_daa_score(),
-    pre_deflationary_phase_base_subsidy: TenBps::pre_deflationary_phase_base_subsidy(),
+    deflationary_phase_daa_score: Bps::<1>::deflationary_phase_daa_score(),
+    pre_deflationary_phase_base_subsidy: Bps::<1>::pre_deflationary_phase_base_subsidy(),
     coinbase_payload_script_public_key_max_len: 150,
     max_coinbase_payload_len: 204,
 
@@ -739,16 +710,16 @@ pub const SIMNET_PARAMS: Params = Params {
 
     storage_mass_parameter: STORAGE_MASS_PARAMETER,
 
-    skip_proof_of_work: true, // For simnet only, PoW can be simulated by default
-    max_block_level: 250,
+    skip_proof_of_work: false, // For simnet only, PoW can be simulated by default
+    max_block_level: 225,
     pruning_proof_m: PRUNING_PROOF_M,
 
     // For simnet, we deviate from default 10BPS configuration and allow at least 64 parents in order to support mempool benchmarks out of the box
     blockrate: BlockrateParams::new::<10>().increase_max_block_parents(64),
 
-    pre_crescendo_target_time_per_block: TenBps::target_time_per_block(),
+    pre_crescendo_target_time_per_block: Bps::<1>::target_time_per_block(),
 
-    crescendo_activation: ForkActivation::always(),
+    crescendo_activation: ForkActivation::never(),
 };
 
 pub const DEVNET_PARAMS: Params = Params {
@@ -779,64 +750,16 @@ pub const DEVNET_PARAMS: Params = Params {
 
     storage_mass_parameter: STORAGE_MASS_PARAMETER,
 
-    deflationary_phase_daa_score: 0,
-    pre_deflationary_phase_base_subsidy: TenBps::pre_deflationary_phase_base_subsidy(),
-    skip_proof_of_work: false,
-    max_block_level: 250,
-    pruning_proof_m: 1000,
-
-    blockrate: BlockrateParams::new::<10>(),
-
-    pre_crescendo_target_time_per_block: TenBps::target_time_per_block(),
-
-    crescendo_activation: ForkActivation::always(),
-};
-
-/// 1 BPS, CPU-friendly fork parameters (network `devnet-1`).
-///
-/// Runs the block-DAG at one block per second instead of ten, disables the
-/// Crescendo 10 BPS hardfork, and starts from an easy genesis difficulty so
-/// home CPUs can mine from block one. The DAA retargets difficulty to the
-/// actual network hashrate after the initial window.
-pub const HOME_PARAMS: Params = Params {
-    dns_seeders: &[],
-    net: NetworkId::with_suffix(NetworkType::Devnet, 1),
-    genesis: HOME_GENESIS,
-    timestamp_deviation_tolerance: TIMESTAMP_DEVIATION_TOLERANCE,
-    max_difficulty_target: MAX_DIFFICULTY_TARGET,
-    max_difficulty_target_f64: MAX_DIFFICULTY_TARGET_AS_F64,
-    past_median_time_window_size: MEDIAN_TIME_SAMPLED_WINDOW_SIZE as usize,
-    difficulty_window_size: DIFFICULTY_SAMPLED_WINDOW_SIZE as usize,
-    min_difficulty_window_size: MIN_DIFFICULTY_WINDOW_SIZE,
-    coinbase_payload_script_public_key_max_len: 150,
-    max_coinbase_payload_len: 204,
-
-    max_tx_inputs: 1000,
-    max_tx_outputs: 1000,
-    max_signature_script_len: MAX_SIGNATURE_SCRIPT_LEN,
-    max_script_public_key_len: 10_000,
-
-    mass_per_tx_byte: 1,
-    mass_per_script_pub_key_byte: 10,
-    mass_per_sig_op: 1000,
-
-    block_mass_limits: BlockMassLimits { compute: 500_000, storage: 500_000, transient: 1_000_000 },
-    block_lane_limits: BlockLaneLimits { lanes_per_block: DEFAULT_LANES_PER_BLOCK_LIMIT, gas_per_lane: DEFAULT_GAS_PER_LANE_LIMIT },
-
-    storage_mass_parameter: STORAGE_MASS_PARAMETER,
-
-    // Emission is specified per second, so scale the schedule to 1 BPS.
     deflationary_phase_daa_score: Bps::<1>::deflationary_phase_daa_score(),
     pre_deflationary_phase_base_subsidy: Bps::<1>::pre_deflationary_phase_base_subsidy(),
     skip_proof_of_work: false,
     max_block_level: 225,
     pruning_proof_m: 1000,
 
-    // 1 BPS: 1000 ms blocks, K=18, and all depth windows scaled accordingly.
-    blockrate: BlockrateParams::new::<1>(),
+    blockrate: BlockrateParams::new::<10>(),
+
     pre_crescendo_target_time_per_block: Bps::<1>::target_time_per_block(),
 
-    // Never accelerate to 10 BPS.
     crescendo_activation: ForkActivation::never(),
 };
 

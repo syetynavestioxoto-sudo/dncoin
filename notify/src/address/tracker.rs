@@ -14,19 +14,19 @@ use std::{
 pub trait Indexer {
     fn contains(&self, index: Index) -> bool;
 
-    /// Inserts an [`Index`].
-    ///
-    /// Returns true if the index was not present and was successfully inserted, false otherwise.
+/// Inserts an [`Index`].
+/// ///
+/// Returns true if the index was not present and was successfully inserted, false otherwise.
     fn insert(&mut self, index: Index) -> bool;
 
-    /// Returns true when inserting an already-present index mutates the indexer.
+/// Returns true when inserting an already-present index mutates the indexer.
     fn insertion_mutates_existing(&self) -> bool {
         false
     }
 
-    /// Removes an [`Index`].
-    ///
-    /// Returns true if the index was present and successfully removed, false otherwise.
+/// Removes an [`Index`].
+/// ///
+/// Returns true if the index was present and successfully removed, false otherwise.
     fn remove(&mut self, index: Index) -> bool;
 
     fn len(&self) -> usize;
@@ -221,25 +221,25 @@ impl Indexer for IndexSet {
 
 #[derive(Debug)]
 struct Inner {
-    /// Index-based map of [`ScriptPublicKey`] to its reference count
-    ///
-    /// ### Implementation note
-    ///
-    /// The whole purpose of the tracker is to reduce a [`ScriptPublicKey`] to an [`Index`] in all
-    /// [`Indexer`] instances. Therefore, every mutable access to the struct must be careful not to
-    /// use `IndexMap` APIs which alter the index order of existing entries.
+/// Index-based map of [`ScriptPublicKey`] to its reference count
+/// ///
+/// ### Implementation note
+/// ///
+/// The whole purpose of the tracker is to reduce a [`ScriptPublicKey`] to an [`Index`] in all
+/// [`Indexer`] instances. Therefore, every mutable access to the struct must be careful not to
+/// use `IndexMap` APIs which alter the index order of existing entries.
     script_pub_keys: IndexMap<ScriptPublicKey, RefCount>,
 
-    /// Maximum address count that can be registered. Note this must be `<= Index::MAX` since we cast the returned indexes to `Index`
+/// Maximum address count that can be registered. Note this must be `<= Index::MAX` since we cast the returned indexes to `Index`
     max_addresses: usize,
 
-    /// The preallocation used for the address index (`script_pub_keys`)
+/// The preallocation used for the address index (`script_pub_keys`)
     addresses_preallocation: Option<usize>,
 
-    /// Set of entries [`Index`] in `script_pub_keys` having their [`RefCount`] at 0 hence considered
-    /// empty.
-    ///
-    /// An empty entry can be recycled and hold a new `script_pub_key`.
+/// Set of entries [`Index`] in `script_pub_keys` having their [`RefCount`] at 0 hence considered
+/// empty.
+/// ///
+/// An empty entry can be recycled and hold a new `script_pub_key`.
     empty_entries: HashSet<Index>,
 }
 
@@ -248,19 +248,19 @@ struct Inner {
 const _: usize = Index::MAX as usize - Inner::MAX_ADDRESS_UPPER_BOUND;
 
 impl Inner {
-    /// The upper bound of the maximum address count. Note that the upper bound must
-    /// never exceed `Index::MAX` since we cast the returned indexes to `Index`. See
-    /// compile-time assertion above
+/// The upper bound of the maximum address count. Note that the upper bound must
+/// never exceed `Index::MAX` since we cast the returned indexes to `Index`. See
+/// compile-time assertion above
     const MAX_ADDRESS_UPPER_BOUND: usize = Self::expand_max_addresses(10_000_000);
 
-    /// The lower bound of the maximum address count
+/// The lower bound of the maximum address count
     const MAX_ADDRESS_LOWER_BOUND: usize = 6;
 
-    /// Expanded count for a maximum of 1M addresses
+/// Expanded count for a maximum of 1M addresses
     const DEFAULT_MAX_ADDRESSES: usize = Self::expand_max_addresses(1_000_000);
 
-    /// Computes the optimal expanded max address count fitting in the actual allocated size of
-    /// the internal storage structure
+/// Computes the optimal expanded max address count fitting in the actual allocated size of
+/// the internal storage structure
     const fn expand_max_addresses(max_addresses: usize) -> usize {
         if max_addresses >= Self::MAX_ADDRESS_LOWER_BOUND {
             // The following formula matches the internal allocation of an IndexMap or a HashMap
@@ -363,10 +363,10 @@ impl Inner {
         }
     }
 
-    /// Increases by one the [`RefCount`] of the [`ScriptPublicKey`] at `index`.
-    ///
-    /// If the entry had a reference count of 0 before the increase, its index is removed from
-    /// the empty entries set.
+/// Increases by one the [`RefCount`] of the [`ScriptPublicKey`] at `index`.
+/// ///
+/// If the entry had a reference count of 0 before the increase, its index is removed from
+/// the empty entries set.
     fn inc_count(&mut self, index: Index) {
         if let Some((_, count)) = self.script_pub_keys.get_index_mut(index as usize) {
             #[allow(clippy::arithmetic_side_effects, reason = "ARITH-SAFETY(COUNTER)")]
@@ -380,11 +380,11 @@ impl Inner {
         }
     }
 
-    /// Decreases by one the [`RefCount`] of the [`ScriptPublicKey`] at `index`.
-    ///
-    /// Panics if the ref count is already 0.
-    ///
-    /// When the reference count reaches zero, the index is inserted into the empty entries set.
+/// Decreases by one the [`RefCount`] of the [`ScriptPublicKey`] at `index`.
+/// ///
+/// Panics if the ref count is already 0.
+/// ///
+/// When the reference count reaches zero, the index is inserted into the empty entries set.
     fn dec_count(&mut self, index: Index) {
         if let Some((_, count)) = self.script_pub_keys.get_index_mut(index as usize) {
             *count = count.checked_sub(1).expect("We expect `count > 0`");
@@ -409,12 +409,12 @@ impl Inner {
 }
 
 /// Tracker of a set of [`Address`], indexing and counting registrations
-///
+/// 
 /// #### Implementation design
-///
+/// 
 /// Each [`Address`] is stored internally as a [`ScriptPubKey`](kaspa_consensus_core::tx::ScriptPublicKey).
 /// This prevents inter-network duplication and optimizes UTXOs filtering efficiency.
-///
+/// 
 /// But consequently the address network prefix gets lost and must be globally provided when querying for addresses by indexes.
 #[derive(Debug)]
 pub struct Tracker {
@@ -428,23 +428,23 @@ impl Display for Tracker {
 }
 
 impl Tracker {
-    /// The upper bound of the maximum address count
+/// The upper bound of the maximum address count
     pub const MAX_ADDRESS_UPPER_BOUND: usize = Inner::MAX_ADDRESS_UPPER_BOUND;
 
-    /// Expanded count for a maximum of 1M addresses
+/// Expanded count for a maximum of 1M addresses
     pub const DEFAULT_MAX_ADDRESSES: usize = Inner::DEFAULT_MAX_ADDRESSES;
 
     const ADDRESS_CHUNK_SIZE: usize = 1024;
 
-    /// Computes the optimal expanded max address count fitting in the actual allocated size of
-    /// the internal storage structure
+/// Computes the optimal expanded max address count fitting in the actual allocated size of
+/// the internal storage structure
     pub const fn expand_max_addresses(max_addresses: usize) -> usize {
         Inner::expand_max_addresses(max_addresses)
     }
 
-    /// Creates a new `Tracker` instance. If `max_addresses` is `Some`, uses it to prealloc
-    /// the internal index as well as for bounding the index size. Otherwise, performs no
-    /// prealloc while bounding the index size by `Tracker::DEFAULT_MAX_ADDRESSES`
+/// Creates a new `Tracker` instance. If `max_addresses` is `Some`, uses it to prealloc
+/// the internal index as well as for bounding the index size. Otherwise, performs no
+/// prealloc while bounding the index size by `Tracker::DEFAULT_MAX_ADDRESSES`
     pub fn new(max_addresses: Option<usize>) -> Self {
         Self { inner: RwLock::new(Inner::new(max_addresses)) }
     }
@@ -486,7 +486,7 @@ impl Tracker {
         self.contains(indexes, &pay_to_address_script(address))
     }
 
-    /// Returns an index set containing the indexes of all the addresses both registered in the tracker and in `indexes`.
+/// Returns an index set containing the indexes of all the addresses both registered in the tracker and in `indexes`.
     pub fn unregistering_indexes(&self, indexes: &Indexes, addresses: &[Address]) -> Indexes {
         Indexes::new(
             addresses
@@ -498,12 +498,12 @@ impl Tracker {
         )
     }
 
-    /// Tries to register an `Address` vector into an `Indexer`. The addresses are first registered in the tracker if unknown
-    /// yet and their reference count is increased when successfully inserted in the `Indexer`.
-    ///
-    /// On success, returns the addresses that were actually inserted in the `Indexer`.
-    ///
-    /// Fails if the maximum address capacity is reached, rolling back registrations from this call.
+/// Tries to register an `Address` vector into an `Indexer`. The addresses are first registered in the tracker if unknown
+/// yet and their reference count is increased when successfully inserted in the `Indexer`.
+/// ///
+/// On success, returns the addresses that were actually inserted in the `Indexer`.
+/// ///
+/// Fails if the maximum address capacity is reached, rolling back registrations from this call.
     pub fn register<T: Indexer>(&self, indexes: &mut T, mut addresses: Vec<Address>) -> Result<Vec<Address>> {
         let mut rollback = false;
         let mut rollback_addresses = vec![];
@@ -557,11 +557,11 @@ impl Tracker {
         }
     }
 
-    /// Unregisters an `Address` vector from an `Indexer`. The addresses, when existing both in the tracker
-    /// and the `Indexer`, are first removed from the `Indexer` and on success get their reference count
-    /// decreased.
-    ///
-    /// Returns the addresses that where successfully unregistered from the `Indexer`.
+/// Unregisters an `Address` vector from an `Indexer`. The addresses, when existing both in the tracker
+/// and the `Indexer`, are first removed from the `Indexer` and on success get their reference count
+/// decreased.
+/// ///
+/// Returns the addresses that where successfully unregistered from the `Indexer`.
     pub fn unregister<T: Indexer>(&self, indexes: &mut T, mut addresses: Vec<Address>) -> Vec<Address> {
         if indexes.is_empty() {
             vec![]
@@ -593,7 +593,7 @@ impl Tracker {
         }
     }
 
-    /// Unregisters all indexes contained in `indexes`, draining it in the process.
+/// Unregisters all indexes contained in `indexes`, draining it in the process.
     pub fn unregister_indexes(&self, indexes: &mut Indexes) {
         for chunk in &indexes.drain().chunks(Self::ADDRESS_CHUNK_SIZE) {
             let mut inner = self.inner.write();

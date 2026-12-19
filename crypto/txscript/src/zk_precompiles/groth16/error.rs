@@ -14,7 +14,7 @@ pub enum Groth16Error {
     TrailingVerifyingKeyBytes,
     #[error("Groth16 proof has trailing bytes")]
     TrailingProofBytes,
-    #[error("Kaspa txscript error: {0}")]
+    #[error("DNCoin txscript error: {0}")]
     FromTxScript(#[from] kaspa_txscript_errors::TxScriptError),
     #[error("ARK serialization error: {0}")]
     ArkSerialization(#[from] ark_serialize::SerializationError),

@@ -66,13 +66,13 @@ impl Block {
         self.header.hash
     }
 
-    /// WARNING: To be used for test purposes only
+/// WARNING: To be used for test purposes only
     pub fn from_precomputed_hash(hash: Hash, parents: Vec<Hash>) -> Block {
         Block::from_header(Header::from_precomputed_hash(hash, parents))
     }
 
-    /// Check if the block in-memory size is too large to be cached as a pending-validation orphan block.
-    /// Returns None if the block is too large
+/// Check if the block in-memory size is too large to be cached as a pending-validation orphan block.
+/// Returns None if the block is too large
     #[cfg(feature = "mem_size")]
     pub fn asses_for_cache(&self) -> Option<()> {
         (self.estimate_mem_bytes() < 1_000_000).then_some(())
@@ -92,29 +92,29 @@ impl MemSizeEstimator for Block {
 
 /// An abstraction for a recallable transaction selector with persistent state
 pub trait TemplateTransactionSelector {
-    /// Expected to return a batch of transactions which were not previously selected.
-    /// The batch will typically contain sufficient transactions to fill the block
-    /// mass (along with the previously unrejected txs), or will drain the selector    
+/// Expected to return a batch of transactions which were not previously selected.
+/// The batch will typically contain sufficient transactions to fill the block
+/// mass (along with the previously unrejected txs), or will drain the selector    
     fn select_transactions(&mut self) -> Vec<Transaction>;
 
-    /// Should be used to report invalid transactions obtained from the *most recent*
-    /// `select_transactions` call. Implementors should use this call to internally
-    /// track the selection state and discard the rejected tx from internal occupation calculations
+/// Should be used to report invalid transactions obtained from the *most recent*
+/// `select_transactions` call. Implementors should use this call to internally
+/// track the selection state and discard the rejected tx from internal occupation calculations
     fn reject_selection(&mut self, tx_id: TransactionId);
 
-    /// Determine whether this was an overall successful selection episode
+/// Determine whether this was an overall successful selection episode
     fn is_successful(&self) -> bool;
 }
 
 /// Block template build mode
 #[derive(Clone, Copy, Debug)]
 pub enum TemplateBuildMode {
-    /// Block template build can possibly fail if `TemplateTransactionSelector::is_successful` deems the operation unsuccessful.
-    ///
-    /// In such a case, the build fails with `BlockRuleError::InvalidTransactionsInNewBlock`.
+/// Block template build can possibly fail if `TemplateTransactionSelector::is_successful` deems the operation unsuccessful.
+/// ///
+/// In such a case, the build fails with `BlockRuleError::InvalidTransactionsInNewBlock`.
     Standard,
 
-    /// Block template build always succeeds. The built block contains only the validated transactions.
+/// Block template build always succeeds. The built block contains only the validated transactions.
     Infallible,
 }
 
@@ -127,7 +127,7 @@ pub struct BlockTemplate {
     pub selected_parent_timestamp: u64,
     pub selected_parent_daa_score: u64,
     pub selected_parent_hash: Hash,
-    /// Expected length is one less than txs length due to lack of coinbase transaction
+/// Expected length is one less than txs length due to lack of coinbase transaction
     pub calculated_fees: Vec<u64>,
 }
 

@@ -97,7 +97,7 @@ impl Semaphore {
         }
     }
 
-    /// Tries to acquire `permits` slots from the semaphore. Upon success, returns the acquired slot
+/// Tries to acquire `permits` slots from the semaphore. Upon success, returns the acquired slot
     pub fn try_acquire(&self, permits: usize) -> Option<usize> {
         let mut count = self.counter.load(Ordering::Acquire);
         loop {
@@ -119,7 +119,7 @@ impl Semaphore {
         }
     }
 
-    /// Asynchronously waits for `permits` permits to be acquired. Returns the acquired slot
+/// Asynchronously waits for `permits` permits to be acquired. Returns the acquired slot
     pub async fn acquire(&self, permits: usize) -> usize {
         let mut listener = None;
 
@@ -135,7 +135,7 @@ impl Semaphore {
         }
     }
 
-    /// Synchronously waits for `permits` permits to be acquired. Returns the acquired slot
+/// Synchronously waits for `permits` permits to be acquired. Returns the acquired slot
     pub fn blocking_acquire(&self, permits: usize) -> usize {
         let mut listener = None;
 
@@ -151,8 +151,8 @@ impl Semaphore {
         }
     }
 
-    /// Releases a number of `permits` previously acquired by a call to [`acquire`] or [`acquire_blocking`].
-    /// Returns the released slot
+/// Releases a number of `permits` previously acquired by a call to [`acquire`] or [`acquire_blocking`].
+/// Returns the released slot
     pub fn release(&self, permits: usize) -> usize {
         let slot = self.counter.fetch_add(permits, Ordering::AcqRel) + permits;
 
@@ -165,8 +165,8 @@ impl Semaphore {
         slot
     }
 
-    /// Releases and recaptures `permits` permits. Makes sure that other pending listeners get a
-    /// chance to capture the emptied slots before this thread does so. Returns the acquired slot.
+/// Releases and recaptures `permits` permits. Makes sure that other pending listeners get a
+/// chance to capture the emptied slots before this thread does so. Returns the acquired slot.
     pub fn blocking_yield(&self, permits: usize) -> usize {
         self.release(permits);
         // We wait for a signal or for a short timeout before we reenter the acquire loop.

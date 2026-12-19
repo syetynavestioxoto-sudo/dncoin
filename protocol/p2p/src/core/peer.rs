@@ -35,12 +35,12 @@ impl Peer {
         Self { identity, net_address, is_outbound, connection_started, properties, last_ping_duration }
     }
 
-    /// Internal identity of this peer
+/// Internal identity of this peer
     pub fn identity(&self) -> PeerId {
         self.identity
     }
 
-    /// The socket address of this peer
+/// The socket address of this peer
     pub fn net_address(&self) -> SocketAddr {
         self.net_address
     }
@@ -49,7 +49,7 @@ impl Peer {
         self.into()
     }
 
-    /// Indicates whether this connection is an outbound connection
+/// Indicates whether this connection is an outbound connection
     pub fn is_outbound(&self) -> bool {
         self.is_outbound
     }

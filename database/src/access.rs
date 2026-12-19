@@ -11,14 +11,14 @@ use serde::{Serialize, de::DeserializeOwned};
 use std::{collections::hash_map::RandomState, error::Error, hash::BuildHasher, marker::PhantomData, ops::RangeInclusive, sync::Arc};
 
 /// A concurrent DB store access with typed caching.
-///
+/// 
 /// # Versioned stores
-///
+/// 
 /// `CachedDbAccess` supports an opt-in "versioned key" mode used by stores
 /// whose on-disk value layout changed across a hardfork (currently only
 /// `DbUtxoDiffsStore` across Toccata). A version-aware store is constructed
 /// with [`CachedDbAccess::new_with_version_suffix`].
-///
+/// 
 /// When a version suffix is configured, every write appends that byte to the
 /// DB key and every read uses a `rocksdb::PrefixRange` scan on
 /// `[store_prefix || logical_key]` so pre-fork (unversioned) and post-fork
@@ -28,7 +28,7 @@ use std::{collections::hash_map::RandomState, error::Error, hash::BuildHasher, m
 /// `version_suffix` is `None` (the default for every existing store) each
 /// method falls through to the pre-fork point-get path unchanged — zero
 /// functional impact on non-versioned stores.
-///
+/// 
 /// The `TLegacy` generic defaults to `TData`, so existing callers that spell
 /// only two or three type parameters (`TKey, TData[, S]`) continue to
 /// compile unchanged: `TData: Into<TData>` is supplied by the blanket
@@ -47,13 +47,13 @@ where
     // DB bucket/path
     prefix: Vec<u8>,
 
-    /// When `Some(v)`, this store is version-aware: writes append `v` to the
-    /// DB key and reads use a prefix scan that also matches legacy
-    /// (unversioned) rows. See the struct-level docs for full semantics.
+/// When `Some(v)`, this store is version-aware: writes append `v` to the
+/// DB key and reads use a prefix scan that also matches legacy
+/// (unversioned) rows. See the struct-level docs for full semantics.
     version_suffix: Option<u8>,
 
-    /// Marker for the legacy-decoder type. Only consulted inside
-    /// `read_versioned` when a legacy row is found on disk.
+/// Marker for the legacy-decoder type. Only consulted inside
+/// `read_versioned` when a legacy row is found on disk.
     _legacy: PhantomData<fn() -> TLegacy>,
 }
 
@@ -69,20 +69,20 @@ where
         Self { db, cache: Cache::new(cache_policy), prefix, version_suffix: None, _legacy: PhantomData }
     }
 
-    /// Constructs a version-aware store. Writes append `version_suffix` to
-    /// every DB key. Reads use a `rocksdb::PrefixRange` scan on
-    /// `[store_prefix || logical_key]` and dispatch on the tail byte:
-    ///
-    /// - no tail byte → legacy (pre-fork) row, decoded as `TLegacy` and
-    ///   converted into `TData` via `TLegacy: Into<TData>`;
-    /// - tail byte == `version_suffix` → current row, decoded directly as
-    ///   `TData`;
-    /// - any other tail → [`StoreError::DataInconsistency`].
-    ///
-    /// The caller is responsible for picking a `TLegacy` type whose derived
-    /// `Deserialize` matches the pre-fork byte layout, and for providing a
-    /// `From<TLegacy> for TData` conversion. See
-    /// `consensus/core/src/utxo/pre_toccata.rs` for the current example.
+/// Constructs a version-aware store. Writes append `version_suffix` to
+/// every DB key. Reads use a `rocksdb::PrefixRange` scan on
+/// `[store_prefix || logical_key]` and dispatch on the tail byte:
+/// ///
+/// - no tail byte → legacy (pre-fork) row, decoded as `TLegacy` and
+///   converted into `TData` via `TLegacy: Into<TData>`;
+/// - tail byte == `version_suffix` → current row, decoded directly as
+///   `TData`;
+/// - any other tail → [`StoreError::DataInconsistency`].
+/// ///
+/// The caller is responsible for picking a `TLegacy` type whose derived
+/// `Deserialize` matches the pre-fork byte layout, and for providing a
+/// `From<TLegacy> for TData` conversion. See
+/// `consensus/core/src/utxo/pre_toccata.rs` for the current example.
     pub fn new_with_version_suffix(db: Arc<DB>, cache_policy: CachePolicy, prefix: Vec<u8>, version_suffix: u8) -> Self {
         Self { db, cache: Cache::new(cache_policy), prefix, version_suffix: Some(version_suffix), _legacy: PhantomData }
     }
@@ -143,52 +143,52 @@ where
         }
     }
 
-    /// Reads a row from a version-aware store.
-    ///
-    /// # Invariants this method assumes
-    ///
-    /// 1. **At most one physical row per logical key.** A logical key is
-    ///    either stored under the legacy (pre-fork) layout
-    ///    `[store_prefix || logical_key]` or under the current layout
-    ///    `[store_prefix || logical_key || version_suffix]`. It is never
-    ///    stored under both simultaneously and never stored under two
-    ///    different versions. The `insert`/`insert_batch` paths on the
-    ///    owning store uphold this invariant by calling `has()`
-    ///    (version-aware) before every write and refusing to overwrite;
-    ///    `delete`/`delete_many` always clear both layouts so no orphan
-    ///    can persist.
-    ///
-    /// 2. **RocksDB `PrefixRange` iteration is ordered and bounded.** The
-    ///    iterator yields keys in lexicographic order, restricted to those
-    ///    starting with `scan_bytes`. We trust the bound and do not
-    ///    re-check `starts_with` on returned keys.
-    ///
-    /// 3. **No key length other than `scan_len` or `scan_len + 1` can
-    ///    legitimately exist.** Anything else is corruption or a future
-    ///    version this binary does not understand — in both cases the
-    ///    right answer is to surface an error rather than silently fall
-    ///    through.
-    ///
-    /// # Behaviour
-    ///
-    /// A single `PrefixRange([store_prefix || logical_key])` scan is opened
-    /// and we take exactly its first (and, by invariant 1, only) element:
-    ///
-    /// - **No element** → [`StoreError::KeyNotFound`].
-    /// - **Element key length == `scan_len`** → legacy row. Decode the value
-    ///   bytes as `TLegacy` and convert via `TLegacy: Into<TData>`. The row
-    ///   is **not** rewritten under the versioned layout — it stays on disk
-    ///   until the key is deleted or explicitly re-inserted.
-    /// - **Element key length == `scan_len + 1`** → versioned row. The tail
-    ///   byte must equal the configured `suffix`; any mismatch is a
-    ///   data-inconsistency error (this binary does not recognize the
-    ///   stored version). On match, decode directly as `TData`.
-    /// - **Any other length** → data-inconsistency error.
-    ///
-    /// The decoded value is inserted into the cache under the caller's
-    /// logical `TKey`, so subsequent reads skip the prefix scan entirely.
-    /// The cache is version-agnostic — it holds the live `TData` regardless
-    /// of which layout produced it.
+/// Reads a row from a version-aware store.
+/// ///
+/// # Invariants this method assumes
+/// ///
+/// 1. **At most one physical row per logical key.** A logical key is
+///    either stored under the legacy (pre-fork) layout
+///    `[store_prefix || logical_key]` or under the current layout
+///    `[store_prefix || logical_key || version_suffix]`. It is never
+///    stored under both simultaneously and never stored under two
+///    different versions. The `insert`/`insert_batch` paths on the
+///    owning store uphold this invariant by calling `has()`
+///    (version-aware) before every write and refusing to overwrite;
+///    `delete`/`delete_many` always clear both layouts so no orphan
+///    can persist.
+/// ///
+/// 2. **RocksDB `PrefixRange` iteration is ordered and bounded.** The
+///    iterator yields keys in lexicographic order, restricted to those
+///    starting with `scan_bytes`. We trust the bound and do not
+///    re-check `starts_with` on returned keys.
+/// ///
+/// 3. **No key length other than `scan_len` or `scan_len + 1` can
+///    legitimately exist.** Anything else is corruption or a future
+///    version this binary does not understand — in both cases the
+///    right answer is to surface an error rather than silently fall
+///    through.
+/// ///
+/// # Behaviour
+/// ///
+/// A single `PrefixRange([store_prefix || logical_key])` scan is opened
+/// and we take exactly its first (and, by invariant 1, only) element:
+/// ///
+/// - **No element** → [`StoreError::KeyNotFound`].
+/// - **Element key length == `scan_len`** → legacy row. Decode the value
+///   bytes as `TLegacy` and convert via `TLegacy: Into<TData>`. The row
+///   is **not** rewritten under the versioned layout — it stays on disk
+///   until the key is deleted or explicitly re-inserted.
+/// - **Element key length == `scan_len + 1`** → versioned row. The tail
+///   byte must equal the configured `suffix`; any mismatch is a
+///   data-inconsistency error (this binary does not recognize the
+///   stored version). On match, decode directly as `TData`.
+/// - **Any other length** → data-inconsistency error.
+/// ///
+/// The decoded value is inserted into the cache under the caller's
+/// logical `TKey`, so subsequent reads skip the prefix scan entirely.
+/// The cache is version-agnostic — it holds the live `TData` regardless
+/// of which layout produced it.
     fn read_versioned(&self, key: TKey, suffix: u8) -> Result<TData, StoreError>
     where
         TKey: Clone + AsRef<[u8]> + ToString,
@@ -243,16 +243,16 @@ where
         Ok(data)
     }
 
-    /// Probes the live prefix first and falls back to `fallback_prefix` for legacy
-    /// rows. Used to access a store whose key *prefix* changed across releases —
-    /// readers transparently see both old and new locations during the migration
-    /// window.
-    ///
-    /// Note: `has_with_fallback` and [`Self::read_with_fallback`] are the
-    /// prefix-migration helpers, orthogonal to the version-suffix mechanism.
-    /// They are not aware of `version_suffix` and are not intended to be
-    /// combined with a versioned store; use [`Self::has`] / [`Self::read`]
-    /// for versioned reads.
+/// Probes the live prefix first and falls back to `fallback_prefix` for legacy
+/// rows. Used to access a store whose key *prefix* changed across releases —
+/// readers transparently see both old and new locations during the migration
+/// window.
+/// ///
+/// Note: `has_with_fallback` and [`Self::read_with_fallback`] are the
+/// prefix-migration helpers, orthogonal to the version-suffix mechanism.
+/// They are not aware of `version_suffix` and are not intended to be
+/// combined with a versioned store; use [`Self::has`] / [`Self::read`]
+/// for versioned reads.
     pub fn has_with_fallback(&self, fallback_prefix: &[u8], key: TKey) -> Result<bool, StoreError>
     where
         TKey: Clone + AsRef<[u8]>,
@@ -270,8 +270,8 @@ where
         }
     }
 
-    /// See [`Self::has_with_fallback`] for the note on interaction with
-    /// versioned stores.
+/// See [`Self::has_with_fallback`] for the note on interaction with
+/// versioned stores.
     pub fn read_with_fallback<TFallbackDeser>(&self, fallback_prefix: &[u8], key: TKey) -> Result<TData, StoreError>
     where
         TKey: Clone + AsRef<[u8]> + ToString,
@@ -300,13 +300,13 @@ where
         }
     }
 
-    /// Iterates every row in this store under the bare `[store_prefix || *]`
-    /// range. **Not yet aware of versioned stores:** on a version-aware
-    /// store this will emit logical keys that still carry the trailing
-    /// version suffix byte, and it does not dispatch legacy rows through
-    /// `TLegacy`. `DbUtxoDiffsStore` does not call this method; if a future
-    /// versioned store needs streaming iteration, this helper will have to
-    /// learn about `version_suffix` first.
+/// Iterates every row in this store under the bare `[store_prefix || *]`
+/// range. **Not yet aware of versioned stores:** on a version-aware
+/// store this will emit logical keys that still carry the trailing
+/// version suffix byte, and it does not dispatch legacy rows through
+/// `TLegacy`. `DbUtxoDiffsStore` does not call this method; if a future
+/// versioned store needs streaming iteration, this helper will have to
+/// learn about `version_suffix` first.
     pub fn iterator(&self) -> impl Iterator<Item = KeyDataResult<TData>> + '_
     where
         TKey: Clone + AsRef<[u8]>,
@@ -355,7 +355,7 @@ where
         Ok(())
     }
 
-    /// Write directly from an iterator and do not cache any data. NOTE: this action also clears the cache
+/// Write directly from an iterator and do not cache any data. NOTE: this action also clears the cache
     pub fn write_many_without_cache(
         &self,
         mut writer: impl DbWriter,
@@ -394,9 +394,9 @@ where
         Ok(())
     }
 
-    /// Builds the DB key used for writes. For non-versioned stores this is
-    /// `[store_prefix || logical_key]`; for versioned stores it is
-    /// `[store_prefix || logical_key || version_suffix]`.
+/// Builds the DB key used for writes. For non-versioned stores this is
+/// `[store_prefix || logical_key]`; for versioned stores it is
+/// `[store_prefix || logical_key || version_suffix]`.
     fn build_write_key(&self, key: TKey) -> DbKey
     where
         TKey: Clone + AsRef<[u8]>,
@@ -408,10 +408,10 @@ where
         db_key
     }
 
-    /// Deletes both the versioned and legacy rows for a logical key. Delete
-    /// of a non-existent row is a no-op in RocksDB, so non-versioned stores
-    /// still issue exactly one delete and versioned stores issue one extra
-    /// no-op delete during the migration window.
+/// Deletes both the versioned and legacy rows for a logical key. Delete
+/// of a non-existent row is a no-op in RocksDB, so non-versioned stores
+/// still issue exactly one delete and versioned stores issue one extra
+/// no-op delete during the migration window.
     fn delete_both_layouts(&self, writer: &mut impl DbWriter, key: TKey) -> Result<(), StoreError>
     where
         TKey: Clone + AsRef<[u8]>,
@@ -423,7 +423,7 @@ where
         Ok(())
     }
 
-    /// Deletes all entries in the store using the underlying rocksdb `delete_range` operation
+/// Deletes all entries in the store using the underlying rocksdb `delete_range` operation
     pub fn delete_all(&self, mut writer: impl DbWriter) -> Result<(), StoreError>
     where
         TKey: Clone + AsRef<[u8]>,
@@ -435,9 +435,9 @@ where
         Ok(())
     }
 
-    /// A dynamic iterator that can iterate through a specific prefix / bucket, or from a certain start point.
-    ///
-    /// Not yet aware of versioned stores — same caveat as [`Self::iterator`].
+/// A dynamic iterator that can iterate through a specific prefix / bucket, or from a certain start point.
+/// ///
+/// Not yet aware of versioned stores — same caveat as [`Self::iterator`].
     //TODO: loop and chain iterators for multi-prefix / bucket iterator.
     pub fn seek_iterator(
         &self,
@@ -624,7 +624,7 @@ mod tests {
         use crate::errors::StoreErrorPredicates;
         use serde::{Deserialize, Serialize};
 
-        /// Post-fork value type.
+///     /// Post-fork value type.
         #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
         struct Current {
             value: u64,
@@ -633,9 +633,9 @@ mod tests {
 
         impl MemSizeEstimator for Current {}
 
-        /// Pre-fork value type — one field shorter than `Current`. Its
-        /// derived `Deserialize` consumes only the pre-fork byte layout
-        /// and cleanly fails on the post-fork layout.
+///     /// Pre-fork value type — one field shorter than `Current`. Its
+///     /// derived `Deserialize` consumes only the pre-fork byte layout
+///     /// and cleanly fails on the post-fork layout.
         #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
         struct Legacy {
             value: u64,
@@ -654,14 +654,14 @@ mod tests {
             CachedDbAccess::new_with_version_suffix(db, CachePolicy::Count(16), vec![STORE_PREFIX], VERSION_SUFFIX)
         }
 
-        /// Builds the raw `[prefix || hash]` byte vector used by pre-fork writes.
+///     /// Builds the raw `[prefix || hash]` byte vector used by pre-fork writes.
         fn legacy_raw_key(hash: Hash) -> Vec<u8> {
             let mut bytes = vec![STORE_PREFIX];
             bytes.extend_from_slice(hash.as_bytes().as_ref());
             bytes
         }
 
-        /// Builds the raw `[prefix || hash || suffix]` byte vector used by post-fork writes.
+///     /// Builds the raw `[prefix || hash || suffix]` byte vector used by post-fork writes.
         fn versioned_raw_key(hash: Hash, suffix: u8) -> Vec<u8> {
             let mut bytes = legacy_raw_key(hash);
             bytes.push(suffix);

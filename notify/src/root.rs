@@ -18,10 +18,10 @@ use parking_lot::RwLock;
 use std::sync::Arc;
 
 /// Root of a notification system
-///
+/// 
 /// The [`Root`] receives new notifications via its `notify` function, transforms them according
 /// to its internal subscription scope and, when any, sends them through a channel.
-///
+/// 
 /// It is a [`SubscriptionManager`], so the notification scope can be dynamically configured
 /// according to the needs of the whole notification system.
 #[derive(Clone, Debug)]

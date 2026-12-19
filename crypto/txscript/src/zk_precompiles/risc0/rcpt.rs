@@ -53,13 +53,13 @@ impl From<HashFnId> for u8 {
     }
 }
 /// A succinct receipt, produced via recursion, proving the execution of the zkVM with a [STARK].
-///
+/// 
 /// Using recursion, a [CompositeReceipt][crate::CompositeReceipt] can be compressed to form a
 /// [SuccinctReceipt]. In this way, a constant sized proof can be generated for arbitrarily long
 /// computations, and with an arbitrary number of segments linked via composition.
-///
+/// 
 /// [STARK]: https://dev.risczero.com/terminology#stark
-///
+/// 
 /// This is a modified version of the SuccinctReceipt defined in risc0. The reason for this is to
 /// simplify it, as we are certain to only receive digests for the claim and verifier parameters.
 #[derive(Debug)]
@@ -67,23 +67,23 @@ impl From<HashFnId> for u8 {
 #[deprecated(note = "Vulnerable to RISC Zero GHSA-g6qg-9j8p-7j87. Do not use for new deployments.")]
 #[allow(deprecated)]
 pub struct SuccinctReceipt {
-    /// The cryptographic seal of this receipt. This seal is a STARK proving an execution of the
-    /// recursion circuit.
+/// The cryptographic seal of this receipt. This seal is a STARK proving an execution of the
+/// recursion circuit.
     seal: Vec<u32>,
 
-    /// The control ID of this receipt, identifying the recursion program that was run (e.g. lift,
-    /// join, or resolve).
+/// The control ID of this receipt, identifying the recursion program that was run (e.g. lift,
+/// join, or resolve).
     control_id: Digest,
-    /// Claim containing information about the computation that this receipt proves.
-    ///
-    /// The standard claim type is [ReceiptClaim][crate::ReceiptClaim], which represents a RISC-V
-    /// zkVM execution.
+/// Claim containing information about the computation that this receipt proves.
+/// ///
+/// The standard claim type is [ReceiptClaim][crate::ReceiptClaim], which represents a RISC-V
+/// zkVM execution.
     claim: Digest,
 
-    /// Hash function id used to create this receipt.
+/// Hash function id used to create this receipt.
     hashfn: HashFnId,
 
-    /// Merkle inclusion proof for control_id against the control root for this receipt.
+/// Merkle inclusion proof for control_id against the control root for this receipt.
     control_inclusion_proof: MerkleProof,
 }
 
@@ -100,8 +100,8 @@ impl SuccinctReceipt {
 
 #[allow(deprecated)]
 impl SuccinctReceipt {
-    /// Verify the integrity of this receipt, ensuring the claim is attested
-    /// to by the seal.
+/// Verify the integrity of this receipt, ensuring the claim is attested
+/// to by the seal.
     pub fn verify_integrity(&self) -> Result<(), R0Error> {
         // Prepare the hash suite for this receipt
         let suite: HashSuite<risc0_zkp::field::baby_bear::BabyBear> = match self.hashfn {

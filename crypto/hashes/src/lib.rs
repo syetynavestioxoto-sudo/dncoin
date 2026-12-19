@@ -85,8 +85,8 @@ impl Hash {
     }
 
     #[inline(always)]
-    /// # Panics
-    /// Panics if `bytes` length is not exactly `HASH_SIZE`.
+/// # Panics
+/// Panics if `bytes` length is not exactly `HASH_SIZE`.
     pub fn from_slice(bytes: &[u8]) -> Self {
         Self(<[u8; HASH_SIZE]>::try_from(bytes).expect("Slice must have the length of Hash"))
     }

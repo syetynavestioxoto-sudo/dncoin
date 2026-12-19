@@ -37,7 +37,7 @@ impl SeqCommitBounds {
         SmtReadBounds::new(self.parent_blue_score, self.current_active_min)
     }
 
-    /// Score band `[parent_blue_score - F, current_blue_score - F - 1]`.
+/// Score band `[parent_blue_score - F, current_blue_score - F - 1]`.
     pub(super) fn newly_expired_range(self) -> Option<RangeInclusive<u64>> {
         if self.current_active_min <= self.parent_active_min {
             None
@@ -46,12 +46,12 @@ impl SeqCommitBounds {
         }
     }
 
-    /// Highest blue_score that may be inclusively pruned without invading
-    /// the active window at `blue_score`.
-    ///
-    /// The window covers `[blue_score - F, blue_score]`, so `blue_score - F`
-    /// is still live and must survive pruning — the inclusive cutoff is one
-    /// below it. Saturates at 0 when `blue_score <= inactivity_threshold`.
+/// Highest blue_score that may be inclusively pruned without invading
+/// the active window at `blue_score`.
+/// ///
+/// The window covers `[blue_score - F, blue_score]`, so `blue_score - F`
+/// is still live and must survive pruning — the inclusive cutoff is one
+/// below it. Saturates at 0 when `blue_score <= inactivity_threshold`.
     pub(crate) const fn inclusive_prune_cutoff(blue_score: u64, inactivity_threshold: u64) -> u64 {
         blue_score.saturating_sub(inactivity_threshold).saturating_sub(1)
     }

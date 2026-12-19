@@ -5,18 +5,18 @@ use sha2::Sha256;
 
 /// Trait for public key types which can be derived using BIP32.
 pub trait PublicKey: Sized {
-    /// Initialize this key from bytes.
+/// Initialize this key from bytes.
     fn from_bytes(bytes: PublicKeyBytes) -> Result<Self>;
 
-    /// Serialize this key as bytes.
+/// Serialize this key as bytes.
     fn to_bytes(&self) -> PublicKeyBytes;
 
-    /// Derive a child key from a parent key and a provided tweak value.
+/// Derive a child key from a parent key and a provided tweak value.
     fn derive_child(&self, other: PrivateKeyBytes) -> Result<Self>;
 
-    /// Compute a 4-byte key fingerprint for this public key.
-    ///
-    /// Default implementation uses `RIPEMD160(SHA256(public_key))`.
+/// Compute a 4-byte key fingerprint for this public key.
+/// ///
+/// Default implementation uses `RIPEMD160(SHA256(public_key))`.
     fn fingerprint(&self) -> KeyFingerprint {
         let digest = Ripemd160::digest(Sha256::digest(self.to_bytes()));
         digest[..4].try_into().expect("digest truncated")

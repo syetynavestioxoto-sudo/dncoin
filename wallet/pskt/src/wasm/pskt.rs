@@ -148,8 +148,8 @@ impl PSKT {
         Ok(self.clone())
     }
 
-    /// Change role to `CREATOR`
-    /// #[wasm_bindgen(js_name = toCreator)]
+/// Change role to `CREATOR`
+/// #[wasm_bindgen(js_name = toCreator)]
     pub fn creator(&self) -> Result<PSKT> {
         let state = match self.take() {
             State::NoOp(inner) => match inner {
@@ -162,7 +162,7 @@ impl PSKT {
         self.replace(state)
     }
 
-    /// Change role to `CONSTRUCTOR`
+/// Change role to `CONSTRUCTOR`
     #[wasm_bindgen(js_name = toConstructor)]
     pub fn constructor(&self) -> Result<PSKT> {
         let state = match self.take() {
@@ -174,7 +174,7 @@ impl PSKT {
         self.replace(state)
     }
 
-    /// Change role to `UPDATER`
+/// Change role to `UPDATER`
     #[wasm_bindgen(js_name = toUpdater)]
     pub fn updater(&self) -> Result<PSKT> {
         let state = match self.take() {
@@ -186,7 +186,7 @@ impl PSKT {
         self.replace(state)
     }
 
-    /// Change role to `SIGNER`
+/// Change role to `SIGNER`
     #[wasm_bindgen(js_name = toSigner)]
     pub fn signer(&self) -> Result<PSKT> {
         let state = match self.take() {
@@ -200,7 +200,7 @@ impl PSKT {
         self.replace(state)
     }
 
-    /// Change role to `COMBINER`
+/// Change role to `COMBINER`
     #[wasm_bindgen(js_name = toCombiner)]
     pub fn combiner(&self) -> Result<PSKT> {
         let state = match self.take() {
@@ -214,7 +214,7 @@ impl PSKT {
         self.replace(state)
     }
 
-    /// Change role to `FINALIZER`
+/// Change role to `FINALIZER`
     #[wasm_bindgen(js_name = toFinalizer)]
     pub fn finalizer(&self) -> Result<PSKT> {
         let state = match self.take() {
@@ -226,7 +226,7 @@ impl PSKT {
         self.replace(state)
     }
 
-    /// Change role to `EXTRACTOR`
+/// Change role to `EXTRACTOR`
     #[wasm_bindgen(js_name = toExtractor)]
     pub fn extractor(&self) -> Result<PSKT> {
         let state = match self.take() {

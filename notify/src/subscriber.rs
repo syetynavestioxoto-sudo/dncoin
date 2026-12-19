@@ -33,26 +33,26 @@ pub trait SubscriptionManager: Send + Sync + Debug {
 pub type DynSubscriptionManager = Arc<dyn SubscriptionManager>;
 
 /// A subscriber handling subscription messages as [`Mutation`] and executing them into a [SubscriptionManager]
-///
+/// 
 /// A subscriber has a set of enabled event type (see [`EventType`]). It only handles subscriptions
 /// whose event type is enabled and drops all others.
-///
+/// 
 /// A subscriber has a listener ID identifying its owner (usually a [`Notifier`](crate::notifier::Notifier)) as a listener of its manager
 /// (usually also a [`Notifier`](crate::notifier::Notifier)).
 #[derive(Debug)]
 pub struct Subscriber {
     name: &'static str,
 
-    /// Event types this subscriber is configured to subscribe to
+/// Event types this subscriber is configured to subscribe to
     enabled_events: EventSwitches,
 
-    /// Subscription manager
+/// Subscription manager
     subscription_manager: DynSubscriptionManager,
 
-    /// Listener ID
+/// Listener ID
     listener_id: ListenerId,
 
-    /// Has this subscriber been started?
+/// Has this subscriber been started?
     started: Arc<AtomicBool>,
 
     incoming: Channel<Mutation>,
@@ -85,7 +85,7 @@ impl Subscriber {
         self.clone().spawn_subscription_receiver_task();
     }
 
-    /// Launch the subscription receiver
+/// Launch the subscription receiver
     fn spawn_subscription_receiver_task(self: Arc<Self>) {
         // The task can only be spawned once
         if self.started.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {

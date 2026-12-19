@@ -7,7 +7,7 @@ use alloc::vec::Vec;
 use kaspa_hashes::{Hash, Hasher, HasherBase, PayloadDigest};
 
 bitflags::bitflags! {
-    /// A bitmask defining which transaction fields we want to encode and which to ignore.
+/// A bitmask defining which transaction fields we want to encode and which to ignore.
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub struct TxEncodingFlags: u8 {
         const FULL = 0;

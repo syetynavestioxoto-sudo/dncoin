@@ -68,7 +68,7 @@ pub struct StratumListener {
 }
 
 impl StratumListener {
-    /// Create a new Stratum listener
+/// Create a new Stratum listener
     pub fn new(config: StratumListenerConfig) -> Self {
         Self {
             config,
@@ -77,7 +77,7 @@ impl StratumListener {
         }
     }
 
-    /// Start listening for connections
+/// Start listening for connections
     pub async fn listen(&self) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         self.listen_impl(None).await
     }
@@ -273,7 +273,7 @@ impl StratumListener {
         Ok(())
     }
 
-    /// Spawn a client listener task
+/// Spawn a client listener task
     async fn spawn_client_listener(ctx: Arc<StratumContext>, handler_map: &Arc<HashMap<String, EventHandler>>) {
         debug!("[CLIENT_LISTENER] Starting client listener for {}:{}", ctx.remote_addr, ctx.remote_port);
         let mut buffer = [0u8; 1024];
@@ -400,7 +400,7 @@ impl StratumListener {
                             error!(
                                 "{} {}",
                                 LogColors::error("[ERROR]"),
-                                "  * HTTP/2/gRPC connections should use the Kaspa node port (16110), not the bridge port (5555)"
+                                "  * HTTP/2/gRPC connections should use the DNCoin node port (26110), not the bridge port (5555)"
                             );
                             error!("{} {}", LogColors::error("[ERROR]"), "  * Closing connection immediately");
                             error!("{}", LogColors::error("========================================"));
@@ -557,7 +557,7 @@ impl StratumListener {
                                 error!(
                                     "{} {}",
                                     LogColors::error("[ERROR]"),
-                                    "  * HTTP/2/gRPC connections should use the Kaspa node port (16110), not the bridge port (5555)"
+                                    "  * HTTP/2/gRPC connections should use the DNCoin node port (26110), not the bridge port (5555)"
                                 );
                                 error!("{} {}", LogColors::error("[ERROR]"), "  * Closing connection immediately");
                                 error!("{}", LogColors::error("========================================"));
@@ -917,7 +917,7 @@ impl StratumListener {
         ctx.disconnect();
     }
 
-    /// Handle an event
+/// Handle an event
     pub fn handle_event(
         &self,
         _ctx: Arc<StratumContext>,

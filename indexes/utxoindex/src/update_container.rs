@@ -18,7 +18,7 @@ pub struct UtxoIndexChanges {
 }
 
 impl UtxoIndexChanges {
-    /// Create a new [`UtxoIndexChanges`] struct
+/// Create a new [`UtxoIndexChanges`] struct
     pub fn new() -> Self {
         Self {
             utxo_changes: UtxoChanges::new(UtxoSetByScriptPublicKey::new(), UtxoSetByScriptPublicKey::new()),
@@ -28,8 +28,8 @@ impl UtxoIndexChanges {
         }
     }
 
-    /// Add a [`UtxoDiff`] the [`UtxoIndexChanges`] struct. When `covenant_index` is set,
-    /// covenant-keyed mirror sets are collected for the covenant index store.
+/// Add a [`UtxoDiff`] the [`UtxoIndexChanges`] struct. When `covenant_index` is set,
+/// covenant-keyed mirror sets are collected for the covenant index store.
     pub fn update_utxo_diff(&mut self, utxo_diff: UtxoDiff, covenant_index: bool) {
         let (to_add, to_remove) = (utxo_diff.add, utxo_diff.remove);
 
@@ -76,9 +76,9 @@ impl UtxoIndexChanges {
         );
     }
 
-    /// Add a [`Vec<(TransactionOutpoint, UtxoEntry)>`] the [`UtxoIndexChanges`] struct
-    ///
-    /// Note: This is meant to be used when resyncing.
+/// Add a [`Vec<(TransactionOutpoint, UtxoEntry)>`] the [`UtxoIndexChanges`] struct
+/// ///
+/// Note: This is meant to be used when resyncing.
     pub fn add_utxos_from_vector(&mut self, utxo_vector: Vec<(TransactionOutpoint, UtxoEntry)>, covenant_index: bool) {
         for (transaction_outpoint, utxo_entry) in utxo_vector.into_iter() {
             self.supply_change += utxo_entry.amount as CirculatingSupplyDiff;

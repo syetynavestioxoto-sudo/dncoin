@@ -41,18 +41,18 @@ pub type BlockValidationFuture = BoxFuture<'static, BlockProcessResult<BlockStat
 
 /// A struct returned by consensus for block validation processing calls
 pub struct BlockValidationFutures {
-    /// A future triggered when block processing is completed (header and body processing)
+/// A future triggered when block processing is completed (header and body processing)
     pub block_task: BlockValidationFuture,
 
-    /// A future triggered when DAG state which included this block has been processed by the virtual processor
-    /// (exceptions are header-only blocks and trusted blocks which have the future completed before virtual
-    /// processing along with the `block_task`)
+/// A future triggered when DAG state which included this block has been processed by the virtual processor
+/// (exceptions are header-only blocks and trusted blocks which have the future completed before virtual
+/// processing along with the `block_task`)
     pub virtual_state_task: BlockValidationFuture,
 }
 
 /// A proof is attached to the first lane and every `SMT_PROOF_INTERVAL`-th lane
 /// during IBD SMT export. The importer verifies these against `lanes_root`.
-///
+/// 
 /// The end-to-end correctness of the import is already guaranteed by the final
 /// `computed_root == lanes_root` check in `streaming_import`. Inline proofs
 /// only exist so the receiver can abort a misbehaving peer mid-stream before
@@ -73,7 +73,7 @@ pub struct ImportLane {
 pub type ImportLaneBatchIterator<'a> = &'a mut (dyn Iterator<Item = Vec<ImportLane>> + Send);
 
 /// SMT metadata for IBD sync, verified against the pruning point header.
-///
+/// 
 /// Wire: `lanes_root || payload_and_ctx_digest || parent_seq_commit` (96 bytes).
 /// `inactivity_shortcut_block` is derived by the receiver from chain headers; not transmitted.
 #[derive(Clone, Copy, Debug)]
@@ -91,14 +91,14 @@ pub struct SeqCommitLaneEntry {
 }
 
 /// Witness for verifying a single lane against the `seq_commit` of a canonical block.
-///
+/// 
 /// Given the block's header (which carries `seq_commit` in `accepted_id_merkle_root`),
 /// a client can reconstruct the lane's SMT leaf and verify the proof chain:
 /// `smt_leaf → compute_root → lanes_root → activity_root → seq_state_root → seq_commit`.
-///
+/// 
 /// `lane` is `None` when the lane is absent at this POV;
 /// the SMT proof is then a non-inclusion proof.
-///
+/// 
 /// `inactivity_shortcut` (KIP-21 activity_root level): the `accepted_id_merkle_root`
 /// (= seq_commit) of the anchor block resolved per KIP-21. Folded into
 /// `activity_root = H_activity_root(inactivity_shortcut, lanes_root)`.
@@ -131,14 +131,14 @@ pub trait ConsensusApi: Send + Sync {
         unimplemented!()
     }
 
-    /// Populates the mempool transaction with maximally found UTXO entry data and proceeds to full transaction
-    /// validation if all are found. If validation is successful, also `transaction.calculated_fee` is expected to be populated.
+/// Populates the mempool transaction with maximally found UTXO entry data and proceeds to full transaction
+/// validation if all are found. If validation is successful, also `transaction.calculated_fee` is expected to be populated.
     fn validate_mempool_transaction(&self, transaction: &mut MutableTransaction, args: &TransactionValidationArgs) -> TxResult<()> {
         unimplemented!()
     }
 
-    /// Populates the mempool transactions with maximally found UTXO entry data and proceeds to full transactions
-    /// validation if all are found. If validation is successful, also `transaction.calculated_fee` is expected to be populated.
+/// Populates the mempool transactions with maximally found UTXO entry data and proceeds to full transactions
+/// validation if all are found. If validation is successful, also `transaction.calculated_fee` is expected to be populated.
     fn validate_mempool_transactions_in_parallel(
         &self,
         transactions: &mut [MutableTransaction],
@@ -147,12 +147,12 @@ pub trait ConsensusApi: Send + Sync {
         unimplemented!()
     }
 
-    /// Populates the mempool transaction with maximally found UTXO entry data.
+/// Populates the mempool transaction with maximally found UTXO entry data.
     fn populate_mempool_transaction(&self, transaction: &mut MutableTransaction) -> TxResult<()> {
         unimplemented!()
     }
 
-    /// Populates the mempool transactions with maximally found UTXO entry data.
+/// Populates the mempool transactions with maximally found UTXO entry data.
     fn populate_mempool_transactions_in_parallel(&self, transactions: &mut [MutableTransaction]) -> Vec<TxResult<()>> {
         unimplemented!()
     }
@@ -165,7 +165,7 @@ pub trait ConsensusApi: Send + Sync {
         unimplemented!()
     }
 
-    /// Returns an aggregation of consensus stats. Designed to be a fast call.
+/// Returns an aggregation of consensus stats. Designed to be a fast call.
     fn get_stats(&self) -> ConsensusStats {
         unimplemented!()
     }
@@ -186,9 +186,9 @@ pub trait ConsensusApi: Send + Sync {
         unimplemented!()
     }
 
-    /// Returns the `BlueWork` threshold at which blocks with lower or equal blue work are considered
-    /// to be un-mergeable by current virtual state.
-    /// (Note: in some rare cases when the node is unsynced the function might return zero as the threshold)
+/// Returns the `BlueWork` threshold at which blocks with lower or equal blue work are considered
+/// to be un-mergeable by current virtual state.
+/// (Note: in some rare cases when the node is unsynced the function might return zero as the threshold)
     fn get_virtual_merge_depth_blue_work_threshold(&self) -> BlueWorkType {
         unimplemented!()
     }
@@ -217,7 +217,7 @@ pub trait ConsensusApi: Send + Sync {
         unimplemented!()
     }
 
-    /// retention period root refers to the earliest block from which the current node has full header & block data
+/// retention period root refers to the earliest block from which the current node has full header & block data
     fn get_retention_period_root(&self) -> Hash {
         unimplemented!()
     }
@@ -226,11 +226,11 @@ pub trait ConsensusApi: Send + Sync {
         unimplemented!()
     }
 
-    /// Gets the virtual chain paths from `low` to the `sink` hash, or until `chain_path_added_limit` is reached
-    ///
-    /// Note:
-    ///     1) `chain_path_added_limit` will populate removed fully, and then the added chain path, up to `chain_path_added_limit` amount of hashes.
-    ///     1.1) use `None to impose no limit with optimized backward chain iteration, for better performance in cases where batching is not required.
+/// Gets the virtual chain paths from `low` to the `sink` hash, or until `chain_path_added_limit` is reached
+/// ///
+/// Note:
+///     1) `chain_path_added_limit` will populate removed fully, and then the added chain path, up to `chain_path_added_limit` amount of hashes.
+///     1.1) use `None to impose no limit with optimized backward chain iteration, for better performance in cases where batching is not required.
     fn get_virtual_chain_from_block(&self, low: Hash, chain_path_added_limit: Option<usize>) -> ConsensusResult<ChainPath> {
         unimplemented!()
     }
@@ -239,9 +239,9 @@ pub trait ConsensusApi: Send + Sync {
         unimplemented!()
     }
 
-    /// Returns the fully populated transaction with the given txid which was accepted at the provided accepting_block_daa_score.
-    /// The argument `accepting_block_daa_score` is expected to be the DAA score of the accepting chain block of `txid`.
-    /// Note: If the transaction vec is None, the function returns all accepted transactions.
+/// Returns the fully populated transaction with the given txid which was accepted at the provided accepting_block_daa_score.
+/// The argument `accepting_block_daa_score` is expected to be the DAA score of the accepting chain block of `txid`.
+/// Note: If the transaction vec is None, the function returns all accepted transactions.
     fn get_transactions_by_accepting_daa_score(
         &self,
         accepting_daa_score: u64,
@@ -328,14 +328,14 @@ pub trait ConsensusApi: Send + Sync {
         unimplemented!()
     }
 
-    /// Import SMT lane state at the pruning point. Builds the tree from lane
-    /// preimages, verifies root matches `lanes_root`, and flushes to DB.
-    ///
-    /// The iterator yields lane chunks already sized by the wire-level chunker
-    /// each element is up to `SMT_CHUNK_SIZE` lanes. The importer does not
-    /// re-batch.
-    ///
-    /// `inactivity_shortcut_block` is resolved by the caller during metadata verification.
+/// Import SMT lane state at the pruning point. Builds the tree from lane
+/// preimages, verifies root matches `lanes_root`, and flushes to DB.
+/// ///
+/// The iterator yields lane chunks already sized by the wire-level chunker
+/// each element is up to `SMT_CHUNK_SIZE` lanes. The importer does not
+/// re-batch.
+/// ///
+/// `inactivity_shortcut_block` is resolved by the caller during metadata verification.
     fn import_pruning_point_smt(
         &self,
         _new_pruning_point: Hash,
@@ -346,29 +346,29 @@ pub trait ConsensusApi: Send + Sync {
         unimplemented!()
     }
 
-    /// Compute SMT metadata for the pruning point (for P2P streaming).
+/// Compute SMT metadata for the pruning point (for P2P streaming).
     fn get_pruning_point_smt_metadata(&self, _expected_pruning_point: Hash) -> ConsensusResult<SmtExportMetadata> {
         unimplemented!()
     }
 
-    /// Resolve the `inactivity_shortcut_block` (the block hash anchoring the
-    /// `activity_root` shortcut) from the POV of `pov_block`. Uses headers +
-    /// reachability only; safe to call at the IBD PP boundary before the SMT
-    /// is imported. Callers resolve to the seq_commit Hash themselves (the
-    /// block-to-seq_commit fold is just a header read + activation check).
+/// Resolve the `inactivity_shortcut_block` (the block hash anchoring the
+/// `activity_root` shortcut) from the POV of `pov_block`. Uses headers +
+/// reachability only; safe to call at the IBD PP boundary before the SMT
+/// is imported. Callers resolve to the seq_commit Hash themselves (the
+/// block-to-seq_commit fold is just a header read + activation check).
     fn inactivity_shortcut_block_for_pov(&self, _pov_block: Hash) -> ConsensusResult<Hash> {
         unimplemented!()
     }
 
-    /// Open a live canonical-lane stream for the pruning point. The returned
-    /// iterator yields every canonical lane once, holds its own owned
-    /// pruning-lock guard internally so data stays pinned for its full
-    /// lifetime, and can be moved across `spawn_blocking` boundaries.
-    ///
-    /// Every [`SMT_PROOF_INTERVAL`]-th lane carries an inline SMT proof so the
-    /// receiver can abort a misbehaving peer mid-stream. Correctness is still
-    /// anchored by the final `lanes_root == computed_root` check in the
-    /// importer.
+/// Open a live canonical-lane stream for the pruning point. The returned
+/// iterator yields every canonical lane once, holds its own owned
+/// pruning-lock guard internally so data stays pinned for its full
+/// lifetime, and can be moved across `spawn_blocking` boundaries.
+/// ///
+/// Every [`SMT_PROOF_INTERVAL`]-th lane carries an inline SMT proof so the
+/// receiver can abort a misbehaving peer mid-stream. Correctness is still
+/// anchored by the final `lanes_root == computed_root` check in the
+/// importer.
     fn open_pruning_point_smt_lane_stream(
         &self,
         _expected_pruning_point: Hash,
@@ -392,14 +392,14 @@ pub trait ConsensusApi: Send + Sync {
         unimplemented!()
     }
 
-    /// Returns the antipast of block `hash` from the POV of `context`, i.e. `antipast(hash) ∩ past(context)`.
-    /// Since this might be an expensive operation for deep blocks, we allow the caller to specify a limit
-    /// `max_traversal_allowed` on the maximum amount of blocks to traverse for obtaining the answer
+/// Returns the antipast of block `hash` from the POV of `context`, i.e. `antipast(hash) ∩ past(context)`.
+/// Since this might be an expensive operation for deep blocks, we allow the caller to specify a limit
+/// `max_traversal_allowed` on the maximum amount of blocks to traverse for obtaining the answer
     fn get_antipast_from_pov(&self, hash: Hash, context: Hash, max_traversal_allowed: Option<u64>) -> ConsensusResult<Vec<Hash>> {
         unimplemented!()
     }
 
-    /// Returns the anticone of block `hash` from the POV of `virtual`
+/// Returns the anticone of block `hash` from the POV of `virtual`
     fn get_anticone(&self, hash: Hash) -> ConsensusResult<Vec<Hash>> {
         unimplemented!()
     }
@@ -460,9 +460,9 @@ pub trait ConsensusApi: Send + Sync {
         unimplemented!()
     }
 
-    /// Returns acceptance data for a set of blocks belonging to the selected parent chain.
-    ///
-    /// See `self::get_virtual_chain`
+/// Returns acceptance data for a set of blocks belonging to the selected parent chain.
+/// ///
+/// See `self::get_virtual_chain`
     fn get_blocks_acceptance_data(
         &self,
         hashes: &[Hash],
@@ -475,12 +475,12 @@ pub trait ConsensusApi: Send + Sync {
         unimplemented!()
     }
 
-    /// Returns a self-contained witness for verifying the lane `lane_key` against
-    /// the `seq_commit` carried in `block_hash`'s header. The block must be a
-    /// chain (selected-parent) block at or after the current pruning point;
-    /// non-canonical blocks are rejected with [`ConsensusError::BlockNotInSelectedChain`],
-    /// too-deep blocks with [`ConsensusError::BlockTooDeep`], and genesis with
-    /// [`ConsensusError::BlockIsGenesis`].
+/// Returns a self-contained witness for verifying the lane `lane_key` against
+/// the `seq_commit` carried in `block_hash`'s header. The block must be a
+/// chain (selected-parent) block at or after the current pruning point;
+/// non-canonical blocks are rejected with [`ConsensusError::BlockNotInSelectedChain`],
+/// too-deep blocks with [`ConsensusError::BlockTooDeep`], and genesis with
+/// [`ConsensusError::BlockIsGenesis`].
     fn get_seq_commit_lane_proof(&self, block_hash: Hash, lane_key: Hash) -> ConsensusResult<SeqCommitLaneProof> {
         unimplemented!()
     }
@@ -565,7 +565,7 @@ pub trait ConsensusApi: Send + Sync {
         unimplemented!()
     }
 
-    /// Returns the n most recent pruning points (including the current pruning point)
+/// Returns the n most recent pruning points (including the current pruning point)
     fn get_n_last_pruning_points(&self, n: usize) -> Vec<Hash> {
         unimplemented!()
     }

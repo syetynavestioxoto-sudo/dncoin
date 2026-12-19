@@ -13,7 +13,7 @@ use core::convert::Infallible;
 use kaspa_hashes::{Hash, ZERO_HASH};
 
 /// Key for a branch node in the sparse Merkle tree.
-///
+/// 
 /// - `depth`: level from the root. Depth 0 = root node,
 ///   depth 255 = parent of two leaves.
 /// - `node_key`: the leaf key with bits at big-endian positions beyond `depth`
@@ -25,10 +25,10 @@ pub struct BranchKey {
 }
 
 impl BranchKey {
-    /// Compute the branch key for a leaf `key` at the given `depth`.
-    ///
-    /// Zeroes `(256 - depth)` least-significant bits in the key,
-    /// producing a canonical subtree identifier.
+/// Compute the branch key for a leaf `key` at the given `depth`.
+/// ///
+/// Zeroes `(256 - depth)` least-significant bits in the key,
+/// producing a canonical subtree identifier.
     pub fn new(depth: u8, key: &Hash) -> Self {
         let bits_to_zero = 256 - depth as usize;
         let full_bytes = bits_to_zero / 8;
@@ -63,20 +63,20 @@ pub struct CollapsedLeaf {
 
 /// A node in the sparse Merkle tree: either a standard internal branch
 /// or a collapsed single-leaf subtree.
-///
+/// 
 /// Serialized without a discriminant byte — distinguished by length:
 /// - Internal: `hash[32]` = 32 bytes
 /// - Collapsed: `lane_key[32] ++ leaf_hash[32]` = 64 bytes
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Node {
-    /// Standard internal node — stores the node's own hash.
+/// Standard internal node — stores the node's own hash.
     Internal(Hash),
-    /// Collapsed single-leaf subtree.
+/// Collapsed single-leaf subtree.
     Collapsed(CollapsedLeaf),
 }
 
 impl Node {
-    /// Serialize to bytes. Length-discriminated: 32B for Internal, 64B for Collapsed.
+/// Serialize to bytes. Length-discriminated: 32B for Internal, 64B for Collapsed.
     pub fn to_bytes(&self) -> Vec<u8> {
         match self {
             Node::Internal(hash) => hash.as_bytes().to_vec(),
@@ -89,7 +89,7 @@ impl Node {
         }
     }
 
-    /// Deserialize from bytes. 32B → Internal, 64B → Collapsed.
+/// Deserialize from bytes. 32B → Internal, 64B → Collapsed.
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
         match bytes.len() {
             32 => Some(Node::Internal(Hash::from_bytes(bytes.try_into().unwrap()))),
@@ -111,10 +111,10 @@ pub struct LeafUpdate {
 }
 
 /// Sorted, unique-by-key collection of leaf updates.
-///
+/// 
 /// Required by [`crate::tree::compute_root_update`] which processes leaves bottom-up
 /// and relies on sorted order to pair siblings sharing a branch.
-///
+/// 
 /// Derefs to `[LeafUpdate]` for read access. No `DerefMut` — mutation could break
 /// the sorted/unique invariants.
 pub struct SortedLeafUpdates(alloc::vec::Vec<LeafUpdate>);
@@ -125,13 +125,13 @@ pub struct SortedLeafUpdates(alloc::vec::Vec<LeafUpdate>);
 pub struct SortedLeafUpdatesRef<'a>(&'a [LeafUpdate]);
 
 impl SortedLeafUpdates {
-    /// Build from a sorted map. `BTreeMap` iteration order guarantees
-    /// keys are sorted and unique, so no additional sort/dedup is needed.
+/// Build from a sorted map. `BTreeMap` iteration order guarantees
+/// keys are sorted and unique, so no additional sort/dedup is needed.
     pub fn from_sorted_map<V>(map: &BTreeMap<Hash, V>, mut to_leaf_hash: impl FnMut(&Hash, &V) -> Hash) -> Self {
         Self(map.iter().map(|(k, v)| LeafUpdate { key: *k, leaf_hash: to_leaf_hash(k, v) }).collect())
     }
 
-    /// Build from an unsorted iterator. Sorts and deduplicates (last wins).
+/// Build from an unsorted iterator. Sorts and deduplicates (last wins).
     pub fn from_unsorted(iter: impl IntoIterator<Item = LeafUpdate>) -> Self {
         let mut v: alloc::vec::Vec<LeafUpdate> = iter.into_iter().collect();
         v.sort_unstable_by_key(|u| u.key);
@@ -227,26 +227,26 @@ impl<'a> SortedLeafUpdatesRef<'a> {
 }
 
 /// Read-only node lookup for the Sparse Merkle Tree.
-///
+/// 
 /// This trait is intentionally immutable — tree computations read from the store
 /// and return diffs rather than mutating the store. This prevents bugs where
 /// unchanged nodes are accidentally written.
 pub trait SmtStore {
     type Error: core::fmt::Debug + core::fmt::Display;
 
-    /// Read a node (internal or collapsed) from the store.
+/// Read a node (internal or collapsed) from the store.
     fn get_node(&self, key: &BranchKey) -> Result<Option<Node>, Self::Error>;
 
-    /// Read a leaf hash by its key. Used by `prove()` at the leaf-parent level
-    /// to get sibling leaf hashes that aren't stored as branch nodes.
-    /// Default returns `None` (suitable for consensus stores that don't need prove).
+/// Read a leaf hash by its key. Used by `prove()` at the leaf-parent level
+/// to get sibling leaf hashes that aren't stored as branch nodes.
+/// Default returns `None` (suitable for consensus stores that don't need prove).
     fn get_leaf(&self, _key: &Hash) -> Result<Option<Hash>, Self::Error> {
         Ok(None)
     }
 }
 
 /// In-memory SMT store backed by `BTreeMap`s.
-///
+/// 
 /// Implements [`SmtStore`] for read-only node lookups.
 /// Mutations (`insert_leaf`, `insert_node`) are inherent methods
 /// used by [`SparseMerkleTree`](crate::tree::SparseMerkleTree) in tests.

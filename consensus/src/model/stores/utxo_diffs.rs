@@ -29,7 +29,7 @@ pub trait UtxoDiffsStore: UtxoDiffsStoreReader {
 }
 
 /// A DB + cache implementation of `UtxoDifferencesStore` trait, with concurrency support.
-///
+/// 
 /// Writes go under the post-Toccata versioned key layout `[prefix || hash || 1]`.
 /// Reads transparently handle both layouts: pre-Toccata rows (no version suffix) are
 /// decoded via [`PreToccataUtxoDiff`] and converted to `Arc<UtxoDiff>` with every
@@ -105,11 +105,11 @@ mod tests {
     use kaspa_database::prelude::ConnBuilder;
     use kaspa_database::prelude::StoreErrorPredicates;
 
-    /// Hex bytes captured on the `master` worktree from a 2-add / 2-remove
-    /// pre-Toccata `UtxoDiff`. Same fixture as in
-    /// `consensus/core/src/utxo/utxo_diff.rs`; duplicating it here keeps the
-    /// integration test self-contained and independent of any internals of
-    /// the core crate's test module.
+/// Hex bytes captured on the `master` worktree from a 2-add / 2-remove
+/// pre-Toccata `UtxoDiff`. Same fixture as in
+/// `consensus/core/src/utxo/utxo_diff.rs`; duplicating it here keeps the
+/// integration test self-contained and independent of any internals of
+/// the core crate's test module.
     const PRE_TOCCATA_HEX: &str = "0200000000000000111111111111111111111111111111111111111111111111111111111111111100000000efcdab89674523010000060000000000000076a9140102032a0000000000000001333333333333333333333333333333333333333333333333333333333333333304000000f40100000000000000000200000000000000aabb640000000000000000020000000000000044444444444444444444444444444444444444444444444444444444444444440b000000090300000000000000000400000000000000deadbeef0c000000000000000122222222222222222222222222222222222222222222222222222222222222220700000080841e0000000000000002000000000000005152630000000000000000";
 
     fn pre_toccata_bytes() -> Vec<u8> {
@@ -118,14 +118,14 @@ mod tests {
         bytes
     }
 
-    /// Legacy (unversioned) DB key for a given block hash: `[prefix || hash]`.
+/// Legacy (unversioned) DB key for a given block hash: `[prefix || hash]`.
     fn legacy_row_key(hash: Hash) -> Vec<u8> {
         let mut key = vec![DatabaseStorePrefixes::UtxoDiffs.into()];
         key.extend_from_slice(hash.as_bytes().as_ref());
         key
     }
 
-    /// Versioned DB key for a given block hash: `[prefix || hash || version_suffix]`.
+/// Versioned DB key for a given block hash: `[prefix || hash || version_suffix]`.
     fn versioned_row_key(hash: Hash) -> Vec<u8> {
         let mut key = legacy_row_key(hash);
         key.push(POST_TOCCATA_UTXO_DIFFS_VERSION);
@@ -170,11 +170,11 @@ mod tests {
         assert_eq!(remove_b.covenant_id, None);
     }
 
-    /// Drives a pre-Toccata UtxoDiff blob through the live store: plant
-    /// raw bytes under the unversioned `[prefix || hash]` layout and read
-    /// through `DbUtxoDiffsStore::get`. The store must decode via
-    /// `PreToccataUtxoDiff` and expose the row as an `Arc<UtxoDiff>` with
-    /// every entry's `covenant_id == None`.
+/// Drives a pre-Toccata UtxoDiff blob through the live store: plant
+/// raw bytes under the unversioned `[prefix || hash]` layout and read
+/// through `DbUtxoDiffsStore::get`. The store must decode via
+/// `PreToccataUtxoDiff` and expose the row as an `Arc<UtxoDiff>` with
+/// every entry's `covenant_id == None`.
     #[test]
     fn get_decodes_pre_toccata_row() {
         let (_lifetime, db) = create_temp_db!(ConnBuilder::default().with_files_limit(10));
@@ -192,9 +192,9 @@ mod tests {
         assert!(Arc::ptr_eq(&diff, &diff2), "cache must return the same Arc after the first read");
     }
 
-    /// A post-Toccata write through the store lands under the versioned
-    /// `[prefix || hash || version_suffix]` layout and round-trips via
-    /// `get`.
+/// A post-Toccata write through the store lands under the versioned
+/// `[prefix || hash || version_suffix]` layout and round-trips via
+/// `get`.
     #[test]
     fn post_toccata_round_trip_uses_versioned_layout() {
         let (_lifetime, db) = create_temp_db!(ConnBuilder::default().with_files_limit(10));
@@ -226,9 +226,9 @@ mod tests {
         assert_eq!(*round, *diff);
     }
 
-    /// `insert` must refuse to overwrite a pre-Toccata row — otherwise a
-    /// legacy row and a versioned row could coexist for the same logical
-    /// key and break `read_versioned`'s invariant (1).
+/// `insert` must refuse to overwrite a pre-Toccata row — otherwise a
+/// legacy row and a versioned row could coexist for the same logical
+/// key and break `read_versioned`'s invariant (1).
     #[test]
     fn insert_rejects_existing_legacy_row() {
         let (_lifetime, db) = create_temp_db!(ConnBuilder::default().with_files_limit(10));
@@ -242,8 +242,8 @@ mod tests {
         assert!(err.is_already_exists(), "expected HashAlreadyExists, got {err:?}");
     }
 
-    /// `delete` must clear both layouts so legacy rows cannot be
-    /// resurrected after the key has been deleted.
+/// `delete` must clear both layouts so legacy rows cannot be
+/// resurrected after the key has been deleted.
     #[test]
     fn delete_clears_both_legacy_and_versioned_rows() {
         let (_lifetime, db) = create_temp_db!(ConnBuilder::default().with_files_limit(10));

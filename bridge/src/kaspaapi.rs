@@ -128,7 +128,7 @@ pub struct NodeStatusSnapshot {
 
 pub static NODE_STATUS: Lazy<Mutex<NodeStatusSnapshot>> = Lazy::new(|| Mutex::new(NodeStatusSnapshot::default()));
 
-/// Kaspa API client wrapper using RPC client
+/// DNCoin API client wrapper using RPC client
 /// Both use gRPC under the hood, but through an RPC client wrapper abstraction
 pub struct KaspaApi {
     client: Arc<GrpcClient>,
@@ -138,20 +138,20 @@ pub struct KaspaApi {
 }
 
 impl KaspaApi {
-    /// Create a new Kaspa API client
+/// Create a new DNCoin API client
     pub async fn new(
         address: String,
         coinbase_tag_suffix: Option<String>,
         mut shutdown_rx: watch::Receiver<bool>,
     ) -> Result<Arc<Self>> {
-        info!("Connecting to Kaspa node at {}", address);
+        info!("Connecting to DNCoin node at {}", address);
 
         // GrpcClient requires explicit "grpc://" prefix for connection
         // Always add it if not present (avoids unnecessary connection failure)
         let grpc_address = if address.starts_with("grpc://") { address.clone() } else { format!("grpc://{}", address) };
 
         // Log connection attempt (detailed logs moved to debug)
-        debug!("{} {}", LogColors::api("[API]"), LogColors::label("Establishing RPC connection to Kaspa node:"));
+        debug!("{} {}", LogColors::api("[API]"), LogColors::label("Establishing RPC connection to DNCoin node:"));
         debug!("{} {} {}", LogColors::api("[API]"), LogColors::label("  - Address:"), &grpc_address);
         debug!("{} {} {}", LogColors::api("[API]"), LogColors::label("  - Protocol:"), "gRPC (via RPC client wrapper)");
 
@@ -287,8 +287,8 @@ impl KaspaApi {
         Ok(api)
     }
 
-    /// Start network stats thread
-    /// Fetches network stats every 30 seconds and records them in Prometheus
+/// Start network stats thread
+/// Fetches network stats every 30 seconds and records them in Prometheus
     async fn start_stats_thread(self: Arc<Self>) {
         use crate::prom::record_network_stats;
         use kaspa_rpc_core::{EstimateNetworkHashesPerSecondRequest, GetBlockDagInfoRequest};
@@ -388,7 +388,7 @@ impl KaspaApi {
         }
     }
 
-    /// Submit a block
+/// Submit a block
     pub async fn submit_block(&self, block: Block) -> Result<SubmitBlockResponse> {
         // Use kaspa_consensus_core::hashing::header::hash() for block hash calculation
         // In Kaspa, the block hash is the header hash (transactions are represented by hash_merkle_root in header)
@@ -585,7 +585,7 @@ impl KaspaApi {
         result
     }
 
-    /// Wait for node to sync
+/// Wait for node to sync
     async fn wait_for_sync(&self) -> Result<()> {
         loop {
             match self.client.get_sync_status().await {
@@ -629,7 +629,7 @@ impl KaspaApi {
                 }
             }
 
-            warn!("Kaspa is not synced, waiting for sync before starting bridge");
+            warn!("DNCoin is not synced, waiting for sync before starting bridge");
 
             tokio::select! {
                 _ = shutdown_rx.wait_for(|v| *v) => {
@@ -642,12 +642,12 @@ impl KaspaApi {
         Ok(())
     }
 
-    /// Check if connected
+/// Check if connected
     pub fn is_connected(&self) -> bool {
         *self.connected.lock()
     }
 
-    /// Get block template for a client
+/// Get block template for a client
     pub async fn get_block_template(&self, wallet_addr: &str, _remote_app: &str, _canxium_addr: &str) -> Result<Block> {
         // Retry up to 3 times if we get "Odd number of digits" error
         // This error can occur if the block template has malformed hash fields
@@ -753,7 +753,7 @@ impl KaspaApi {
                     // If the error contains "Odd number of digits", provide more context
                     if error_str.contains("Odd number of digits") {
                         return Err(anyhow::anyhow!(
-                            "Failed to convert RPC block to Block after {} attempts: {} - This usually indicates a malformed hash field in the block template from the Kaspa node. The block may have a hash with an odd-length hex string.",
+                            "Failed to convert RPC block to Block after {} attempts: {} - This usually indicates a malformed hash field in the block template from the DNCoin node. The block may have a hash with an odd-length hex string.",
                             max_retries,
                             error_str
                         ));
@@ -768,7 +768,7 @@ impl KaspaApi {
         Err(anyhow::anyhow!("Failed to get valid block template after {} attempts: {:?}", max_retries, last_error))
     }
 
-    /// Get balances by addresses (for Prometheus metrics)
+/// Get balances by addresses (for Prometheus metrics)
     pub async fn get_balances_by_addresses(&self, addresses: &[String]) -> Result<Vec<(String, u64)>> {
         let parsed_addresses: Result<Vec<Address>, _> = addresses.iter().map(|addr| Address::try_from(addr.as_str())).collect();
 
@@ -806,9 +806,9 @@ impl KaspaApi {
         Ok(resp.blue)
     }
 
-    /// Start listening for block template notifications
-    /// Uses RegisterForNewBlockTemplateNotifications with ticker fallback
-    /// This provides immediate notifications when new blocks are available, with polling as fallback
+/// Start listening for block template notifications
+/// Uses RegisterForNewBlockTemplateNotifications with ticker fallback
+/// This provides immediate notifications when new blocks are available, with polling as fallback
     pub async fn start_block_template_listener<F>(self: Arc<Self>, block_wait_time: Duration, mut block_cb: F) -> Result<()>
     where
         F: FnMut() + Send + 'static,

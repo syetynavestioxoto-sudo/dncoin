@@ -15,7 +15,7 @@ pub enum Error {
     #[error("GRPC client error {0}")]
     TonicStatus(#[from] tonic::Status),
 
-    /// RPC call timeout
+/// RPC call timeout
     #[error("RPC request timeout")]
     Timeout,
 

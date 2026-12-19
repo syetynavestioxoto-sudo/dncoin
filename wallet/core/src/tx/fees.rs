@@ -7,32 +7,32 @@ use borsh::{BorshDeserialize, BorshSerialize};
 use serde::{Deserialize, Serialize};
 
 /// Transaction fees.  Fees are comprised of 2 values:
-///
+/// 
 /// `relay` fees - mandatory fees that are required to relay the transaction
 /// `priority` fees - optional fees applied to the final outgoing transaction
 /// in addition to `relay` fees.
-///
+/// 
 /// Fees can be:
 /// - `SenderPaysAll` - (standard) fees are added to outgoing transaction value
 /// - `ReceiverPaysAll` - all transaction fees are paid by the receiver.
-///
+/// 
 /// NOTE: If priority fees are `0`, fee variants can be used control
 /// who pays the `network` fees.
-///
+/// 
 /// NOTE: `ReceiverPays` variants can fail during the aggregation process
 /// if there are not enough funds to cover the final transaction.
 /// There are 2 solutions to this problem:
-///
+/// 
 /// 1. Use estimation to check that the funds are sufficient.
 /// 2. Check balance and ensure that there is a sufficient amount of funds.
-///
+/// 
 #[derive(Clone, Debug, Serialize, Deserialize, BorshSerialize, BorshDeserialize)]
 pub enum Fees {
-    /// Fee management disabled (sweep transactions, pays all fees)
+/// Fee management disabled (sweep transactions, pays all fees)
     None,
-    /// all fees are added to the final transaction value
+/// all fees are added to the final transaction value
     SenderPays(u64),
-    /// all fees are subtracted from the final transaction value
+/// all fees are subtracted from the final transaction value
     ReceiverPays(u64),
 }
 

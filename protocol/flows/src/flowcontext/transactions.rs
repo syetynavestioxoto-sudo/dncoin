@@ -35,8 +35,8 @@ impl TransactionsSpread {
         }
     }
 
-    /// Returns true if the time has come for running the task of scanning mempool transactions
-    /// and if so, mark the task as running.
+/// Returns true if the time has come for running the task of scanning mempool transactions
+/// and if so, mark the task as running.
     pub fn should_run_mempool_scanning_task(&mut self) -> bool {
         let now = Instant::now();
 
@@ -63,7 +63,7 @@ impl TransactionsSpread {
         true
     }
 
-    /// Returns true if the time for a rebroadcast of the mempool high priority transactions has come.
+/// Returns true if the time for a rebroadcast of the mempool high priority transactions has come.
     pub fn should_rebroadcast(&self) -> bool {
         self.scanning_job_count.is_multiple_of(REBROADCAST_FREQUENCY)
     }
@@ -77,14 +77,14 @@ impl TransactionsSpread {
         self.scanning_task_running = false;
     }
 
-    /// Add the given transactions IDs to a set of IDs to broadcast. The IDs will be broadcasted to all peers
-    /// within transaction Inv messages.
-    ///
-    /// The broadcast itself may happen only during a subsequent call to this function since it is done at most
-    /// every `BROADCAST_INTERVAL` milliseconds or when the queue length is larger than the Inv message
-    /// capacity.
-    ///
-    /// _GO-KASPAD: EnqueueTransactionIDsForPropagation_
+/// Add the given transactions IDs to a set of IDs to broadcast. The IDs will be broadcasted to all peers
+/// within transaction Inv messages.
+/// ///
+/// The broadcast itself may happen only during a subsequent call to this function since it is done at most
+/// every `BROADCAST_INTERVAL` milliseconds or when the queue length is larger than the Inv message
+/// capacity.
+/// ///
+/// _GO-KASPAD: EnqueueTransactionIDsForPropagation_
     pub async fn broadcast_transactions<I: IntoIterator<Item = TransactionId>>(&mut self, transaction_ids: I, should_throttle: bool) {
         self.transaction_ids.enqueue_chunk(transaction_ids);
 

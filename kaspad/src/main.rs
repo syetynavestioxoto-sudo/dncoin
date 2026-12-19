@@ -50,5 +50,5 @@ pub fn main() {
     Arc::new(Signals::new(&core)).init();
 
     core.run();
-    info!("Kaspad has stopped...");
+    info!("DNCoin node has stopped...");
 }

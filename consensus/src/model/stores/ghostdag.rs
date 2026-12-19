@@ -112,7 +112,7 @@ impl GhostdagData {
         self.mergeset_blues.len() + self.mergeset_reds.len()
     }
 
-    /// Returns an iterator to the mergeset in ascending blue work order (tie-breaking by hash)
+/// Returns an iterator to the mergeset in ascending blue work order (tie-breaking by hash)
     pub fn ascending_mergeset_without_selected_parent<'a>(
         &'a self,
         store: &'a (impl GhostdagStoreReader + ?Sized),
@@ -135,7 +135,7 @@ impl GhostdagData {
             })
     }
 
-    /// Returns an iterator to the mergeset in descending blue work order (tie-breaking by hash)
+/// Returns an iterator to the mergeset in descending blue work order (tie-breaking by hash)
     pub fn descending_mergeset_without_selected_parent<'a>(
         &'a self,
         store: &'a (impl GhostdagStoreReader + ?Sized),
@@ -160,7 +160,7 @@ impl GhostdagData {
                 })
     }
 
-    /// Returns an iterator to the mergeset with no specified order (excluding the selected parent)
+/// Returns an iterator to the mergeset with no specified order (excluding the selected parent)
     pub fn unordered_mergeset_without_selected_parent(&self) -> impl Iterator<Item = Hash> + '_ {
         self.mergeset_blues
             .iter()
@@ -169,9 +169,9 @@ impl GhostdagData {
             .chain(self.mergeset_reds.iter().cloned())
     }
 
-    /// Returns an iterator to the mergeset in topological consensus order -- starting with the selected parent,
-    /// and adding the mergeset in increasing blue work order. Note that this is a topological order even though
-    /// the selected parent has highest blue work by def -- since the mergeset is in its anticone.
+/// Returns an iterator to the mergeset in topological consensus order -- starting with the selected parent,
+/// and adding the mergeset in increasing blue work order. Note that this is a topological order even though
+/// the selected parent has highest blue work by def -- since the mergeset is in its anticone.
     pub fn consensus_ordered_mergeset<'a>(
         &'a self,
         store: &'a (impl GhostdagStoreReader + ?Sized),
@@ -179,7 +179,7 @@ impl GhostdagData {
         once(self.selected_parent).chain(self.ascending_mergeset_without_selected_parent(store).map(|s| s.hash))
     }
 
-    /// Returns an iterator to the mergeset in topological consensus order without the selected parent
+/// Returns an iterator to the mergeset in topological consensus order without the selected parent
     pub fn consensus_ordered_mergeset_without_selected_parent<'a>(
         &'a self,
         store: &'a (impl GhostdagStoreReader + ?Sized),
@@ -187,7 +187,7 @@ impl GhostdagData {
         self.ascending_mergeset_without_selected_parent(store).map(|s| s.hash)
     }
 
-    /// Returns an iterator to the mergeset with no specified order (including the selected parent)
+/// Returns an iterator to the mergeset with no specified order (including the selected parent)
     pub fn unordered_mergeset(&self) -> impl Iterator<Item = Hash> + '_ {
         self.mergeset_blues.iter().cloned().chain(self.mergeset_reds.iter().cloned())
     }
@@ -230,20 +230,20 @@ pub trait GhostdagStoreReader {
     fn get_mergeset_reds(&self, hash: Hash) -> Result<BlockHashes, StoreError>;
     fn get_blues_anticone_sizes(&self, hash: Hash) -> Result<HashKTypeMap, StoreError>;
 
-    /// Returns full block data for the requested hash
+/// Returns full block data for the requested hash
     fn get_data(&self, hash: Hash) -> Result<Arc<GhostdagData>, StoreError>;
 
     fn get_compact_data(&self, hash: Hash) -> Result<CompactGhostdagData, StoreError>;
 
-    /// Check if the store contains data for the requested hash
+/// Check if the store contains data for the requested hash
     fn has(&self, hash: Hash) -> Result<bool, StoreError>;
 }
 
 pub trait GhostdagStore: GhostdagStoreReader {
-    /// Insert GHOSTDAG data for block `hash` into the store. Note that GHOSTDAG data
-    /// is added once and never modified, so no need for specific setters for each element.
-    /// Additionally, this means writes are semantically "append-only", which is why
-    /// we can keep the `insert` method non-mutable on self. See "Parallel Processing.md" for an overview.
+/// Insert GHOSTDAG data for block `hash` into the store. Note that GHOSTDAG data
+/// is added once and never modified, so no need for specific setters for each element.
+/// Additionally, this means writes are semantically "append-only", which is why
+/// we can keep the `insert` method non-mutable on self. See "Parallel Processing.md" for an overview.
     fn insert(&self, hash: Hash, data: Arc<GhostdagData>) -> Result<(), StoreError>;
     fn delete(&self, hash: Hash) -> Result<(), StoreError>;
 }

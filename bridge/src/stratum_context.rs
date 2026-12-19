@@ -69,23 +69,23 @@ impl StratumContext {
         })
     }
 
-    /// Check if client is connected
+/// Check if client is connected
     pub fn connected(&self) -> bool {
         !self.disconnecting.load(Ordering::Acquire)
     }
 
-    /// Get client ID
+/// Get client ID
     pub fn id(&self) -> Option<i32> {
         let id = *self.id.lock();
         if id > 0 { Some(id) } else { None }
     }
 
-    /// Set client ID
+/// Set client ID
     pub fn set_id(&self, id: i32) {
         *self.id.lock() = id;
     }
 
-    /// Get context summary
+/// Get context summary
     pub fn summary(&self) -> ContextSummary {
         ContextSummary {
             remote_addr: self.remote_addr.clone(),
@@ -96,20 +96,20 @@ impl StratumContext {
         }
     }
 
-    /// Get remote address string
+/// Get remote address string
     pub fn remote_addr(&self) -> &str {
         &self.remote_addr
     }
 
-    /// Get remote port
+/// Get remote port
     pub fn remote_port(&self) -> u16 {
         self.remote_port
     }
 
-    /// Assign a stable display label when the miner omits `wallet.worker` in authorize.
-    ///
-    /// Uses connection id (`asic-3`), not IP, so Prometheus/dashboard metrics stay non-empty and
-    /// do not leak addresses.
+/// Assign a stable display label when the miner omits `wallet.worker` in authorize.
+/// ///
+/// Uses connection id (`asic-3`), not IP, so Prometheus/dashboard metrics stay non-empty and
+/// do not leak addresses.
     pub fn ensure_default_worker_name(&self) {
         let mut name = self.worker_name.lock();
         if !name.trim().is_empty() {
@@ -118,13 +118,13 @@ impl StratumContext {
         *name = if let Some(id) = self.id() { format!("asic-{}", id) } else { format!("asic-{}", self.remote_port) };
     }
 
-    /// Worker label for stats, Prometheus, and dashboard (never empty after authorize).
+/// Worker label for stats, Prometheus, and dashboard (never empty after authorize).
     pub fn effective_worker_name(&self) -> String {
         self.ensure_default_worker_name();
         self.worker_name.lock().clone()
     }
 
-    /// Send a JSON-RPC response
+/// Send a JSON-RPC response
     pub async fn reply(&self, response: JsonRpcResponse) -> Result<(), ErrorDisconnected> {
         if self.disconnecting.load(Ordering::Acquire) {
             return Err(ErrorDisconnected);
@@ -226,7 +226,7 @@ impl StratumContext {
         Ok(())
     }
 
-    /// Send a JSON-RPC event
+/// Send a JSON-RPC event
     pub async fn send(&self, event: JsonRpcEvent) -> Result<(), ErrorDisconnected> {
         if self.disconnecting.load(Ordering::Acquire) {
             return Err(ErrorDisconnected);
@@ -358,8 +358,8 @@ impl StratumContext {
         Ok(())
     }
 
-    /// Send a minimal Stratum notification (method + params only, no id or jsonrpc)
-    /// This matches the format used by the stratum crate and expected by IceRiver ASICs
+/// Send a minimal Stratum notification (method + params only, no id or jsonrpc)
+/// This matches the format used by the stratum crate and expected by IceRiver ASICs
     pub async fn send_notification(&self, method: &str, params: Vec<serde_json::Value>) -> Result<(), ErrorDisconnected> {
         if self.disconnecting.load(Ordering::Acquire) {
             return Err(ErrorDisconnected);
@@ -486,7 +486,7 @@ impl StratumContext {
         Ok(())
     }
 
-    /// Write data to the connection with backoff
+/// Write data to the connection with backoff
     async fn write_data(&self, data: &[u8]) -> Result<(), ErrorDisconnected> {
         // Check if already disconnected
         if self.disconnecting.load(Ordering::Acquire) {
@@ -549,25 +549,25 @@ impl StratumContext {
         Err(ErrorDisconnected)
     }
 
-    /// Reply with stale share error
+/// Reply with stale share error
     pub async fn reply_stale_share(&self, id: Option<Value>) -> Result<(), ErrorDisconnected> {
         tracing::debug!("[BRIDGE->ASIC] Preparing STALE SHARE response (Error Code: 21, Job not found)");
         self.reply(JsonRpcResponse::error(id, 21, "Job not found", None)).await
     }
 
-    /// Reply with duplicate share error
+/// Reply with duplicate share error
     pub async fn reply_dupe_share(&self, id: Option<Value>) -> Result<(), ErrorDisconnected> {
         tracing::debug!("[BRIDGE->ASIC] Preparing DUPLICATE SHARE response (Error Code: 22, Duplicate share submitted)");
         self.reply(JsonRpcResponse::error(id, 22, "Duplicate share submitted", None)).await
     }
 
-    /// Reply with bad share error
+/// Reply with bad share error
     pub async fn reply_bad_share(&self, id: Option<Value>) -> Result<(), ErrorDisconnected> {
         tracing::debug!("[BRIDGE->ASIC] Preparing BAD SHARE response (Error Code: 20, Unknown problem)");
         self.reply(JsonRpcResponse::error(id, 20, "Unknown problem", None)).await
     }
 
-    /// Reply with low difficulty share error
+/// Reply with low difficulty share error
     pub async fn reply_low_diff_share(&self, id: &serde_json::Value) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         tracing::debug!("[BRIDGE->ASIC] Preparing LOW DIFFICULTY SHARE response (Error Code: 23, Invalid difficulty)");
         self.reply(JsonRpcResponse::error(Some(id.clone()), 23, "Invalid difficulty", None))
@@ -575,7 +575,7 @@ impl StratumContext {
             .map_err(|e| Box::new(std::io::Error::other(e.to_string())) as Box<dyn std::error::Error + Send + Sync>)
     }
 
-    /// Send a response (async)
+/// Send a response (async)
     #[allow(dead_code)]
     async fn send_response(&self, response: JsonRpcResponse) -> Result<(), ErrorDisconnected> {
         let json = serde_json::to_string(&response).map_err(|_| ErrorDisconnected)?;
@@ -583,7 +583,7 @@ impl StratumContext {
         self.write_data(data.as_bytes()).await
     }
 
-    /// Disconnect the client
+/// Disconnect the client
     pub fn disconnect(&self) {
         if !self.disconnecting.swap(true, Ordering::Release) {
             let worker_name = self.worker_name.lock().clone();
@@ -639,7 +639,7 @@ impl StratumContext {
         }
     }
 
-    /// Get a reference to the read half (for reading)
+/// Get a reference to the read half (for reading)
     pub fn get_read_half(&self) -> parking_lot::MutexGuard<'_, Option<tokio::io::ReadHalf<TcpStream>>> {
         self.read_half.lock()
     }

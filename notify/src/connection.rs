@@ -42,7 +42,7 @@ where
         Self { name, sender, channel_type }
     }
 
-    /// Close the connection, ignoring the channel type
+/// Close the connection, ignoring the channel type
     pub fn force_close(&self) -> bool {
         self.sender.close()
     }

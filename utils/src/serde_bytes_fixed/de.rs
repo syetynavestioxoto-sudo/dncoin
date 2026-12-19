@@ -3,7 +3,7 @@
 /// Implementers should also provide implementation for `crate::hex::FromHex`.
 /// N must be in range: (0..=32), this is serde limitation
 pub trait Deserialize<'de, const N: usize>: Sized + crate::hex::FromHex + From<[u8; N]> {
-    /// Deserialize given `deserializer` into `Self`.
+/// Deserialize given `deserializer` into `Self`.
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: serde::Deserializer<'de>;
@@ -15,7 +15,7 @@ pub trait Deserialize<'de, const N: usize>: Sized + crate::hex::FromHex + From<[
 macro_rules! deser_fixed_bytes {
     ($size: expr) => {
         impl<'de, T: $crate::hex::FromHex + From<[u8; $size]>> $crate::serde_bytes_fixed::Deserialize<'de, $size> for T {
-            /// Deserialization function for types `T`
+///         /// Deserialization function for types `T`
             fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
             where
                 D: serde::Deserializer<'de>,

@@ -5,7 +5,7 @@ use crate::tx::TransactionId;
 /// A struct provided to consensus for transaction validation processing calls
 #[derive(Clone, Debug, Default)]
 pub struct TransactionValidationArgs {
-    /// Optional fee/mass threshold above which a bound transaction in not rejected
+/// Optional fee/mass threshold above which a bound transaction in not rejected
     pub feerate_threshold: Option<f64>,
 }
 
@@ -28,7 +28,7 @@ impl TransactionValidationBatchArgs {
         Self { tx_args: HashMap::default() }
     }
 
-    /// Set some fee/mass threshold for transaction `transaction_id`.
+/// Set some fee/mass threshold for transaction `transaction_id`.
     pub fn set_feerate_threshold(&mut self, transaction_id: TransactionId, feerate_threshold: f64) {
         self.tx_args
             .entry(transaction_id)
@@ -52,8 +52,8 @@ mod tests {
     use super::*;
     use std::hash::RandomState;
 
-    /// The batch map must keep the crate-wide std hasher policy (RandomState),
-    /// not hashbrown's own default hasher.
+/// The batch map must keep the crate-wide std hasher policy (RandomState),
+/// not hashbrown's own default hasher.
     #[test]
     fn batch_args_default_hasher_is_random_state() {
         let args = TransactionValidationBatchArgs::new();

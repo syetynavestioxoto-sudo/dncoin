@@ -53,7 +53,7 @@ impl Handler for Node {
     }
 
     fn help(&self, _ctx: &Arc<dyn Context>) -> &'static str {
-        "Manage the local Kaspa node instance"
+        "Manage the local DNCoin node instance"
     }
 
     async fn start(self: Arc<Self>, _ctx: &Arc<dyn Context>) -> cli::Result<()> {
@@ -181,13 +181,13 @@ impl Node {
     async fn display_help(self: Arc<Self>, ctx: Arc<KaspaCli>, _argv: Vec<String>) -> Result<()> {
         ctx.term().help(
             &[
-                ("select", "Select Kaspad executable (binary) location"),
-                ("version", "Display Kaspad executable version"),
-                ("start", "Start the local Kaspa node instance"),
-                ("stop", "Stop the local Kaspa node instance"),
-                ("restart", "Restart the local Kaspa node instance"),
-                ("kill", "Kill the local Kaspa node instance"),
-                ("status", "Get the status of the local Kaspa node instance"),
+                ("select", "Select DNCoin node executable (binary) location"),
+                ("version", "Display DNCoin node executable version"),
+                ("start", "Start the local DNCoin node instance"),
+                ("stop", "Stop the local DNCoin node instance"),
+                ("restart", "Restart the local DNCoin node instance"),
+                ("kill", "Kill the local DNCoin node instance"),
+                ("status", "Get the status of the local DNCoin node instance"),
                 ("mute", "Toggle log output"),
             ],
             None,
@@ -241,12 +241,12 @@ impl Node {
                 term.refresh_prompt();
             }
             Event::Exit(_code) => {
-                tprintln!(ctx, "Kaspad has exited");
+                tprintln!(ctx, "DNCoin node has exited");
                 self.is_running.store(false, Ordering::SeqCst);
                 term.refresh_prompt();
             }
             Event::Error(error) => {
-                tprintln!(ctx, "{}", style(format!("Kaspad error: {error}")).red());
+                tprintln!(ctx, "{}", style(format!("DNCoin node error: {error}")).red());
                 self.is_running.store(false, Ordering::SeqCst);
                 term.refresh_prompt();
             }

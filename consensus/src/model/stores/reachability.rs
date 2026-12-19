@@ -38,12 +38,12 @@ impl ReachabilityData {
 pub trait ReachabilityStoreReader {
     fn has(&self, hash: Hash) -> Result<bool, StoreError>;
     fn get_interval(&self, hash: Hash) -> Result<Interval, StoreError>;
-    /// Returns the reachability *tree* parent of `hash`
+/// Returns the reachability *tree* parent of `hash`
     fn get_parent(&self, hash: Hash) -> Result<Hash, StoreError>;
-    /// Returns the reachability *tree* children of `hash`
+/// Returns the reachability *tree* children of `hash`
     fn get_children(&self, hash: Hash) -> Result<BlockHashes, StoreError>;
     fn get_future_covering_set(&self, hash: Hash) -> Result<BlockHashes, StoreError>;
-    /// Returns the counts of entries in the store. To be used for tests only
+/// Returns the counts of entries in the store. To be used for tests only
     fn count(&self) -> Result<usize, StoreError>;
 }
 

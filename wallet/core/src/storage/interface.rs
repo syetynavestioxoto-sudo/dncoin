@@ -189,52 +189,52 @@ impl OpenArgs {
 
 #[async_trait]
 pub trait Interface: Send + Sync + AnySync {
-    /// enumerate all wallets available in the storage
+/// enumerate all wallets available in the storage
     async fn wallet_list(&self) -> Result<Vec<WalletDescriptor>>;
 
-    /// check if a wallet is currently open
+/// check if a wallet is currently open
     fn is_open(&self) -> bool;
 
-    /// return storage information string (file location)
+/// return storage information string (file location)
     fn location(&self) -> Result<StorageDescriptor>;
 
-    /// returns the name of the currently open wallet or none
+/// returns the name of the currently open wallet or none
     fn descriptor(&self) -> Option<WalletDescriptor>;
 
-    /// encryption used by the currently open wallet
+/// encryption used by the currently open wallet
     fn encryption_kind(&self) -> Result<EncryptionKind>;
 
-    /// rename the currently open wallet (title or the filename)
+/// rename the currently open wallet (title or the filename)
     async fn rename(&self, wallet_secret: &Secret, title: Option<&str>, filename: Option<&str>) -> Result<()>;
 
-    /// change the secret of the currently open wallet
+/// change the secret of the currently open wallet
     async fn change_secret(&self, old_wallet_secret: &Secret, new_wallet_secret: &Secret) -> Result<()>;
 
-    /// checks if the wallet storage is present
+/// checks if the wallet storage is present
     async fn exists(&self, name: Option<&str>) -> Result<bool>;
 
-    /// initialize wallet storage
+/// initialize wallet storage
     async fn create(&self, wallet_secret: &Secret, args: CreateArgs) -> Result<WalletDescriptor>;
 
-    /// establish an open state (load wallet data cache, connect to the database etc.)
+/// establish an open state (load wallet data cache, connect to the database etc.)
     async fn open(&self, wallet_secret: &Secret, args: OpenArgs) -> Result<()>;
 
-    /// suspend commit operations until flush() is called
+/// suspend commit operations until flush() is called
     async fn batch(&self) -> Result<()>;
 
-    /// flush resumes commit operations previously suspended by `suspend()`
+/// flush resumes commit operations previously suspended by `suspend()`
     async fn flush(&self, wallet_secret: &Secret) -> Result<()>;
 
-    /// commit any changes changes to storage
+/// commit any changes changes to storage
     async fn commit(&self, wallet_secret: &Secret) -> Result<()>;
 
-    /// stop the storage subsystem
+/// stop the storage subsystem
     async fn close(&self) -> Result<()>;
 
-    /// export the wallet data
+/// export the wallet data
     async fn wallet_export(&self, wallet_secret: &Secret, options: WalletExportOptions) -> Result<Vec<u8>>;
 
-    /// import the wallet data
+/// import the wallet data
     async fn wallet_import(&self, wallet_secret: &Secret, serialized_wallet_storage: &[u8]) -> Result<WalletDescriptor>;
 
     // ~~~

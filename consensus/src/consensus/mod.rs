@@ -325,7 +325,7 @@ impl Consensus {
         this
     }
 
-    /// A procedure for calling database upgrades which are self-contained (i.e., do not require knowing the DB version)
+/// A procedure for calling database upgrades which are self-contained (i.e., do not require knowing the DB version)
     fn run_database_upgrades(&self) {
         // Upgrade to initialize the new retention root field correctly
         self.retention_root_database_upgrade();
@@ -381,7 +381,7 @@ impl Consensus {
         ]
     }
 
-    /// Acquires a consensus session, blocking data-pruning from occurring until released
+/// Acquires a consensus session, blocking data-pruning from occurring until released
     pub fn acquire_session(&self) -> SessionReadGuard<'_> {
         self.pruning_lock.blocking_read()
     }
@@ -433,9 +433,9 @@ impl Consensus {
         }
     }
 
-    /// Validates that a valid block *header* exists for `hash`.
-    /// When `check_gd` is true, also verifies that GHOSTDAG (and co-pruned level-0 relations) data
-    /// was not pruned (which happens for higher-level pruning proof headers that retain `StatusHeaderOnly`).
+/// Validates that a valid block *header* exists for `hash`.
+/// When `check_gd` is true, also verifies that GHOSTDAG (and co-pruned level-0 relations) data
+/// was not pruned (which happens for higher-level pruning proof headers that retain `StatusHeaderOnly`).
     fn validate_block_exists(&self, hash: Hash, check_gd: bool) -> Result<(), ConsensusError> {
         if match self.statuses_store.read().get(hash).optional().unwrap() {
             Some(status) => status.is_valid(),
@@ -469,7 +469,7 @@ impl Consensus {
             .collect_vec()
     }
 
-    /// See: intrusive_pruning_point_update implementation below for details
+/// See: intrusive_pruning_point_update implementation below for details
     pub fn intrusive_pruning_point_store_writes(
         &self,
         new_pruning_point: Hash,
@@ -523,8 +523,8 @@ impl Consensus {
         Ok(())
     }
 
-    /// Verify that the new pruning point can be safely imported
-    /// and return all new pruning point on path to it that needs to be updated in consensus
+/// Verify that the new pruning point can be safely imported
+/// and return all new pruning point on path to it that needs to be updated in consensus
     fn get_and_verify_path_to_new_pruning_point(&self, new_pruning_point: Hash, syncer_sink: Hash) -> ConsensusResult<VecDeque<Hash>> {
         // Let B.sp denote the selected parent of a block B, let f be the finality depth, and let p be the pruning depth.
         // The new pruning point P can be "finalized" into consensus if:
@@ -633,16 +633,16 @@ impl Consensus {
 
     #[cfg(feature = "test-smt-pruning-diagnostics")]
     #[doc(hidden)]
-    /// Diagnostic invariant helper: count versioned SMT entries at or below a
-    /// pruning cutoff. Used by integration tests to catch stale pruning data.
+/// Diagnostic invariant helper: count versioned SMT entries at or below a
+/// pruning cutoff. Used by integration tests to catch stale pruning data.
     pub fn count_stale_smt_entries(&self, cutoff_blue_score: u64) -> StoreResult<StaleSmtEntriesCount> {
         self.storage.smt_stores.count_entries_at_or_below(cutoff_blue_score)
     }
 
     #[cfg(feature = "test-smt-pruning-diagnostics")]
     #[doc(hidden)]
-    /// Diagnostic invariant helper: return whether the pruning checkpoint has
-    /// caught up with the retention-period root, which marks pruning complete.
+/// Diagnostic invariant helper: return whether the pruning checkpoint has
+/// caught up with the retention-period root, which marks pruning complete.
     pub fn is_pruning_stable(&self) -> StoreResult<bool> {
         let pruning_point_read = self.pruning_point_store.read();
         Ok(pruning_point_read.retention_checkpoint()? == pruning_point_read.retention_period_root()?)
@@ -756,12 +756,12 @@ impl ConsensusApi for Consensus {
         DaaScoreTimestamp { daa_score: compact.daa_score, timestamp: compact.timestamp }
     }
 
-    /// Returns the merge context of `hash`, if the block was already merged by a virtual chain block.
-    ///
-    /// Return semantics:
-    /// - `Err` if `hash` is unknown or outside the retained context required for this query.
-    /// - `Ok(None)` if `hash` is known and retained, but is not yet in `past(sink)`.
-    /// - `Ok(Some(..))` with the merging chain block context otherwise.
+/// Returns the merge context of `hash`, if the block was already merged by a virtual chain block.
+/// ///
+/// Return semantics:
+/// - `Err` if `hash` is unknown or outside the retained context required for this query.
+/// - `Ok(None)` if `hash` is known and retained, but is not yet in `past(sink)`.
+/// - `Ok(Some(..))` with the merging chain block context otherwise.
     fn get_merged_block_context(&self, hash: Hash) -> ConsensusResult<Option<MergedBlockContext>> {
         let _guard = self.pruning_lock.blocking_read();
 
@@ -828,10 +828,10 @@ impl ConsensusApi for Consensus {
         self.pruning_point_store.read().retention_period_root().unwrap()
     }
 
-    /// Estimates the number of blocks and headers stored in the node database.
-    ///
-    /// This is an estimation based on the DAA score difference between the node's `retention root` and `virtual`'s DAA score,
-    /// as such, it does not include non-daa blocks, and does not include headers stored as part of the pruning proof.
+/// Estimates the number of blocks and headers stored in the node database.
+/// ///
+/// This is an estimation based on the DAA score difference between the node's `retention root` and `virtual`'s DAA score,
+/// as such, it does not include non-daa blocks, and does not include headers stored as part of the pruning proof.
     fn estimate_block_count(&self) -> BlockCount {
         // PRUNE SAFETY: retention root is always a current or past pruning point which its header is kept permanently
         let retention_period_root_score = self.headers_store.get_daa_score(self.get_retention_period_root()).unwrap();
@@ -871,8 +871,8 @@ impl ConsensusApi for Consensus {
         Ok(self.services.dag_traversal_manager.calculate_chain_path(low, self.get_sink(), chain_path_added_limit))
     }
 
-    /// Returns a Vec of header samples since genesis
-    /// ordered by ascending daa_score, first entry is genesis
+/// Returns a Vec of header samples since genesis
+/// ordered by ascending daa_score, first entry is genesis
     fn get_chain_block_samples(&self) -> Vec<DaaScoreTimestamp> {
         // We need consistency between the past pruning points, selected chain and header store reads
         let _guard = self.pruning_lock.blocking_read();
@@ -1613,9 +1613,9 @@ impl ConsensusApi for Consensus {
         self.validate_block_exists(high, false)?;
         Ok(self.services.sync_manager.get_missing_block_body_hashes(high)?)
     }
-    /// Returns the set of blocks in the anticone of the current pruning point
-    /// which (may) lack a block body due to being in a transitional state
-    /// If not in a transitional state this list is supposed to be empty
+/// Returns the set of blocks in the anticone of the current pruning point
+/// which (may) lack a block body due to being in a transitional state
+/// If not in a transitional state this list is supposed to be empty
     fn get_body_missing_anticone(&self) -> Vec<Hash> {
         self.pruning_meta_stores.read().get_body_missing_anticone()
     }
@@ -1673,12 +1673,12 @@ impl ConsensusApi for Consensus {
         self.virtual_processor.virtual_finality_point(&self.lkg_virtual_state.load().ghostdag_data, self.pruning_point())
     }
 
-    /// The utxoset is an additive structure,
-    /// to make room for the gradual aggregation of a new utxoset,
-    /// first the old one must be cleared.
-    /// Likewise, clearing the old utxoset is also a gradual process.
-    /// The utxo stable flag guarantees that a full utxoset is never mistaken for
-    /// an incomplete or partially deleted one.
+/// The utxoset is an additive structure,
+/// to make room for the gradual aggregation of a new utxoset,
+/// first the old one must be cleared.
+/// Likewise, clearing the old utxoset is also a gradual process.
+/// The utxo stable flag guarantees that a full utxoset is never mistaken for
+/// an incomplete or partially deleted one.
     fn clear_pruning_utxo_set(&self) {
         let mut pruning_meta_write = self.pruning_meta_stores.write();
         let mut batch = rocksdb::WriteBatch::default();
@@ -1709,9 +1709,9 @@ impl ConsensusApi for Consensus {
         self.pruning_meta_stores.read().pruning_smt_stable_flag()
     }
 
-    /// The usual flow consists of the pruning point naturally updating during pruning, and hence maintains consistency by default
-    /// During pruning catchup, we need to manually update the pruning point and
-    /// make sure that consensus looks "as if" it has just moved to a new pruning point.
+/// The usual flow consists of the pruning point naturally updating during pruning, and hence maintains consistency by default
+/// During pruning catchup, we need to manually update the pruning point and
+/// make sure that consensus looks "as if" it has just moved to a new pruning point.
     fn intrusive_pruning_point_update(&self, new_pruning_point: Hash, syncer_sink: Hash) -> ConsensusResult<()> {
         let pruning_points_to_add = self.get_and_verify_path_to_new_pruning_point(new_pruning_point, syncer_sink)?;
 

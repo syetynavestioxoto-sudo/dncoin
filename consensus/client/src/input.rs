@@ -40,16 +40,16 @@ export interface ITransactionInputVerboseData { }
 
 #[wasm_bindgen]
 extern "C" {
-    /// WASM (TypeScript) type representing `ITransactionInput | TransactionInput`
-    /// @category Consensus
+/// WASM (TypeScript) type representing `ITransactionInput | TransactionInput`
+/// @category Consensus
     #[wasm_bindgen(typescript_type = "ITransactionInput | TransactionInput")]
     pub type TransactionInputT;
-    /// WASM (TypeScript) type representing `ITransactionInput[] | TransactionInput[]`
-    /// @category Consensus
+/// WASM (TypeScript) type representing `ITransactionInput[] | TransactionInput[]`
+/// @category Consensus
     #[wasm_bindgen(typescript_type = "(ITransactionInput | TransactionInput)[]")]
     pub type TransactionInputArrayAsArgT;
-    /// WASM (TypeScript) type representing `TransactionInput[]`
-    /// @category Consensus
+/// WASM (TypeScript) type representing `TransactionInput[]`
+/// @category Consensus
     #[wasm_bindgen(typescript_type = "TransactionInput[]")]
     pub type TransactionInputArrayAsResultT;
 }
@@ -80,7 +80,7 @@ impl TransactionInputInner {
     }
 }
 
-/// Represents a Kaspa transaction input
+/// Represents a DNCoin transaction input
 /// @category Consensus
 #[derive(Clone, Debug, Serialize, Deserialize, CastFromJs)]
 #[wasm_bindgen(inspectable)]

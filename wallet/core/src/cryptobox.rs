@@ -9,13 +9,13 @@ use crypto_box::{
 };
 pub use crypto_box::{PublicKey, SecretKey};
 
-///
+/// 
 /// Primitives for encrypting and decrypting messages using the `crypto_box` crate.
 /// This exists primarily for the purposes of [WASM bindings](crate::wasm::cryptobox::CryptoBox)
 /// to allow access to the `crypto_box` encryption functionality from within web wallets.
-///
+/// 
 /// <https://docs.rs/crypto_box/0.9.1/crypto_box/>
-///
+/// 
 pub struct CryptoBox {
     public_key: PublicKey,
     codec: ChaChaBox,

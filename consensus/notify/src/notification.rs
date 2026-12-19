@@ -144,7 +144,7 @@ impl FinalityConflictResolvedNotification {
 
 #[derive(Debug, Clone)]
 pub struct UtxosChangedNotification {
-    /// Accumulated UTXO diff between the last virtual state and the current virtual state
+/// Accumulated UTXO diff between the last virtual state and the current virtual state
     pub accumulated_utxo_diff: Arc<UtxoDiff>,
     pub virtual_parents: Arc<Vec<Hash>>,
 }

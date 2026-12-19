@@ -141,8 +141,8 @@ pub struct VirtualStateProcessor {
     pub(super) virtual_stores: Arc<RwLock<VirtualStores>>,
     pub(super) pruning_meta_stores: Arc<RwLock<PruningMetaStores>>,
 
-    /// The "last known good" virtual state. To be used by any logic which does not want to wait
-    /// for a possible virtual state write to complete but can rather settle with the last known state
+/// The "last known good" virtual state. To be used by any logic which does not want to wait
+/// for a possible virtual state write to complete but can rather settle with the last known state
     pub lkg_virtual_state: LkgVirtualState,
 
     // Managers and services
@@ -385,11 +385,11 @@ impl VirtualStateProcessor {
         }
     }
 
-    /// Calculates the UTXO state of `to` starting from the state of `from`.
-    /// The provided `diff` is assumed to initially hold the UTXO diff of `from` from virtual.
-    /// The function returns the top-most UTXO-valid block on `chain(to)` which is ideally
-    /// `to` itself (with the exception of returning `from` if `to` is already known to be UTXO disqualified).
-    /// When returning it is guaranteed that `diff` holds the diff of the returned block from virtual
+/// Calculates the UTXO state of `to` starting from the state of `from`.
+/// The provided `diff` is assumed to initially hold the UTXO diff of `from` from virtual.
+/// The function returns the top-most UTXO-valid block on `chain(to)` which is ideally
+/// `to` itself (with the exception of returning `from` if `to` is already known to be UTXO disqualified).
+/// When returning it is guaranteed that `diff` holds the diff of the returned block from virtual
     fn calculate_utxo_state_relatively(&self, stores: &VirtualStores, diff: &mut UtxoDiff, from: Hash, to: Hash) -> Hash {
         // Avoid reorging if disqualified status is already known
         if self.statuses_store.read().get(to).unwrap() == StatusDisqualifiedFromChain {
@@ -592,7 +592,7 @@ impl VirtualStateProcessor {
         Ok(virtual_state)
     }
 
-    /// KIP-21: Compute the sequencing commitment for the virtual block.
+/// KIP-21: Compute the sequencing commitment for the virtual block.
     fn compute_seq_commit(&self, ctx: &UtxoProcessingContext, virtual_ghostdag_data: &GhostdagData, daa_score: u64) -> Hash {
         use kaspa_seq_commit::hashing::mergeset_context_hash;
         use kaspa_seq_commit::types::MergesetContext;
@@ -637,15 +637,15 @@ impl VirtualStateProcessor {
         commit
     }
 
-    /// Compute the genesis block's `seq_commit`, which seeds the initial virtual state.
-    ///
-    /// Computed unconditionally in post-Toccata form. On a network whose genesis predates the
-    /// activation, this value never becomes the one in use: a node with an existing database
-    /// does not process genesis at all, and a node starting from an empty database discards the
-    /// genesis-seeded state as it syncs, because the headers proof builds a staging consensus
-    /// that skips genesis and seeds virtual state at the current pruning point. Any network
-    /// defined from now on is post-activation at genesis, so the post-Toccata form is the live
-    /// one there.
+/// Compute the genesis block's `seq_commit`, which seeds the initial virtual state.
+/// ///
+/// Computed unconditionally in post-Toccata form. On a network whose genesis predates the
+/// activation, this value never becomes the one in use: a node with an existing database
+/// does not process genesis at all, and a node starting from an empty database discards the
+/// genesis-seeded state as it syncs, because the headers proof builds a staging consensus
+/// that skips genesis and seeds virtual state at the current pruning point. Any network
+/// defined from now on is post-activation at genesis, so the post-Toccata form is the live
+/// one there.
     pub(super) fn compute_genesis_seq_commit(&self, ghostdag_data: &GhostdagData) -> SeqCommit {
         let txs = self.genesis.build_genesis_transactions();
 
@@ -708,10 +708,10 @@ impl VirtualStateProcessor {
         SeqCommit(commit)
     }
 
-    /// Read stored SMT metadata for the pruning point.
-    ///
-    /// The receiver derives `inactivity_shortcut_block` from chain headers, so it
-    /// is not transmitted on the wire.
+/// Read stored SMT metadata for the pruning point.
+/// ///
+/// The receiver derives `inactivity_shortcut_block` from chain headers, so it
+/// is not transmitted on the wire.
     pub fn get_pruning_point_smt_metadata(
         &self,
         expected_pruning_point: Hash,
@@ -749,26 +749,26 @@ impl VirtualStateProcessor {
         })
     }
 
-    /// Check if `block_hash` is canonical for SMT lookups.
-    /// ZERO_HASH is treated as always canonical - it marks IBD-imported entries.
-    ///
-    /// After reachability pruning, blocks that were on the selected chain before
-    /// a reorg may have their reachability data deleted - their SMT lane entries
-    /// remain but they are no longer canonical. `Err(KeyNotFound)` from
-    /// `try_is_chain_ancestor_of` means the block's reachability was pruned,
-    /// so it is definitively outside `future(retention_root)` and non-canonical.
+/// Check if `block_hash` is canonical for SMT lookups.
+/// ZERO_HASH is treated as always canonical - it marks IBD-imported entries.
+/// ///
+/// After reachability pruning, blocks that were on the selected chain before
+/// a reorg may have their reachability data deleted - their SMT lane entries
+/// remain but they are no longer canonical. `Err(KeyNotFound)` from
+/// `try_is_chain_ancestor_of` means the block's reachability was pruned,
+/// so it is definitively outside `future(retention_root)` and non-canonical.
     pub fn is_smt_canonical(&self, block_hash: Hash, selected_parent: Hash) -> bool {
         block_hash == ZERO_HASH || matches!(self.reachability_service.try_is_chain_ancestor_of(block_hash, selected_parent), Ok(true))
     }
 
-    /// KIP-21: block hash of the highest chain block at
-    /// `bs <= ghostdag_data.blue_score - finality_depth - 1`. The committed
-    /// `inactivity_shortcut` value is this block's seq_commit (see
-    /// [`Self::inactivity_shortcut`]).
-    ///
-    /// Never returns `ZERO_HASH`. For a chain shallower than `finality_depth + 1`,
-    /// the returned block is genesis; [`Self::inactivity_shortcut`] reads the
-    /// returned header's accepted-ID merkle root.
+/// KIP-21: block hash of the highest chain block at
+/// `bs <= ghostdag_data.blue_score - finality_depth - 1`. The committed
+/// `inactivity_shortcut` value is this block's seq_commit (see
+/// [`Self::inactivity_shortcut`]).
+/// ///
+/// Never returns `ZERO_HASH`. For a chain shallower than `finality_depth + 1`,
+/// the returned block is genesis; [`Self::inactivity_shortcut`] reads the
+/// returned header's accepted-ID merkle root.
     pub(super) fn compute_inactivity_shortcut_block(&self, ghostdag_data: &GhostdagData) -> Hash {
         let selected_parent = ghostdag_data.selected_parent;
 
@@ -826,23 +826,23 @@ impl VirtualStateProcessor {
         current
     }
 
-    /// Derive the `inactivity_shortcut` value folded into `activity_root` from
-    /// its block hash: the block's seqcommit.
-    ///
-    /// Panics on `ZERO_HASH` input — callers must pass a real block hash.
+/// Derive the `inactivity_shortcut` value folded into `activity_root` from
+/// its block hash: the block's seqcommit.
+/// ///
+/// Panics on `ZERO_HASH` input — callers must pass a real block hash.
     pub fn inactivity_shortcut(&self, inactivity_shortcut_block: Hash) -> Hash {
         assert_ne!(inactivity_shortcut_block, ZERO_HASH, "inactivity_shortcut block must be a real block hash");
         self.headers_store.get_header(inactivity_shortcut_block).unwrap().accepted_id_merkle_root
     }
 
-    /// Resolve the `inactivity_shortcut_block` from the POV of an arbitrary chain
-    /// block, using only headers + reachability (no SMT). Used by the IBD receiver
-    /// at the PP boundary before the SMT is imported, and by `import_pruning_point_smt`
-    /// to populate the pruning point metadata row.
-    ///
-    /// Algorithm: walks `pov_block`'s selected-chain ancestors backward by blue_score
-    /// until `bs <= pov.bs - finality_depth - 1`. Folds to genesis on shallow chains,
-    /// matching [`Self::compute_inactivity_shortcut_block`]'s shallow-chain rule.
+/// Resolve the `inactivity_shortcut_block` from the POV of an arbitrary chain
+/// block, using only headers + reachability (no SMT). Used by the IBD receiver
+/// at the PP boundary before the SMT is imported, and by `import_pruning_point_smt`
+/// to populate the pruning point metadata row.
+/// ///
+/// Algorithm: walks `pov_block`'s selected-chain ancestors backward by blue_score
+/// until `bs <= pov.bs - finality_depth - 1`. Folds to genesis on shallow chains,
+/// matching [`Self::compute_inactivity_shortcut_block`]'s shallow-chain rule.
     pub fn inactivity_shortcut_block_for_pov(
         &self,
         pov_block: Hash,
@@ -868,10 +868,10 @@ impl VirtualStateProcessor {
             })
     }
 
-    /// Get the parent's lanes_root, active_lanes_count.
-    /// lanes_root comes from the branch version store; the other two from metadata.
-    /// When the parent has no stored metadata (e.g. pre-toccata or origin predecessor),
-    /// returns `(empty_root, 0)`.
+/// Get the parent's lanes_root, active_lanes_count.
+/// lanes_root comes from the branch version store; the other two from metadata.
+/// When the parent has no stored metadata (e.g. pre-toccata or origin predecessor),
+/// returns `(empty_root, 0)`.
     pub(super) fn get_parent_lanes_root_and_count(&self, selected_parent: Hash, parent_blue_score: u64) -> (Hash, u64) {
         let active_lanes_count = self.smt_metadata_store.get(selected_parent).map(|meta| meta.active_lanes_count()).unwrap_or(0);
         let lanes_root = self.smt_stores.get_lanes_root(SmtReadBounds::for_pov(parent_blue_score, self.finality_depth), |bh| {
@@ -880,8 +880,8 @@ impl VirtualStateProcessor {
         (lanes_root, active_lanes_count)
     }
 
-    /// Expire lanes that fall out of the active window between parent and current blue score.
-    /// Returns the number of lanes expired.
+/// Expire lanes that fall out of the active window between parent and current blue score.
+/// Returns the number of lanes expired.
     pub(super) fn expire_stale_lanes(
         &self,
         proc: &mut kaspa_smt_store::processor::SmtProcessor,
@@ -943,8 +943,8 @@ impl VirtualStateProcessor {
         drop(selected_chain_write);
     }
 
-    /// Caches the DAA and Median time windows of the sink block (if needed). Following, virtual's window calculations will
-    /// naturally hit the cache finding the sink's windows and building upon them.
+/// Caches the DAA and Median time windows of the sink block (if needed). Following, virtual's window calculations will
+/// naturally hit the cache finding the sink's windows and building upon them.
     fn cache_sink_windows(&self, new_sink: Hash, prev_sink: Hash, sink_ghostdag_data: &impl Deref<Target = Arc<GhostdagData>>) {
         // We expect that the `new_sink` is cached (or some close-enough ancestor thereof) if it is equal to the `prev_sink`,
         // Hence we short-circuit the check of the keys in such cases, thereby reducing the access of the read-lock
@@ -963,9 +963,9 @@ impl VirtualStateProcessor {
         }
     }
 
-    /// Returns the max number of tips to consider as virtual parents in a single virtual resolve operation.
-    ///
-    /// Guaranteed to be `>= self.max_block_parents`
+/// Returns the max number of tips to consider as virtual parents in a single virtual resolve operation.
+/// ///
+/// Guaranteed to be `>= self.max_block_parents`
     fn max_virtual_parent_candidates(&self, max_block_parents: usize) -> usize {
         // Limit to max_block_parents x 3 candidates. This way we avoid going over thousands of tips when the network isn't healthy.
         // There's no specific reason for a factor of 3, and its not a consensus rule, just an estimation for reducing the amount
@@ -973,12 +973,12 @@ impl VirtualStateProcessor {
         max_block_parents * 3
     }
 
-    /// Searches for the next valid sink block (SINK = Virtual selected parent). The search is performed
-    /// in the inclusive past of `tips`.
-    /// The provided `diff` is assumed to initially hold the UTXO diff of `prev_sink` from virtual.
-    /// The function returns with `diff` being the diff of the new sink from previous virtual.
-    /// In addition to the found sink the function also returns a queue of additional virtual
-    /// parent candidates ordered in descending blue work order.
+/// Searches for the next valid sink block (SINK = Virtual selected parent). The search is performed
+/// in the inclusive past of `tips`.
+/// The provided `diff` is assumed to initially hold the UTXO diff of `prev_sink` from virtual.
+/// The function returns with `diff` being the diff of the new sink from previous virtual.
+/// In addition to the found sink the function also returns a queue of additional virtual
+/// parent candidates ordered in descending blue work order.
     pub(super) fn sink_search_algorithm(
         &self,
         stores: &VirtualStores,
@@ -1039,11 +1039,11 @@ impl VirtualStateProcessor {
         }
     }
 
-    /// Picks the virtual parents according to virtual parent selection pruning constrains.
-    /// Assumes:
-    ///     1. `selected_parent` is a UTXO-valid block
-    ///     2. `candidates` are an antichain ordered in descending blue work order
-    ///     3. `candidates` do not contain `selected_parent` and `selected_parent.blue work > max(candidates.blue_work)`  
+/// Picks the virtual parents according to virtual parent selection pruning constrains.
+/// Assumes:
+///     1. `selected_parent` is a UTXO-valid block
+///     2. `candidates` are an antichain ordered in descending blue work order
+///     3. `candidates` do not contain `selected_parent` and `selected_parent.blue work > max(candidates.blue_work)`  
     pub(super) fn pick_virtual_parents(
         &self,
         selected_parent: Hash,
@@ -1471,7 +1471,7 @@ impl VirtualStateProcessor {
         ))
     }
 
-    /// Make sure pruning point-related stores are initialized
+/// Make sure pruning point-related stores are initialized
     pub fn init(self: &Arc<Self>) {
         let pruning_point_read = self.pruning_point_store.upgradable_read();
         if pruning_point_read.pruning_point().optional().unwrap().is_none() {
@@ -1489,8 +1489,8 @@ impl VirtualStateProcessor {
         }
     }
 
-    /// Initializes UTXO state of genesis and points virtual at genesis.
-    /// Note that pruning point-related stores are initialized by `init`
+/// Initializes UTXO state of genesis and points virtual at genesis.
+/// Note that pruning point-related stores are initialized by `init`
     pub fn process_genesis(self: &Arc<Self>) {
         // Write the UTXO state of genesis
         self.commit_utxo_state(self.genesis.hash, UtxoDiff::default(), MuHash::new(), AcceptanceData::default(), ZERO_HASH, None, 0);
@@ -1514,7 +1514,7 @@ impl VirtualStateProcessor {
         );
     }
 
-    /// Finalizes the pruning point utxoset state and imports the pruning point utxoset *to* virtual utxoset
+/// Finalizes the pruning point utxoset state and imports the pruning point utxoset *to* virtual utxoset
     pub fn import_pruning_point_utxo_set(
         &self,
         new_pruning_point: Hash,
@@ -1635,7 +1635,7 @@ impl VirtualStateProcessor {
         }
     }
 
-    /// Executes `op` within the thread pool associated with this processor.
+/// Executes `op` within the thread pool associated with this processor.
     pub fn install<OP, R>(&self, op: OP) -> R
     where
         OP: FnOnce() -> R + Send,

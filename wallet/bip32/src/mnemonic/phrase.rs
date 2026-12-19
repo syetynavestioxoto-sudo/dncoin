@@ -47,13 +47,13 @@ impl TryFrom<usize> for WordCount {
 #[derive(Clone)]
 #[wasm_bindgen(inspectable)]
 pub struct Mnemonic {
-    /// Language
+/// Language
     language: Language,
 
-    /// Source entropy for this phrase
+/// Source entropy for this phrase
     entropy: Vec<u8>,
 
-    /// Mnemonic phrase
+/// Mnemonic phrase
     phrase: String,
 }
 
@@ -64,7 +64,7 @@ impl Mnemonic {
         Mnemonic::new(phrase, language.unwrap_or(Language::English))
     }
 
-    /// Validate mnemonic phrase. Returns `true` if the phrase is valid, `false` otherwise.
+/// Validate mnemonic phrase. Returns `true` if the phrase is valid, `false` otherwise.
     pub fn validate(phrase: &str, language: Option<Language>) -> bool {
         Mnemonic::new(phrase, language.unwrap_or(Language::English)).is_ok()
     }
@@ -112,7 +112,7 @@ impl Mnemonic {
         Mnemonic::random_impl(word_count, rand::thread_rng(), language)
     }
 
-    /// Create a random BIP39 mnemonic phrase.
+/// Create a random BIP39 mnemonic phrase.
     pub fn random_impl(word_count: WordCount, mut rng: impl RngCore + CryptoRng, language: Language) -> Result<Self> {
         match word_count {
             WordCount::Words24 => {
@@ -128,7 +128,7 @@ impl Mnemonic {
         }
     }
 
-    /// Create a new BIP39 mnemonic phrase from the given entropy
+/// Create a new BIP39 mnemonic phrase from the given entropy
     pub fn from_entropy(entropy: Vec<u8>, language: Language) -> Result<Self> {
         if entropy.len() != 16 && entropy.len() != 32 {
             return Err(Error::String("Entropy length should be 16 or 32.".to_string()));
@@ -152,14 +152,14 @@ impl Mnemonic {
         Ok(Self { language, entropy: entropy.to_vec(), phrase })
     }
 
-    /// Create a new BIP39 mnemonic phrase from the given string.
-    ///
-    /// The phrase supplied will be checked for word length and validated
-    /// according to the checksum specified in BIP0039.
-    ///
-    /// To use the default language, English, (the only one supported by this
-    /// library and also the only one standardized for BIP39) you can supply
-    /// `Default::default()` as the language.
+/// Create a new BIP39 mnemonic phrase from the given string.
+/// ///
+/// The phrase supplied will be checked for word length and validated
+/// according to the checksum specified in BIP0039.
+/// ///
+/// To use the default language, English, (the only one supported by this
+/// library and also the only one standardized for BIP39) you can supply
+/// `Default::default()` as the language.
     pub fn new<S>(phrase: S, language: Language) -> Result<Self>
     where
         S: AsRef<str>,
@@ -213,22 +213,22 @@ impl Mnemonic {
         }
     }
 
-    /// Get source entropy for this phrase.
+/// Get source entropy for this phrase.
     pub fn entropy(&self) -> &Vec<u8> {
         &self.entropy
     }
 
-    /// Get the mnemonic phrase as a string reference.
+/// Get the mnemonic phrase as a string reference.
     pub fn phrase(&self) -> &str {
         &self.phrase
     }
 
-    /// Language this phrase's wordlist is for
+/// Language this phrase's wordlist is for
     pub fn language(&self) -> Language {
         self.language
     }
 
-    /// Convert this mnemonic phrase into the BIP39 seed value.
+/// Convert this mnemonic phrase into the BIP39 seed value.
     pub fn to_seed(&self, password: &str) -> Seed {
         let salt = Zeroizing::new(format!("mnemonic{password}"));
         let mut seed = [0u8; Seed::SIZE];

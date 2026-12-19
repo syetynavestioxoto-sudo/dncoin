@@ -36,8 +36,8 @@ pub struct UtxoIndex {
     consensus_manager: Arc<ConsensusManager>,
     store: Store,
     covenant_index: bool,
-    /// A runtime value holding a monotonic supply value. Used to prevent supply fluctuations due
-    /// to the single round gap between fee deduction and its payment to miners
+/// A runtime value holding a monotonic supply value. Used to prevent supply fluctuations due
+/// to the single round gap between fee deduction and its payment to miners
     monotonic_circulating_supply: CirculatingSupply,
 }
 
@@ -46,8 +46,8 @@ impl UtxoIndex {
         Store::new(db).has_legacy_db_version()
     }
 
-    /// Creates a new [`UtxoIndex`] within a [`RwLock`]. When `covenant_index` is set, utxo
-    /// diffs also maintain the covenant index store.
+/// Creates a new [`UtxoIndex`] within a [`RwLock`]. When `covenant_index` is set, utxo
+/// diffs also maintain the covenant index store.
     pub fn new(consensus_manager: Arc<ConsensusManager>, db: Arc<DB>, covenant_index: bool) -> UtxoIndexResult<Arc<RwLock<Self>>> {
         let mut utxoindex = Self {
             consensus_manager: consensus_manager.clone(),
@@ -70,14 +70,14 @@ impl UtxoIndex {
 }
 
 impl UtxoIndexApi for UtxoIndex {
-    /// Retrieve circulating supply from the utxoindex db.
+/// Retrieve circulating supply from the utxoindex db.
     fn get_circulating_supply(&self) -> StoreResult<u64> {
         trace!("[{0}] retrieving circulating supply", IDENT);
 
         Ok(self.monotonic_circulating_supply)
     }
 
-    /// Retrieve utxos by script public keys from the utxoindex db.
+/// Retrieve utxos by script public keys from the utxoindex db.
     fn get_utxos_by_script_public_keys(&self, script_public_keys: ScriptPublicKeys) -> StoreResult<UtxoSetByScriptPublicKey> {
         trace!("[{0}] retrieving utxos from {1} script public keys", IDENT, script_public_keys.len());
 
@@ -107,23 +107,23 @@ impl UtxoIndexApi for UtxoIndex {
         self.store.get_utxos_by_covenant_ids_page(covenant_ids, daa_score_range, script_public_keys, cursor, budget)
     }
 
-    /// Retrieve utxos by script public keys from the utxoindex db.
+/// Retrieve utxos by script public keys from the utxoindex db.
     fn get_balance_by_script_public_keys(&self, script_public_keys: ScriptPublicKeys) -> StoreResult<BalanceByScriptPublicKey> {
         trace!("[{0}] retrieving utxos from {1} script public keys", IDENT, script_public_keys.len());
 
         self.store.get_balance_by_script_public_key(script_public_keys)
     }
 
-    /// Retrieve the stored tips of the utxoindex.
+/// Retrieve the stored tips of the utxoindex.
     fn get_utxo_index_tips(&self) -> StoreResult<Arc<BlockHashSet>> {
         trace!("[{0}] retrieving tips", IDENT);
 
         self.store.get_tips()
     }
 
-    /// Updates the [UtxoIndex] via the virtual state supplied:
-    /// 1) Saves updated utxo differences, virtual parent hashes and circulating supply to the database.
-    /// 2) returns an event about utxoindex changes.
+/// Updates the [UtxoIndex] via the virtual state supplied:
+/// 1) Saves updated utxo differences, virtual parent hashes and circulating supply to the database.
+/// 2) returns an event about utxoindex changes.
     fn update(&mut self, utxo_diff: Arc<UtxoDiff>, tips: Arc<Vec<Hash>>) -> UtxoIndexResult<UtxoChanges> {
         trace!("[{0}] updating...", IDENT);
         trace!("[{0}] adding {1} utxos", IDENT, utxo_diff.add.len());
@@ -160,9 +160,9 @@ impl UtxoIndexApi for UtxoIndex {
         Ok(utxoindex_changes.utxo_changes)
     }
 
-    /// Checks to see if the [UtxoIndex] is sync'd. This is done via comparing the utxoindex committed `VirtualParent` hashes with those of the consensus database.
-    ///
-    /// **Note:** Due to sync gaps between the utxoindex and consensus, this function is only reliable while consensus is not processing new blocks.
+/// Checks to see if the [UtxoIndex] is sync'd. This is done via comparing the utxoindex committed `VirtualParent` hashes with those of the consensus database.
+/// ///
+/// **Note:** Due to sync gaps between the utxoindex and consensus, this function is only reliable while consensus is not processing new blocks.
     fn is_synced(&self) -> UtxoIndexResult<bool> {
         trace!("[{0}] checking sync status...", IDENT);
 
@@ -187,11 +187,11 @@ impl UtxoIndexApi for UtxoIndex {
             },
         }
     }
-    /// Deletes and reinstates the utxoindex database, syncing it from scratch via the consensus database.
-    ///
-    /// **Notes:**
-    /// 1) There is an implicit expectation that the consensus store must have VirtualParent tips. i.e. consensus database must be initiated.
-    /// 2) resyncing while consensus notifies of utxo differences, may result in a corrupted db.
+/// Deletes and reinstates the utxoindex database, syncing it from scratch via the consensus database.
+/// ///
+/// **Notes:**
+/// 1) There is an implicit expectation that the consensus store must have VirtualParent tips. i.e. consensus database must be initiated.
+/// 2) resyncing while consensus notifies of utxo differences, may result in a corrupted db.
     fn resync(&mut self) -> UtxoIndexResult<()> {
         info!("Resyncing the utxoindex...");
 
@@ -308,7 +308,7 @@ mod tests {
     use kaspa_database::prelude::ConnBuilder;
     use std::{sync::Arc, time::Instant};
 
-    /// TODO: use proper Simnet when implemented.
+/// TODO: use proper Simnet when implemented.
     #[test]
     fn test_utxoindex() {
         kaspa_core::log::try_init_logger("INFO");

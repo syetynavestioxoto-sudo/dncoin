@@ -20,12 +20,12 @@ pub(crate) struct DbSink<'a> {
     max_batch_entries: usize,
     block_hash: BlockHash,
     nodes_written: usize,
-    /// Per-lane seal depth, populated by [`MergeSink::record_seal`] callbacks.
-    /// Presence in the map = the lane has been sealed (its seal_depth is the
-    /// deepest depth we'll ever need for branches with rep_key matching this
-    /// lane). Absence = unsealed; its containing pending score-index entry
-    /// can't flush yet. `streaming_import` calls [`forget_lane`] after
-    /// flushing an entry to bound memory.
+/// Per-lane seal depth, populated by [`MergeSink::record_seal`] callbacks.
+/// Presence in the map = the lane has been sealed (its seal_depth is the
+/// deepest depth we'll ever need for branches with rep_key matching this
+/// lane). Absence = unsealed; its containing pending score-index entry
+/// can't flush yet. `streaming_import` calls [`forget_lane`] after
+/// flushing an entry to bound memory.
     lane_seal_depth: HashMap<Hash, u8>,
 }
 
@@ -43,12 +43,12 @@ impl<'a> DbSink<'a> {
         }
     }
 
-    /// Persist a branch_version entry at the given `blue_score`.
-    ///
-    /// The bs is supplied per-write (not per-sink) so collapsed leaves are
-    /// versioned at the lane's own bs and internal nodes at the max bs of
-    /// leaves underneath them — matching what the live processor would have
-    /// written. See [`crate::streaming_import`] for the broader motivation.
+/// Persist a branch_version entry at the given `blue_score`.
+/// ///
+/// The bs is supplied per-write (not per-sink) so collapsed leaves are
+/// versioned at the lane's own bs and internal nodes at the max bs of
+/// leaves underneath them — matching what the live processor would have
+/// written. See [`crate::streaming_import`] for the broader motivation.
     pub(crate) fn write_node(&mut self, bk: BranchKey, node: Node, blue_score: u64) -> StoreResult<()> {
         // Writes go directly to the DB branch-version store and intentionally
         // skip the in-memory branch cache. `SmtStores::get_node` treats a
@@ -87,15 +87,15 @@ impl<'a> DbSink<'a> {
         self.nodes_written
     }
 
-    /// `Some(depth)` if the lane has been sealed, `None` otherwise.
+/// `Some(depth)` if the lane has been sealed, `None` otherwise.
     pub(crate) fn seal_depth_for(&self, lane_key: &Hash) -> Option<u8> {
         self.lane_seal_depth.get(lane_key).copied()
     }
 
-    /// Drop the per-lane seal entry for each given `lane_key`. Called by
-    /// `streaming_import` after a pending score-index entry has been flushed,
-    /// so the map's footprint stays bounded by unflushed lanes rather than
-    /// the full import.
+/// Drop the per-lane seal entry for each given `lane_key`. Called by
+/// `streaming_import` after a pending score-index entry has been flushed,
+/// so the map's footprint stays bounded by unflushed lanes rather than
+/// the full import.
     pub(crate) fn forget_lanes<I: IntoIterator<Item = Hash>>(&mut self, lane_keys: I) {
         for lk in lane_keys {
             self.lane_seal_depth.remove(&lk);

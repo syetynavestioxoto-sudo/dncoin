@@ -17,7 +17,7 @@ use std::{collections::HashSet, process::ExitCode};
 async fn main() -> ExitCode {
     match get_vcc_v2().await {
         Ok(_) => {
-            println!("Well done! You successfully completed your first client connection to Kaspa node!");
+            println!("Well done! You successfully completed your first client connection to DNCoin node!");
             ExitCode::SUCCESS
         }
         Err(error) => {

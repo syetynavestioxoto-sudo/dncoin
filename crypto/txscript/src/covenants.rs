@@ -7,14 +7,14 @@ use kaspa_txscript_errors::CovenantsError;
 use std::{collections::HashMap, sync::LazyLock};
 
 /// Context for an input's specific authority over a subset of outputs.
-///
+/// 
 /// Used by scripts to verify the state transitions they directly authorized
 /// (e.g., 1-to-N splits) without scanning unrelated outputs.
 #[cfg_attr(test, derive(PartialEq, Eq, Debug))]
 pub struct CovenantInputContext {
-    /// Indices of outputs that explicitly declare this input as their `authorizing_input`.
-    ///
-    /// This defines the input's direct "children" in the transaction.
+/// Indices of outputs that explicitly declare this input as their `authorizing_input`.
+/// ///
+/// This defines the input's direct "children" in the transaction.
     pub auth_outputs: Vec<usize>,
 }
 
@@ -31,46 +31,46 @@ impl CovenantInputContext {
 }
 
 /// Context for the shared transaction-wide state of a specific Covenant ID.
-///
+/// 
 /// Used for verifying global invariants across all participants of the same covenant
 /// (e.g., merges, batching, or conservation of amounts).
 #[derive(Default)]
 #[cfg_attr(test, derive(PartialEq, Eq, Debug))]
 pub struct CovenantSharedContext {
-    /// Indices of *all* inputs in the transaction carrying this `covenant_id`.
+/// Indices of *all* inputs in the transaction carrying this `covenant_id`.
     pub input_indices: Vec<usize>,
 
-    /// Indices of *all* outputs in the transaction carrying this `covenant_id`.
+/// Indices of *all* outputs in the transaction carrying this `covenant_id`.
     pub output_indices: Vec<usize>,
 }
 
 /// Pre-computed cache mapping inputs and covenant ids to their execution contexts.
-///
+/// 
 /// Enables O(1) access for covenant introspection opcodes.
 #[derive(Default)]
 #[cfg_attr(test, derive(PartialEq, Eq, Debug))]
 pub struct CovenantsContext {
-    /// Maps an input index to its local authority context.
+/// Maps an input index to its local authority context.
     pub input_ctxs: HashMap<usize, CovenantInputContext>,
 
-    /// Maps a covenant id to its shared transaction-wide context.
+/// Maps a covenant id to its shared transaction-wide context.
     pub shared_ctxs: HashMap<Hash, CovenantSharedContext>,
 }
 
 pub static EMPTY_COV_CONTEXT: LazyLock<CovenantsContext> = LazyLock::new(CovenantsContext::default);
 
 impl CovenantsContext {
-    /// Returns the absolute transaction output index of the k-th authorized output.
-    ///
-    /// Missing input contexts are treated as having zero authorized outputs.
+/// Returns the absolute transaction output index of the k-th authorized output.
+/// ///
+/// Missing input contexts are treated as having zero authorized outputs.
     pub(crate) fn auth_output_index(&self, input_idx: usize, k: usize) -> Result<usize, CovenantsError> {
         let auth_outputs = self.input_ctxs.get(&input_idx).map(|ctx| ctx.auth_outputs.as_slice()).unwrap_or_default();
         auth_outputs.get(k).copied().ok_or(CovenantsError::InvalidAuthCovOutIndex(k, input_idx, auth_outputs.len()))
     }
 
-    /// Returns the number of outputs authorized by this input.
-    ///
-    /// Missing input contexts are treated as having zero authorized outputs.
+/// Returns the number of outputs authorized by this input.
+/// ///
+/// Missing input contexts are treated as having zero authorized outputs.
     pub(crate) fn num_auth_outputs(&self, input_idx: usize) -> usize {
         self.input_ctxs.get(&input_idx).map_or(0, |ctx| ctx.auth_outputs.len())
     }
@@ -93,11 +93,11 @@ impl CovenantsContext {
         output_indices.get(k).copied().ok_or(CovenantsError::InvalidCovOutIndex(covenant_id, k))
     }
 
-    /// Constructs the covenants execution context for a transaction.
-    ///
-    /// Collects per-input and shared covenant relations from the transaction,
-    /// validating covenant bindings and handling both continuation and genesis
-    /// cases. Genesis outputs are validated but do not populate covenant contexts.
+/// Constructs the covenants execution context for a transaction.
+/// ///
+/// Collects per-input and shared covenant relations from the transaction,
+/// validating covenant bindings and handling both continuation and genesis
+/// cases. Genesis outputs are validated but do not populate covenant contexts.
     pub fn from_tx(tx: &impl VerifiableTransaction) -> Result<Self, CovenantsError> {
         let mut ctx = CovenantsContext::default();
 
@@ -181,12 +181,12 @@ mod tests {
         covenant_group: u64, // Outputs with the same group id share a covenant id
     }
 
-    /// Creates a transaction with configurable inputs and outputs for testing both genesis and continuation cases.
-    ///
-    /// - `input_covenant_ids`: Covenant id for each input (None for no covenant, Some for covenant-carrying inputs)
-    /// - `outputs`: Configuration for each output
-    /// - `compute_correct_ids`: If true, computes covenant ids for genesis outputs via hashing;
-    ///   continuation outputs (where input covenant matches covenant_group) use covenant_group as-is
+/// Creates a transaction with configurable inputs and outputs for testing both genesis and continuation cases.
+/// ///
+/// - `input_covenant_ids`: Covenant id for each input (None for no covenant, Some for covenant-carrying inputs)
+/// - `outputs`: Configuration for each output
+/// - `compute_correct_ids`: If true, computes covenant ids for genesis outputs via hashing;
+///   continuation outputs (where input covenant matches covenant_group) use covenant_group as-is
     fn create_genesis_tx(
         input_covenant_ids: Vec<Option<u64>>,
         outputs: Vec<OutputConfig>,

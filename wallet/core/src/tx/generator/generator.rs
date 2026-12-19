@@ -89,41 +89,41 @@ const MAXIMUM_TRANSACTION_CRITERIA_MASS_SANITY_CHECK: u64 = MAXIMUM_STANDARD_TRA
 
 /// Mutable [`Generator`] state used to track the current transaction generation process.
 struct Context {
-    /// iterator containing UTXO entries available for transaction generation
+/// iterator containing UTXO entries available for transaction generation
     utxo_source_iterator: Box<dyn Iterator<Item = UtxoEntryReference> + Send + Sync + 'static>,
-    /// List of priority UTXO entries, that are consumed before polling the iterator
+/// List of priority UTXO entries, that are consumed before polling the iterator
     priority_utxo_entries: Option<VecDeque<UtxoEntryReference>>,
-    /// HashSet containing priority UTXO entries, used for filtering
-    /// for potential duplicates from the iterator
+/// HashSet containing priority UTXO entries, used for filtering
+/// for potential duplicates from the iterator
     priority_utxo_entry_filter: Option<HashSet<UtxoEntryReference>>,
-    /// total number of UTXOs consumed by the single generator instance
+/// total number of UTXOs consumed by the single generator instance
     aggregated_utxos: usize,
-    /// total fees of all transactions issued by
-    /// the single generator instance
+/// total fees of all transactions issued by
+/// the single generator instance
     aggregate_fees: u64,
-    /// total mass of all transactions issued by
-    /// the single generator instance
+/// total mass of all transactions issued by
+/// the single generator instance
     aggregate_mass: u64,
-    /// number of generated transactions
+/// number of generated transactions
     number_of_transactions: usize,
-    /// Number of generated stages. Stage represents multiple transactions
-    /// executed in parallel. Each stage is a tree level in the transaction
-    /// tree. When calculating time for submission of transactions, the estimated
-    /// time per transaction (either as DAA score or a fee-rate based estimate)
-    /// should be multiplied by the number of stages.
+/// Number of generated stages. Stage represents multiple transactions
+/// executed in parallel. Each stage is a tree level in the transaction
+/// tree. When calculating time for submission of transactions, the estimated
+/// time per transaction (either as DAA score or a fee-rate based estimate)
+/// should be multiplied by the number of stages.
     number_of_stages: usize,
-    /// current tree stage
+/// current tree stage
     stage: Option<Box<Stage>>,
-    /// Rejected or "stashed" UTXO entries that are consumed before polling
-    /// the iterator. This store is used in edge cases when UTXO entry from the
-    /// iterator has been consumed but was rejected due to mass constraints or
-    /// other conditions.
+/// Rejected or "stashed" UTXO entries that are consumed before polling
+/// the iterator. This store is used in edge cases when UTXO entry from the
+/// iterator has been consumed but was rejected due to mass constraints or
+/// other conditions.
     utxo_stash: VecDeque<UtxoEntryReference>,
-    /// final transaction id
+/// final transaction id
     final_transaction_id: Option<TransactionId>,
-    /// signifies that the generator is finished
-    /// no more items will be produced in the
-    /// iterator or a stream
+/// signifies that the generator is finished
+/// no more items will be produced in the
+/// iterator or a stream
     is_done: bool,
 }
 
@@ -131,15 +131,15 @@ struct Context {
 /// transactions processed during a stage.
 #[derive(Default)]
 struct Stage {
-    /// iterator containing UTXO entries from the previous tree stage
+/// iterator containing UTXO entries from the previous tree stage
     utxo_iterator: Option<Box<dyn Iterator<Item = UtxoEntryReference> + Send + Sync + 'static>>,
-    /// UTXOs generated during this stage
+/// UTXOs generated during this stage
     utxo_accumulator: Vec<UtxoEntryReference>,
-    /// Total aggregate value of all inputs consumed during this stage
+/// Total aggregate value of all inputs consumed during this stage
     aggregate_input_value: u64,
-    /// Total aggregate value of all fees incurred during this stage
+/// Total aggregate value of all fees incurred during this stage
     aggregate_fees: u64,
-    /// Total number of transactions generated during this stage
+/// Total number of transactions generated during this stage
     number_of_transactions: usize,
 }
 
@@ -168,25 +168,25 @@ impl std::fmt::Debug for Stage {
     }
 }
 
-///
+/// 
 ///  Indicates the type of data yielded by the generator
-///
+/// 
 #[derive(Debug, Copy, Clone)]
 pub enum DataKind {
-    /// No operation should be performed (abort)
-    /// Used for handling exceptions, such as rejecting
-    /// to produce dust outputs during sweep transactions.
+/// No operation should be performed (abort)
+/// Used for handling exceptions, such as rejecting
+/// to produce dust outputs during sweep transactions.
     NoOp,
-    /// A "tree node" or "relay" transaction meant for multi-stage
-    /// operations. This transaction combines multiple UTXOs
-    /// into a single transaction to the supplied change address.
+/// A "tree node" or "relay" transaction meant for multi-stage
+/// operations. This transaction combines multiple UTXOs
+/// into a single transaction to the supplied change address.
     Node,
-    /// A "tree edge" transaction meant for multi-stage
-    /// processing. Signifies completion of the tree level (stage).
-    /// This operation will create a new tree level (stage).
+/// A "tree edge" transaction meant for multi-stage
+/// processing. Signifies completion of the tree level (stage).
+/// This operation will create a new tree level (stage).
     Edge,
-    /// Final transaction combining the entire aggregated UTXO set
-    /// into a single set of supplied outputs.
+/// Final transaction combining the entire aggregated UTXO set
+/// into a single set of supplied outputs.
     Final,
 }
 
@@ -202,26 +202,26 @@ impl DataKind {
     }
 }
 
-///
+/// 
 /// Single transaction data accumulator.  This structure is used to accumulate
 /// and track all necessary transaction data and is then used to create
 /// an actual transaction.
-///
+/// 
 #[derive(Debug)]
 struct Data {
-    /// Transaction inputs accumulated during processing
+/// Transaction inputs accumulated during processing
     inputs: Vec<TransactionInput>,
-    /// UTXO entries referenced by transaction inputs
+/// UTXO entries referenced by transaction inputs
     utxo_entry_references: Vec<UtxoEntryReference>,
-    /// Addresses referenced by transaction inputs
+/// Addresses referenced by transaction inputs
     addresses: HashSet<Address>,
-    /// Aggregate transaction non-contextual masses, inited with blank transaction
+/// Aggregate transaction non-contextual masses, inited with blank transaction
     aggregate_non_contextual_masses: NonContextualMasses,
-    /// Transaction fees based on the aggregate mass
+/// Transaction fees based on the aggregate mass
     transaction_fees: u64,
-    /// Aggregate value of all inputs
+/// Aggregate value of all inputs
     aggregate_input_value: u64,
-    /// Optional change output value
+/// Optional change output value
     change_output_value: Option<u64>,
 }
 
@@ -244,30 +244,30 @@ impl Data {
 /// Helper struct for passing around transaction value
 #[derive(Debug)]
 struct FinalTransaction {
-    /// Total output value required for the final transaction
+/// Total output value required for the final transaction
     value_no_fees: u64,
-    /// Total output value required for the final transaction + priority fees
+/// Total output value required for the final transaction + priority fees
     value_with_priority_fee: u64,
 }
 
 /// Helper struct for obtaining properties related to
 /// transaction mass calculations.
 struct MassDisposition {
-    /// Transaction mass derived from compute and storage mass
+/// Transaction mass derived from compute and storage mass
     transaction_mass: u64,
-    /// Calculated storage mass
+/// Calculated storage mass
     storage_mass: u64,
-    /// Calculated transaction fees
+/// Calculated transaction fees
     transaction_fees: u64,
-    /// Flag signaling that computed values require change to be absorbed to fees.
-    /// This occurs when the change is dust or the change is below the fees
-    /// produced by the storage mass.
+/// Flag signaling that computed values require change to be absorbed to fees.
+/// This occurs when the change is dust or the change is below the fees
+/// produced by the storage mass.
     absorb_change_to_fees: bool,
 }
 
-///
+/// 
 ///  Internal Generator settings and references
-///
+/// 
 struct Inner {
     // Atomic abortable trigger that will cause the processing to halt with `Error::Aborted`
     abortable: Option<Abortable>,
@@ -297,9 +297,9 @@ struct Inner {
     standard_change_output_non_contextual_masses: NonContextualMasses,
     // fee rate
     fee_rate: Option<f64>,
-    /// None means sweep all UTXOs to change address
-    ///
-    /// Some means user requested a payment destination
+/// None means sweep all UTXOs to change address
+/// ///
+/// Some means user requested a payment destination
     final_transaction: Option<FinalTransaction>,
     // applies only to the final transaction
     final_transaction_priority_fee: Fees,
@@ -340,16 +340,16 @@ impl std::fmt::Debug for Inner {
     }
 }
 
-///
+/// 
 /// Transaction generator
-///
+/// 
 #[derive(Clone)]
 pub struct Generator {
     inner: Arc<Inner>,
 }
 
 impl Generator {
-    /// Create a new [`Generator`] instance using [`GeneratorSettings`].
+/// Create a new [`Generator`] instance using [`GeneratorSettings`].
     pub fn try_new(settings: GeneratorSettings, signer: Option<Arc<dyn SignerT>>, abortable: Option<&Abortable>) -> Result<Self> {
         let GeneratorSettings {
             version,
@@ -498,25 +498,25 @@ impl Generator {
         Ok(Self { inner: Arc::new(inner) })
     }
 
-    /// Returns the current [`NetworkType`]
+/// Returns the current [`NetworkType`]
     #[inline(always)]
     pub fn network_type(&self) -> NetworkType {
         self.inner.network_id.into()
     }
 
-    /// Returns the current [`NetworkId`]
+/// Returns the current [`NetworkId`]
     #[inline(always)]
     pub fn network_id(&self) -> NetworkId {
         self.inner.network_id
     }
 
-    /// Returns current [`NetworkParams`]
+/// Returns current [`NetworkParams`]
     #[inline(always)]
     pub fn network_params(&self) -> &NetworkParams {
         self.inner.network_params
     }
 
-    /// Returns owned mass calculator instance (bound to [`NetworkParams`] of the [`Generator`])
+/// Returns owned mass calculator instance (bound to [`NetworkParams`] of the [`Generator`])
     #[inline(always)]
     pub fn mass_calculator(&self) -> &MassCalculator {
         &self.inner.mass_calculator
@@ -527,83 +527,83 @@ impl Generator {
         self.inner.compute_commit
     }
 
-    /// The underlying [`UtxoContext`] (if available).
+/// The underlying [`UtxoContext`] (if available).
     #[inline(always)]
     pub fn source_utxo_context(&self) -> &Option<UtxoContext> {
         &self.inner.source_utxo_context
     }
 
-    /// Signifies that the transaction is a transfer between accounts
+/// Signifies that the transaction is a transfer between accounts
     #[inline(always)]
     pub fn destination_utxo_context(&self) -> &Option<UtxoContext> {
         &self.inner.destination_utxo_context
     }
 
-    /// Core [`Multiplexer<Events>`] (if available)
+/// Core [`Multiplexer<Events>`] (if available)
     #[inline(always)]
     pub fn multiplexer(&self) -> &Option<Multiplexer<Box<Events>>> {
         &self.inner.multiplexer
     }
 
-    /// Mutable context used by the generator to track state
+/// Mutable context used by the generator to track state
     #[inline(always)]
     fn context(&self) -> MutexGuard<'_, Context> {
         self.inner.context.lock().unwrap()
     }
 
-    /// Returns the underlying instance of the [Signer](SignerT)
+/// Returns the underlying instance of the [Signer](SignerT)
     #[inline(always)]
     pub(crate) fn signer(&self) -> &Option<Arc<dyn SignerT>> {
         &self.inner.signer
     }
 
-    /// The total amount of fees in SOMPI consumed during the transaction generation process.
+/// The total amount of fees in SOMPI consumed during the transaction generation process.
     #[inline(always)]
     pub fn aggregate_fees(&self) -> u64 {
         self.context().aggregate_fees
     }
 
-    /// The total number of UTXOs consumed during the transaction generation process.
+/// The total number of UTXOs consumed during the transaction generation process.
     #[inline(always)]
     pub fn aggregate_utxos(&self) -> usize {
         self.context().aggregated_utxos
     }
 
-    /// The final transaction amount (if available).
+/// The final transaction amount (if available).
     #[inline(always)]
     pub fn final_transaction_value_no_fees(&self) -> Option<u64> {
         self.inner.final_transaction.as_ref().map(|final_transaction| final_transaction.value_no_fees)
     }
 
-    /// Returns the final transaction id if the generator has finished successfully.
+/// Returns the final transaction id if the generator has finished successfully.
     #[inline(always)]
     pub fn final_transaction_id(&self) -> Option<TransactionId> {
         self.context().final_transaction_id
     }
 
-    /// Returns an async Stream causes the [Generator] to produce
-    /// transaction for each stream item request. NOTE: transactions
-    /// are generated only when each stream item is polled.
+/// Returns an async Stream causes the [Generator] to produce
+/// transaction for each stream item request. NOTE: transactions
+/// are generated only when each stream item is polled.
     #[inline(always)]
     pub fn stream(&self) -> impl Stream<Item = Result<PendingTransaction>> + 'static {
         Box::pin(PendingTransactionStream::new(self))
     }
 
-    /// Returns an iterator that causes the [Generator] to produce
-    /// transaction for each iterator poll request. NOTE: transactions
-    /// are generated only when the returned iterator is iterated.
+/// Returns an iterator that causes the [Generator] to produce
+/// transaction for each iterator poll request. NOTE: transactions
+/// are generated only when the returned iterator is iterated.
     #[inline(always)]
     pub fn iter(&self) -> impl Iterator<Item = Result<PendingTransaction>> {
         PendingTransactionIterator::new(self)
     }
 
-    /// Get next UTXO entry. This function obtains UTXO in the following order:
-    /// 1. From the UTXO stash (used to store UTxOs that were consumed during previous transaction generation but were rejected due to various conditions, such as mass overflow)
-    /// 2. From the current stage
-    /// 3. From priority UTXO entries
-    /// 4. From the UTXO source iterator (while filtering against priority UTXO entries)
-    ///
-    /// It skips entries that has a covenant_id defined, this is to avoid unintended lineage discontinuation
+/// Get next UTXO entry. This function obtains UTXO in the following order:
+/// 1. From the UTXO stash (used to store UTxOs that were consumed during previous transaction generation but were rejected due to various conditions, such as mass overflow)
+/// 2. From the current stage
+/// 3. From priority UTXO entries
+/// 4. From the UTXO source iterator (while filtering against priority UTXO entries)
+/// ///
+/// It skips entries that has a covenant_id defined, this is to avoid unintended lineage discontinuation
     fn get_utxo_entry(&self, context: &mut Context, stage: &mut Stage) -> Option<UtxoEntryReference> {
         loop {
             // 1. from the stash
@@ -648,13 +648,13 @@ impl Generator {
         }
     }
 
-    /// Adds a [`UtxoEntryReference`] to the UTXO stash. UTXO stash
-    /// is the first source of UTXO entries.
+/// Adds a [`UtxoEntryReference`] to the UTXO stash. UTXO stash
+/// is the first source of UTXO entries.
     pub fn stash(&self, into_iter: impl IntoIterator<Item = UtxoEntryReference>) {
         self.context().utxo_stash.extend(into_iter);
     }
 
-    /// Calculates fees for the current aggregate plus a standard change output
+/// Calculates fees for the current aggregate plus a standard change output
     #[inline(always)]
     fn calc_relay_fees_with_standard_change_output(&self, data: &Data, additional_relay_mass: u64) -> u64 {
         let non_contextual_masses = data.aggregate_non_contextual_masses + self.inner.standard_change_output_non_contextual_masses;
@@ -663,14 +663,14 @@ impl Generator {
         self.calc_relay_fees_for_mass(relay_mass)
     }
 
-    /// Calculates fees from an estimated non-contextual mass before a concrete transaction is built.
-    /// This is useful while deciding whether a candidate reaches a relay boundary.
-    /// Once concrete outputs are known, use `calc_transaction_fees_for_outputs`.
+/// Calculates fees from an estimated non-contextual mass before a concrete transaction is built.
+/// This is useful while deciding whether a candidate reaches a relay boundary.
+/// Once concrete outputs are known, use `calc_transaction_fees_for_outputs`.
     fn calc_relay_fees_for_mass(&self, relay_mass: u64) -> u64 {
         self.inner.mass_calculator.calc_minimum_transaction_fee_from_mass(relay_mass).max(self.calc_fee_rate(relay_mass))
     }
 
-    /// Calculates fees after concrete outputs are selected and contextual storage mass is known.
+/// Calculates fees after concrete outputs are selected and contextual storage mass is known.
     fn calc_transaction_fees_for_outputs(
         &self,
         data: &Data,
@@ -693,11 +693,11 @@ impl Generator {
         Ok(relay_fee.max(self.calc_fee_rate(transaction_mass)))
     }
 
-    /// Main UTXO entry processing loop. This function sources UTXOs from [`Generator::get_utxo_entry()`] and
-    /// accumulates consumed UTXO entry data within the [`Context`], [`Stage`] and [`Data`] structures.
-    ///
-    /// The general processing pattern can be described as follows:
-    ///
+/// Main UTXO entry processing loop. This function sources UTXOs from [`Generator::get_utxo_entry()`] and
+/// accumulates consumed UTXO entry data within the [`Context`], [`Stage`] and [`Data`] structures.
+/// ///
+/// The general processing pattern can be described as follows:
+/// ///
     /**
     loop {
        1. Obtain UTXO entry from [`Generator::get_utxo_entry()`]
@@ -759,8 +759,8 @@ impl Generator {
         }
     }
 
-    /// Test if the current state has additional UTXOs. Use with caution as this
-    /// function polls the iterator and relocates UTXO into UTXO stash.
+/// Test if the current state has additional UTXOs. Use with caution as this
+/// function polls the iterator and relocates UTXO into UTXO stash.
     fn has_utxo_entries(&self, context: &mut Context, stage: &mut Stage) -> bool {
         if let Some(utxo_entry_reference) = self.get_utxo_entry(context, stage) {
             context.utxo_stash.push_back(utxo_entry_reference);
@@ -770,7 +770,7 @@ impl Generator {
         }
     }
 
-    /// Add a single input (UTXO) to the transaction accumulator.
+/// Add a single input (UTXO) to the transaction accumulator.
     fn aggregate_utxo(
         &self,
         context: &mut Context,
@@ -817,11 +817,11 @@ impl Generator {
         }
     }
 
-    /// Resolves relay-only sweep/compound generation once no more source UTXOs are available.
-    ///
-    /// At this point there is payment target (caller requested a change). The accumulated inputs are
-    /// either ignored, emitted as the last transaction of an in-progress compound stage, or emitted
-    /// directly as the final sweep transaction.
+/// Resolves relay-only sweep/compound generation once no more source UTXOs are available.
+/// ///
+/// At this point there is payment target (caller requested a change). The accumulated inputs are
+/// either ignored, emitted as the last transaction of an in-progress compound stage, or emitted
+/// directly as the final sweep transaction.
     fn finish_relay_stage_processing(&self, context: &mut Context, stage: &mut Stage, mut data: Data) -> Result<(DataKind, Data)> {
         if context.aggregated_utxos < 2 {
             // with fewer inputs, there is no consolidation transaction to emit
@@ -862,8 +862,8 @@ impl Generator {
         }
     }
 
-    /// Calculate storage mass using inputs from `Data`
-    /// and `output_harmonics` supplied by the user
+/// Calculate storage mass using inputs from `Data`
+/// and `output_harmonics` supplied by the user
     fn calc_storage_mass(&self, data: &Data, output_harmonics: u64) -> u64 {
         let calc = &self.inner.mass_calculator;
         // TODO(wallet-storage-mass-inconcistency): Remove this helper from generator decisions. Once candidate
@@ -875,9 +875,9 @@ impl Generator {
         self.inner.fee_rate.map(|fee_rate| (fee_rate * mass as f64) as u64).unwrap_or(0)
     }
 
-    /// Check if the current state has sufficient funds for the final transaction,
-    /// initiate new stage if necessary, or finish stage processing creating the
-    /// final transaction.
+/// Check if the current state has sufficient funds for the final transaction,
+/// initiate new stage if necessary, or finish stage processing creating the
+/// final transaction.
     fn try_finish_standard_stage_processing(
         &self,
         context: &mut Context,
@@ -1097,8 +1097,8 @@ impl Generator {
         }
     }
 
-    /// Generate an `Edge` transaction. This function is called when the transaction
-    /// processing has aggregated sufficient inputs to match requested outputs.
+/// Generate an `Edge` transaction. This function is called when the transaction
+/// processing has aggregated sufficient inputs to match requested outputs.
     fn generate_edge_transaction(&self, context: &mut Context, stage: &mut Stage, data: &mut Data) -> Result<Option<DataKind>> {
         let calc = &self.inner.mass_calculator;
 
@@ -1140,17 +1140,17 @@ impl Generator {
         }
     }
 
-    /// Generates a single transaction by draining the supplied UTXO iterator.
-    /// This function is used by the by the available async Stream and Iterator
-    /// implementations to generate a stream of transactions.
-    ///
-    /// This function returns `None` once the supplied UTXO iterator is depleted.
-    ///
-    /// This function runs a continuous loop by ingesting inputs from the UTXO
-    /// iterator, analyzing the resulting transaction mass, and either producing
-    /// an intermediate "batch" transaction sending funds to the change address
-    /// or creating a final transaction with the requested set of outputs and the
-    /// payload.
+/// Generates a single transaction by draining the supplied UTXO iterator.
+/// This function is used by the by the available async Stream and Iterator
+/// implementations to generate a stream of transactions.
+/// ///
+/// This function returns `None` once the supplied UTXO iterator is depleted.
+/// ///
+/// This function runs a continuous loop by ingesting inputs from the UTXO
+/// iterator, analyzing the resulting transaction mass, and either producing
+/// an intermediate "batch" transaction sending funds to the change address
+/// or creating a final transaction with the requested set of outputs and the
+/// payload.
     pub fn generate_transaction(&self) -> Result<Option<PendingTransaction>> {
         let mut context = self.context();
 
@@ -1356,8 +1356,8 @@ impl Generator {
         UtxoEntryReference { utxo: Arc::new(utxo) }
     }
 
-    /// Produces [`GeneratorSummary`] for the current state of the generator.
-    /// This method is useful for creation of transaction estimations.
+/// Produces [`GeneratorSummary`] for the current state of the generator.
+/// This method is useful for creation of transaction estimations.
     pub fn summary(&self) -> GeneratorSummary {
         let context = self.context();
 

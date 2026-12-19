@@ -55,7 +55,7 @@ export interface IScriptPublicKey {
 }
 "#;
 
-/// Represents a Kaspad ScriptPublicKey
+/// Represents a DNCoind ScriptPublicKey
 /// @category Consensus
 #[derive(Default, PartialEq, Eq, Clone, Hash)]
 #[cfg_attr(feature = "wasm32-sdk", derive(CastFromJs))]

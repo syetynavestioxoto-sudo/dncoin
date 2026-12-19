@@ -79,7 +79,7 @@ impl ComputeBudget {
         Gram(self.0 as u64 * GRAMS_PER_COMPUTE_BUDGET_UNIT)
     }
 
-    /// Returns the smallest compute budget whose allowed script units cover the required execution.
+/// Returns the smallest compute budget whose allowed script units cover the required execution.
     #[inline]
     pub fn checked_covering_script_units(required_script_units: ScriptUnits) -> Option<Self> {
         // for the current consts where free_budget = single_budget_units - 1

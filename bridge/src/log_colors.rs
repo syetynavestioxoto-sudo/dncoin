@@ -11,8 +11,8 @@ impl LogColors {
     // Note: Color constants removed - colors are now applied by the CustomFormatter in main.rs
     // based on message content patterns. This avoids ANSI codes being embedded in strings.
 
-    /// Initialize color support detection
-    /// Should be called once at startup
+/// Initialize color support detection
+/// Should be called once at startup
     pub fn init() {
         // Check if NO_COLOR environment variable is set (common convention to disable colors)
         let no_color = std::env::var("NO_COLOR").is_ok();
@@ -32,8 +32,8 @@ impl LogColors {
         COLORS_ENABLED.store(enabled, Ordering::Relaxed);
     }
 
-    /// Enable virtual terminal processing on Windows
-    /// This allows ANSI escape codes to work in Windows console
+/// Enable virtual terminal processing on Windows
+/// This allows ANSI escape codes to work in Windows console
     #[cfg(windows)]
     fn enable_windows_vt() -> bool {
         use windows_sys::Win32::Foundation::INVALID_HANDLE_VALUE;
@@ -67,8 +67,8 @@ impl LogColors {
         true
     }
 
-    /// Check if Windows supports ANSI colors
-    /// Modern Windows terminals (PowerShell 5.1+, Windows Terminal, etc.) support ANSI
+/// Check if Windows supports ANSI colors
+/// Modern Windows terminals (PowerShell 5.1+, Windows Terminal, etc.) support ANSI
     #[cfg(windows)]
     fn check_windows_ansi_support() -> bool {
         // Modern Windows terminals support ANSI codes
@@ -82,60 +82,60 @@ impl LogColors {
         true
     }
 
-    /// Check if colors are enabled
+/// Check if colors are enabled
     fn colors_enabled() -> bool {
         COLORS_ENABLED.load(Ordering::Relaxed)
     }
 
-    /// Check if colors should be used (for tracing-subscriber with_ansi)
+/// Check if colors should be used (for tracing-subscriber with_ansi)
     pub fn should_colorize() -> bool {
         Self::colors_enabled()
     }
 
-    /// Return string as-is (colors are now applied by the formatter, not here)
-    /// These functions are kept for API compatibility but no longer add ANSI codes
+/// Return string as-is (colors are now applied by the formatter, not here)
+/// These functions are kept for API compatibility but no longer add ANSI codes
     pub fn asic_to_bridge(s: &str) -> String {
         s.to_string()
     }
 
-    /// Return string as-is (colors are now applied by the formatter, not here)
+/// Return string as-is (colors are now applied by the formatter, not here)
     pub fn bridge_to_asic(s: &str) -> String {
         s.to_string()
     }
 
-    /// Return string as-is (colors are now applied by the formatter, not here)
+/// Return string as-is (colors are now applied by the formatter, not here)
     pub fn validation(s: &str) -> String {
         s.to_string()
     }
 
-    /// Return string as-is (colors are now applied by the formatter, not here)
+/// Return string as-is (colors are now applied by the formatter, not here)
     pub fn block(s: &str) -> String {
         s.to_string()
     }
 
-    /// Return string as-is (colors are now applied by the formatter, not here)
+/// Return string as-is (colors are now applied by the formatter, not here)
     pub fn api(s: &str) -> String {
         s.to_string()
     }
 
-    /// Return string as-is (colors are now applied by the formatter, not here)
+/// Return string as-is (colors are now applied by the formatter, not here)
     pub fn error(s: &str) -> String {
         s.to_string()
     }
 
-    /// Return string as-is (colors are now applied by the formatter, not here)
+/// Return string as-is (colors are now applied by the formatter, not here)
     pub fn separator(s: &str) -> String {
         s.to_string()
     }
 
-    /// Return string as-is (colors are now applied by the formatter, not here)
+/// Return string as-is (colors are now applied by the formatter, not here)
     pub fn label(s: &str) -> String {
         s.to_string()
     }
 
-    /// Get ANSI color code for an instance number
-    /// Returns a color code that cycles through a palette of distinct colors
-    /// Colors: Blue, Green, Yellow, Magenta, Cyan, Bright Red, Bright Green, Bright Yellow, Bright Blue, Bright Magenta
+/// Get ANSI color code for an instance number
+/// Returns a color code that cycles through a palette of distinct colors
+/// Colors: Blue, Green, Yellow, Magenta, Cyan, Bright Red, Bright Green, Bright Yellow, Bright Blue, Bright Magenta
     pub fn instance_color_code(instance_num: usize) -> &'static str {
         // Color palette for instances (bright, distinct colors)
         // Using 8-bit color codes for better compatibility
@@ -159,8 +159,8 @@ impl LogColors {
         COLORS[(instance_num - 1) % COLORS.len()]
     }
 
-    /// Format instance identifier (without color codes - colors applied by formatter)
-    /// Returns plain instance string - the formatter will apply colors based on pattern matching
+/// Format instance identifier (without color codes - colors applied by formatter)
+/// Returns plain instance string - the formatter will apply colors based on pattern matching
     pub fn format_instance_id(instance_num: usize) -> String {
         format!("[Instance {}]", instance_num)
     }

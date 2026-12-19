@@ -20,31 +20,31 @@ use workflow_rpc::server::prelude::*;
 #[clap(name = "proxy")]
 #[clap(version)]
 struct Args {
-    /// proxy for testnet network
+/// proxy for testnet network
     #[clap(long)]
     testnet: bool,
-    /// proxy for simnet network
+/// proxy for simnet network
     #[clap(long)]
     simnet: bool,
-    /// proxy for devnet network
+/// proxy for devnet network
     #[clap(long)]
     devnet: bool,
 
-    /// proxy:port for gRPC server (grpc://127.0.0.1:16110)
+/// proxy:port for gRPC server (grpc://127.0.0.1:16110)
     #[clap(name = "grpc")]
     grpc_proxy_address: Option<String>,
 
     // /// wRPC port
-    /// interface:port for wRPC server (wrpc://127.0.0.1:17110)
+/// interface:port for wRPC server (wrpc://127.0.0.1:17110)
     #[clap(long)]
     interface: Option<String>,
-    /// Number of notification serializer threads
+/// Number of notification serializer threads
     #[clap(long)]
     threads: Option<usize>,
-    /// Enable verbose logging
+/// Enable verbose logging
     #[clap(short, long)]
     verbose: bool,
-    /// Protocol encoding
+/// Protocol encoding
     #[clap(long)]
     encoding: Option<String>,
 }
@@ -93,7 +93,7 @@ async fn main() -> Result<()> {
         false,
     );
 
-    log_info!("Kaspa wRPC server is listening on {}", options.listen_address);
+    log_info!("DNCoin wRPC server is listening on {}", options.listen_address);
     log_info!("Using `{encoding}` protocol encoding");
 
     let config = WebSocketConfig::default().max_message_size(Some(1024 * 1024 * 1024));

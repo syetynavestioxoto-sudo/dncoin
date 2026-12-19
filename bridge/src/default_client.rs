@@ -324,14 +324,14 @@ fn process_canxium_address(address: &str) -> String {
 
 /// Clean and validate wallet address
 fn clean_wallet(input: &str) -> Result<String, Box<dyn std::error::Error + Send + Sync>> {
-    // Try to decode as Kaspa address (supports kaspa:, kaspatest:, kaspadev:)
+    // Try to decode as Kaspa address (supports dnc:, dnctest:, dncdev:)
     if Address::try_from(input).is_ok() {
         return Ok(input.to_string());
     }
 
-    // Try with kaspa: prefix if no recognized prefix
-    if !input.starts_with("kaspa:") && !input.starts_with("kaspatest:") && !input.starts_with("kaspadev:") {
-        return clean_wallet(&format!("kaspa:{}", input));
+    // Try with dnc: prefix if no recognized prefix
+    if !input.starts_with("dnc:") && !input.starts_with("dnctest:") && !input.starts_with("dncdev:") {
+        return clean_wallet(&format!("dnc:{}", input));
     }
 
     // Try regex match

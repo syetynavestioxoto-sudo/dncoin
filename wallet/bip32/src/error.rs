@@ -13,10 +13,10 @@ pub type ResultConst<T> = core::result::Result<T, ErrorImpl>;
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 #[non_exhaustive]
 pub enum ErrorImpl {
-    /// validate_str: Invalid length
+/// validate_str: Invalid length
     DecodeInvalidLength,
 
-    /// validate_str: Invalid str
+/// validate_str: Invalid str
     DecodeInvalidStr,
 }
 
@@ -35,55 +35,55 @@ pub enum Error {
     #[error("Bip32 -> {0}")]
     String(String),
 
-    /// Base58 errors.
+/// Base58 errors.
     #[error("Base58Encode -> {0}")]
     Base58Encode(bs58::encode::Error),
 
-    /// Base58 errors.
+/// Base58 errors.
     #[error("Base58Decode -> {0}")]
     Base58Decode(bs58::decode::Error),
 
-    /// BIP39-related errors.
+/// BIP39-related errors.
     #[error("Bip39 error")]
     Bip39,
 
-    /// Hmac-related errors.
+/// Hmac-related errors.
     #[error("HMAC -> {0}")]
     Hmac(hmac::digest::InvalidLength),
 
-    /// Child number-related errors.
+/// Child number-related errors.
     #[error("Invalid child number")]
     ChildNumber,
 
-    /// Cryptographic errors.
+/// Cryptographic errors.
     #[error("Secp256k1 -> {0}")]
     Crypto(#[from] secp256k1::Error),
 
-    /// Decoding errors (not related to Base58).
+/// Decoding errors (not related to Base58).
     #[error("Decoding(TryFromSlice) -> {0}")]
     Decode(#[from] core::array::TryFromSliceError),
 
-    /// Decoding errors (not related to Base58).
+/// Decoding errors (not related to Base58).
     #[error("Decoding(Length) -> {0}")]
     DecodeLength(usize, usize),
 
-    /// Decoding errors (not related to Base58).
+/// Decoding errors (not related to Base58).
     #[error("DecodeIssue error")]
     DecodeIssue,
 
-    /// Maximum derivation depth exceeded.
+/// Maximum derivation depth exceeded.
     #[error("Maximum derivation depth exceeded")]
     Depth,
 
-    /// Seed length invalid.
+/// Seed length invalid.
     #[error("Invalid seed length")]
     SeedLength,
 
-    /// Scalar OutOfRangeError
+/// Scalar OutOfRangeError
     #[error("Scalar bytes length invalid : {0}")]
     ScalarOutOfRangeError(#[from] secp256k1::scalar::OutOfRangeError),
 
-    /// Utf8Error
+/// Utf8Error
     #[error("Utf8Error -> {0}")]
     Utf8Error(#[from] Utf8Error),
 

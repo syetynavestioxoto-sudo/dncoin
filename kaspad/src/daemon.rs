@@ -52,7 +52,7 @@ use kaspa_wrpc_server::service::{Options as WrpcServerOptions, WebSocketCounters
 /// for the kaspad process.
 pub const DESIRED_DAEMON_SOFT_FD_LIMIT: u64 = 8 * 1024;
 /// Minimum acceptable soft FD limit for the kaspad
-/// process. (Rusty Kaspa will operate with the minimal
+/// process. (Rusty DNCoin will operate with the minimal
 /// acceptable limit of `4096`, but a setting below
 /// this value may impact the database performance).
 pub const MINIMUM_DAEMON_SOFT_FD_LIMIT: u64 = 4 * 1024;
@@ -117,13 +117,13 @@ pub fn validate_args(args: &Args) -> ConfigResult<()> {
 }
 
 fn request_database_deletion_approval(approve: bool) -> bool {
-    let msg = "Node database is from a different Kaspad *DB* version and needs to be fully deleted, do you confirm the delete? (y/n)";
+    let msg = "Node database is from a different DNCoin node *DB* version and needs to be fully deleted, do you confirm the delete? (y/n)";
     request_database_deletion_approval_with_message(msg, approve)
 }
 
 fn request_database_deletion_approval_with_message(message: &str, approve: bool) -> bool {
     get_user_approval_or_exit(message, approve);
-    info!("Deleting databases due to incompatible Kaspad DB version");
+    info!("Deleting databases due to incompatible DNCoin node DB version");
     true // Approval was granted; rejection exits the process above.
 }
 
@@ -206,20 +206,20 @@ impl Runtime {
 /// This function will automatically create a [`Runtime`]
 /// instance with the supplied [`Args`] and then
 /// call [`create_core_with_runtime`].
-///
+/// 
 /// Usage semantics:
 /// `let (core, rpc_core_service) = create_core(args);`
-///
+/// 
 /// The instance of the [`RpcCoreService`] needs to be released
 /// (dropped) before the `Core` is shut down.
-///
+/// 
 pub fn create_core(args: Args, fd_total_budget: i32) -> (Arc<Core>, Arc<RpcCoreService>) {
     let rt = Runtime::from_args(&args);
     create_core_with_runtime(&rt, &args, fd_total_budget)
 }
 
 /// Configure RocksDB parameters from CLI arguments.
-///
+/// 
 /// Returns: (preset, mem_budget, cache_budget, wal_directory)
 fn configure_rocksdb(args: &Args) -> (RocksDbPreset, usize, Option<usize>, Option<PathBuf>) {
     // Parse preset
@@ -274,16 +274,16 @@ fn configure_rocksdb(args: &Args) -> (RocksDbPreset, usize, Option<usize>, Optio
 }
 
 /// Create [`Core`] instance with supplied [`Args`] and [`Runtime`].
-///
+/// 
 /// Usage semantics:
 /// ```ignore
 /// let Runtime = Runtime::from_args(&args); // or create your own
 /// let (core, rpc_core_service) = create_core(&runtime, &args);
 /// ```
-///
+/// 
 /// The instance of the [`RpcCoreService`] needs to be released
 /// (dropped) before the `Core` is shut down.
-///
+/// 
 pub fn create_core_with_runtime(runtime: &Runtime, args: &Args, fd_total_budget: i32) -> (Arc<Core>, Arc<RpcCoreService>) {
     let network = args.network();
 
@@ -365,7 +365,7 @@ pub fn create_core_with_runtime(runtime: &Runtime, args: &Args, fd_total_budget:
     // Reset Condition: User explicitly requested a reset
     if is_db_reset_needed && db_dir.exists() {
         let msg = "Reset DB was requested -- this means the current databases will be fully deleted,
-do you confirm? (answer y/n or pass --yes to the Kaspad command line to confirm all interactive questions)";
+do you confirm? (answer y/n or pass --yes to the DNCoin node command line to confirm all interactive questions)";
         get_user_approval_or_exit(msg, args.yes);
         info!("Deleting databases");
         fs::remove_dir_all(&db_dir).unwrap();
@@ -457,7 +457,7 @@ do you confirm? (answer y/n or pass --yes to the Kaspad command line to confirm 
 
         if version > LATEST_DB_VERSION {
             let msg = format!(
-                "Node database is from a newer Kaspad DB version ({version}) than this node supports ({LATEST_DB_VERSION}). Downgrading requires deleting the database, do you confirm the delete? (y/n)"
+                "Node database is from a newer DNCoin node DB version ({version}) than this node supports ({LATEST_DB_VERSION}). Downgrading requires deleting the database, do you confirm the delete? (y/n)"
             );
             is_db_reset_needed = request_database_deletion_approval_with_message(&msg, args.yes);
             continue 'db_upgrade;

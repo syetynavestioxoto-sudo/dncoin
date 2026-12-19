@@ -2,11 +2,11 @@ use zerocopy::byteorder::big_endian::U64;
 use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, Unaligned};
 
 /// Reversed blue score for latest-first iteration in RocksDB.
-///
+/// 
 /// Stored as `u64::MAX - blue_score` in big-endian so that forward
 /// lexicographic iteration yields versions from highest actual
 /// blue score to lowest. This eliminates the need for `seek_for_prev`:
-///
+/// 
 /// To find the newest version at or before `target`, simply
 /// `seek(prefix | entity | ReverseBlueScore::new(target) | 0x00..00)`
 /// — the first match has `actual_blue_score <= target`.

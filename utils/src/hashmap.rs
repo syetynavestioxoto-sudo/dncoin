@@ -3,9 +3,9 @@ use std::hash::Hash;
 use std::vec::Vec;
 
 pub trait NestedHashMapExtensions<K, K2, V> {
-    /// For use with a hashmap within a hashmap, takes an outer and inner key, and an inner value
-    /// 1) if the outer key exists with and inner hashmap the key-value pair is inserted to the existing hashmap.
-    /// 2) a new inner hashmap is created with the key-value pair if the outer key does not exist.
+/// For use with a hashmap within a hashmap, takes an outer and inner key, and an inner value
+/// 1) if the outer key exists with and inner hashmap the key-value pair is inserted to the existing hashmap.
+/// 2) a new inner hashmap is created with the key-value pair if the outer key does not exist.
     fn insert_into_nested(&mut self, outer_key: K, inner_key: K2, inner_value: V);
 }
 

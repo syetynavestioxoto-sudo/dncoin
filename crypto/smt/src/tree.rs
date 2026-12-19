@@ -21,7 +21,7 @@ use crate::store::{BTreeSmtStore, BranchKey, CollapsedLeaf, LeafUpdate, Node, Sm
 use crate::{DEPTH, SmtHasher, bit_at, hash_node};
 
 /// A 256-bit Sparse Merkle Tree with incremental updates and cached root.
-///
+/// 
 /// Generic over:
 /// - `H`: internal node hasher (e.g., `SeqCommitActiveNode`)
 /// - `S`: storage backend (default: [`BTreeSmtStore`])
@@ -32,7 +32,7 @@ pub struct SparseMerkleTree<H: SmtHasher, S: SmtStore = BTreeSmtStore> {
 }
 
 impl<H: SmtHasher> SparseMerkleTree<H, BTreeSmtStore> {
-    /// Create a new empty sparse Merkle tree with the default in-memory store.
+/// Create a new empty sparse Merkle tree with the default in-memory store.
     pub fn new() -> Self {
         Self { store: BTreeSmtStore::new(), root: H::EMPTY_HASHES[DEPTH], _phantom: PhantomData }
     }
@@ -45,30 +45,30 @@ impl<H: SmtHasher> Default for SparseMerkleTree<H, BTreeSmtStore> {
 }
 
 impl<H: SmtHasher, S: SmtStore> SparseMerkleTree<H, S> {
-    /// Create a sparse Merkle tree from an existing store and root hash.
+/// Create a sparse Merkle tree from an existing store and root hash.
     pub fn from_root(store: S, root: Hash) -> Self {
         Self { store, root, _phantom: PhantomData }
     }
 
-    /// Create a new empty sparse Merkle tree with a custom store.
+/// Create a new empty sparse Merkle tree with a custom store.
     pub fn with_store(store: S) -> Self {
         Self { store, root: H::EMPTY_HASHES[DEPTH], _phantom: PhantomData }
     }
 
-    /// Consume the tree and return the underlying store.
+/// Consume the tree and return the underlying store.
     pub fn into_store(self) -> S {
         self.store
     }
 
-    /// Return the current root hash (cached, O(1)).
+/// Return the current root hash (cached, O(1)).
     pub fn root(&self) -> Hash {
         self.root
     }
 
-    /// Generate an inclusion or non-inclusion proof for the given key.
-    ///
-    /// Walks from root to leaf reading stored branch nodes.
-    /// Handles both `Internal` and `Collapsed` (SLO) nodes.
+/// Generate an inclusion or non-inclusion proof for the given key.
+/// ///
+/// Walks from root to leaf reading stored branch nodes.
+/// Handles both `Internal` and `Collapsed` (SLO) nodes.
     pub fn prove(&self, key: &Hash) -> Result<OwnedSmtProof, S::Error> {
         let mut bitmap = [0u8; 32];
         let mut siblings = Vec::new();
@@ -140,28 +140,28 @@ impl<H: SmtHasher, S: SmtStore> SparseMerkleTree<H, S> {
 
 #[allow(clippy::len_without_is_empty)]
 impl<H: SmtHasher> SparseMerkleTree<H, BTreeSmtStore> {
-    /// Number of non-empty leaves.
+/// Number of non-empty leaves.
     pub fn len(&self) -> usize {
         self.store.leaf_count()
     }
 
-    /// Whether the tree has no leaves.
+/// Whether the tree has no leaves.
     pub fn is_empty(&self) -> bool {
         self.store.is_empty()
     }
 
-    /// Look up the leaf hash for a key, or `None` if absent.
+/// Look up the leaf hash for a key, or `None` if absent.
     pub fn get(&self, key: &Hash) -> Option<Hash> {
         self.store.get_leaf(key)
     }
 
-    /// Check whether a key is present in the tree.
+/// Check whether a key is present in the tree.
     pub fn contains_key(&self, key: &Hash) -> bool {
         self.store.get_leaf(key).is_some()
     }
 
     #[cfg(any(test, feature = "test-utils"))]
-    /// Insert or update a leaf, incrementally updating the root via SLO.
+/// Insert or update a leaf, incrementally updating the root via SLO.
     pub fn insert(&mut self, key: Hash, leaf_hash: Hash) {
         self.store.insert_leaf(key, leaf_hash);
         let sorted = SortedLeafUpdates::from_unsorted(core::iter::once(LeafUpdate { key, leaf_hash }));
@@ -173,7 +173,7 @@ impl<H: SmtHasher> SparseMerkleTree<H, BTreeSmtStore> {
     }
 
     #[cfg(any(test, feature = "test-utils"))]
-    /// Remove a leaf by key, incrementally updating the root via SLO.
+/// Remove a leaf by key, incrementally updating the root via SLO.
     pub fn remove(&mut self, key: &Hash) -> Option<Hash> {
         use kaspa_hashes::ZERO_HASH;
         let old = self.store.get_leaf(key);
@@ -191,26 +191,26 @@ impl<H: SmtHasher> SparseMerkleTree<H, BTreeSmtStore> {
 }
 
 /// Map of changed nodes: `BranchKey → Option<Node>`.
-///
+/// 
 /// `None` means "this node was deleted".
 pub type SmtNodeChanges = BTreeMap<BranchKey, Option<Node>>;
 
 /// Result of computing a subtree — propagated upward during recursion.
 enum NodeResult {
-    /// Subtree is empty (no leaves).
+/// Subtree is empty (no leaves).
     Empty,
-    /// Subtree contains exactly one leaf (collapsed).
+/// Subtree contains exactly one leaf (collapsed).
     Collapsed(CollapsedLeaf),
-    /// Subtree contains two or more leaves (standard internal).
+/// Subtree contains two or more leaves (standard internal).
     Internal { hash: Hash },
 }
 
 impl NodeResult {
-    /// Compute the hash this node contributes to its parent at the given `parent_depth`.
-    ///
-    /// Indexes `EMPTY_HASHES[DEPTH - 1 - parent_depth]`: safe because
-    /// `parent_depth` ranges from 0 (root) to `DEPTH - 1` (leaf-parent),
-    /// yielding indices 255..=0, all within the 257-element array.
+/// Compute the hash this node contributes to its parent at the given `parent_depth`.
+/// ///
+/// Indexes `EMPTY_HASHES[DEPTH - 1 - parent_depth]`: safe because
+/// `parent_depth` ranges from 0 (root) to `DEPTH - 1` (leaf-parent),
+/// yielding indices 255..=0, all within the 257-element array.
     fn hash<H: SmtHasher>(&self, parent_depth: usize) -> Hash {
         match self {
             NodeResult::Empty => H::EMPTY_HASHES[DEPTH - 1 - parent_depth],
@@ -221,11 +221,11 @@ impl NodeResult {
 }
 
 /// Compute the new SMT root and **only the changed nodes** for a set of leaf updates.
-///
+/// 
 /// Uses top-down recursion with Suffix-Only Leaf (SLO) optimization:
 /// collapsed single-leaf subtrees are represented as a single node instead of
 /// a full 256-level branch chain, cutting writes from O(256) to O(1) per lone leaf.
-///
+/// 
 /// Reads from an immutable `&impl SmtStore`. Does not mutate any state.
 /// Returns `(new_root, changed_nodes)`.
 pub fn compute_root_update<H: SmtHasher, S: SmtStore>(
@@ -239,7 +239,7 @@ pub fn compute_root_update<H: SmtHasher, S: SmtStore>(
 }
 
 /// Like [`compute_root_update`] but writes into an externally-owned node map.
-///
+/// 
 /// Pre-populated entries act as a proof cache: the local buffer is checked
 /// before the immutable store.
 pub fn compute_root_update_into<H: SmtHasher, S: SmtStore>(
@@ -271,7 +271,7 @@ fn read_node<S: SmtStore>(store: &S, changes: &SmtNodeChanges, bk: &BranchKey) -
 }
 
 /// Compute the BranchKey for a child of `parent` on the given side.
-///
+/// 
 /// # Overflow safety
 /// `parent.depth + 1` is safe because this is never called at the leaf-parent
 /// level (depth 255). In `prove()`, depth 255 is handled via `get_leaf` instead.
@@ -337,7 +337,7 @@ fn expand_singleton(existing: Option<Node>, updates: SortedLeafUpdatesRef) -> (O
 }
 
 /// Recursive top-down subtree computation.
-///
+/// 
 /// `updates` must be sorted by key and non-empty.
 /// `depth` is the current tree depth (0 = root, 255 = leaf parent).
 fn compute_subtree<H: SmtHasher, S: SmtStore>(
@@ -442,7 +442,7 @@ fn compute_subtree<H: SmtHasher, S: SmtStore>(
 }
 
 /// Read an existing sibling node directly.
-///
+/// 
 /// Called when one side of a branch has no updates. Reads the sibling
 /// node by its own key (1 read) instead of extracting from the parent.
 fn read_sibling_result<S: SmtStore>(
@@ -521,7 +521,7 @@ mod tests {
         assert!(changes.is_empty());
     }
 
-    /// Helper: build SLO store from changes
+/// Helper: build SLO store from changes
     fn apply_changes(store: &mut BTreeSmtStore, changes: &SmtNodeChanges) {
         for (bk, node) in changes {
             store.insert_node(*bk, *node);
@@ -1812,7 +1812,7 @@ mod tests {
     // walk_up vs compute_root_update consistency
     // ========================================================================
 
-    /// Single leaf: walk_up (insert) must produce the same root as compute_root_update (SLO).
+/// Single leaf: walk_up (insert) must produce the same root as compute_root_update (SLO).
     #[test]
     fn walk_up_vs_slo_single_leaf() {
         let k = test_key(b"solo");
@@ -1827,7 +1827,7 @@ mod tests {
         assert_eq!(tree.root(), slo_root, "walk_up and SLO must agree on single-leaf root");
     }
 
-    /// Multiple leaves inserted incrementally: walk_up must match incremental SLO.
+/// Multiple leaves inserted incrementally: walk_up must match incremental SLO.
     #[test]
     fn walk_up_vs_slo_incremental_multi() {
         let keys_and_leaves: Vec<(Hash, Hash)> = (0u8..10).map(|i| (test_key(&[i]), test_leaf(&[i + 100]))).collect();
@@ -1850,7 +1850,7 @@ mod tests {
         assert_eq!(tree.root(), slo_root, "walk_up and incremental SLO must agree");
     }
 
-    /// Batch SLO must match walk_up for the same leaf set.
+/// Batch SLO must match walk_up for the same leaf set.
     #[test]
     fn walk_up_vs_slo_batch() {
         let keys_and_leaves: Vec<(Hash, Hash)> = (0u8..5).map(|i| (test_key(&[i]), test_leaf(&[i + 50]))).collect();
@@ -1867,7 +1867,7 @@ mod tests {
         assert_eq!(tree.root(), slo_root, "walk_up and batch SLO must agree");
     }
 
-    /// walk_up update (overwrite existing leaf) must match SLO incremental update.
+/// walk_up update (overwrite existing leaf) must match SLO incremental update.
     #[test]
     fn walk_up_vs_slo_update_existing() {
         let k1 = test_key(b"upd1");
@@ -1891,7 +1891,7 @@ mod tests {
         assert_eq!(tree.root(), r2, "walk_up and SLO must agree after update");
     }
 
-    /// walk_up remove must match SLO expire (ZERO_HASH).
+/// walk_up remove must match SLO expire (ZERO_HASH).
     #[test]
     fn walk_up_vs_slo_remove() {
         let k1 = test_key(b"rm1");
@@ -1914,7 +1914,7 @@ mod tests {
         assert_eq!(tree.root(), r2, "walk_up remove and SLO expire must agree");
     }
 
-    /// Randomized: N inserts via walk_up must match batch SLO.
+/// Randomized: N inserts via walk_up must match batch SLO.
     #[test]
     fn walk_up_vs_slo_random() {
         let mut rng = StdRng::seed_from_u64(0xdead_beef);
@@ -1965,9 +1965,9 @@ mod tests {
     // pin that property at multiple depths and across multi-step promotions.
     // ========================================================================
 
-    /// Build a 32-byte key with the supplied high-order bit pattern. Bits
-    /// past `pattern.len()` are zero. Bit 0 is the MSB of byte 0 (matching
-    /// `bit_at`'s convention used by the tree code).
+/// Build a 32-byte key with the supplied high-order bit pattern. Bits
+/// past `pattern.len()` are zero. Bit 0 is the MSB of byte 0 (matching
+/// `bit_at`'s convention used by the tree code).
     fn key_with_bits(pattern: &[bool]) -> Hash {
         let mut bytes = [0u8; 32];
         for (i, &b) in pattern.iter().enumerate() {
@@ -1978,8 +1978,8 @@ mod tests {
         Hash::from_bytes(bytes)
     }
 
-    /// Build the live tree state on `store` after applying a sequence of
-    /// `compute_root_update` calls. Returns the final root.
+/// Build the live tree state on `store` after applying a sequence of
+/// `compute_root_update` calls. Returns the final root.
     fn build_state(store: &mut BTreeSmtStore, updates_seq: &[Vec<(Hash, Hash)>]) -> Hash {
         let mut root = TestHasher::empty_root();
         for batch in updates_seq {
@@ -1990,16 +1990,16 @@ mod tests {
         root
     }
 
-    /// Three keys K1, K2, K3 chosen so that:
-    ///   - K1 and K2 share `d_split` bits and diverge at bit `d_split`
-    ///   - K1 and K3 share `d_resplit` bits (with `d_resplit > d_split`),
-    ///     so a later K3 insert forces a re-split inside the K1 subtree at
-    ///     depth `d_resplit` after K2 has been expired.
-    ///
-    /// Choosing `d_resplit > d_split` is what surfaces the bug: the
-    /// post-promotion `Collapsed(K1)` ends up at depth `d_split`, and the
-    /// K3 insert descends past that into the depth `d_split + 1..d_resplit`
-    /// range — exactly where the zombie lives.
+/// Three keys K1, K2, K3 chosen so that:
+///   - K1 and K2 share `d_split` bits and diverge at bit `d_split`
+///   - K1 and K3 share `d_resplit` bits (with `d_resplit > d_split`),
+///     so a later K3 insert forces a re-split inside the K1 subtree at
+///     depth `d_resplit` after K2 has been expired.
+/// ///
+/// Choosing `d_resplit > d_split` is what surfaces the bug: the
+/// post-promotion `Collapsed(K1)` ends up at depth `d_split`, and the
+/// K3 insert descends past that into the depth `d_split + 1..d_resplit`
+/// range — exactly where the zombie lives.
     fn three_keys_for_promote_then_resplit(d_split: usize, d_resplit: usize) -> (Hash, Hash, Hash) {
         assert!(d_split < d_resplit);
         assert!(d_resplit < DEPTH);
@@ -2016,11 +2016,11 @@ mod tests {
         (key_with_bits(&k1_bits), key_with_bits(&k2_bits), key_with_bits(&k3_bits))
     }
 
-    /// Property: after `[insert K1+K2; expire K2; insert K3]`, the resulting
-    /// root must equal a fresh recompute of `[K1, K3]`. This catches the
-    /// zombie-Collapsed bug because the bug produces a tree containing
-    /// `K1` *twice* — once at the live depth and once at the stale child
-    /// depth — so the root diverges from the fresh recompute.
+/// Property: after `[insert K1+K2; expire K2; insert K3]`, the resulting
+/// root must equal a fresh recompute of `[K1, K3]`. This catches the
+/// zombie-Collapsed bug because the bug produces a tree containing
+/// `K1` *twice* — once at the live depth and once at the stale child
+/// depth — so the root diverges from the fresh recompute.
     fn run_promote_then_resplit(d_split: usize, d_resplit: usize) {
         let (k1, k2, k3) = three_keys_for_promote_then_resplit(d_split, d_resplit);
         let l1 = test_leaf(b"v1");
@@ -2039,22 +2039,22 @@ mod tests {
         );
     }
 
-    /// Parametrized sweep of the promote-then-resplit scenario at various
-    /// `(d_split, d_resplit)` pairs. Each case exercises a distinct
-    /// structural shape that the fix's `child_branch_key` arithmetic and
-    /// `bit_at` indexing must handle correctly:
-    ///   - shallowest (0, 1): bit 0 / bit 1 — root-adjacent split.
-    ///   - byte boundary (7, 8) and (7, 16): the originating child sits
-    ///     across a byte boundary; verifies the byte/bit math doesn't
-    ///     misindex when bit `d_split + 1` is in a different byte.
-    ///   - intermediate Internals (9, 13): the zombie sits four levels
-    ///     below the surviving Collapsed and is only reached after a deep
-    ///     descent past Internals at depths 9..12.
-    ///   - mid-tree sweep (`d_split` in {1..30} × `delta` in {1, 2, 4, 8,
-    ///     16}): broad coverage to catch any off-by-one across byte
-    ///     boundaries.
-    ///   - near leaf depth (DEPTH-5..DEPTH-2): exercises the
-    ///     `if depth < DEPTH - 1` guard at the bottom of the tree.
+/// Parametrized sweep of the promote-then-resplit scenario at various
+/// `(d_split, d_resplit)` pairs. Each case exercises a distinct
+/// structural shape that the fix's `child_branch_key` arithmetic and
+/// `bit_at` indexing must handle correctly:
+///   - shallowest (0, 1): bit 0 / bit 1 — root-adjacent split.
+///   - byte boundary (7, 8) and (7, 16): the originating child sits
+///     across a byte boundary; verifies the byte/bit math doesn't
+///     misindex when bit `d_split + 1` is in a different byte.
+///   - intermediate Internals (9, 13): the zombie sits four levels
+///     below the surviving Collapsed and is only reached after a deep
+///     descent past Internals at depths 9..12.
+///   - mid-tree sweep (`d_split` in {1..30} × `delta` in {1, 2, 4, 8,
+///     16}): broad coverage to catch any off-by-one across byte
+///     boundaries.
+///   - near leaf depth (DEPTH-5..DEPTH-2): exercises the
+///     `if depth < DEPTH - 1` guard at the bottom of the tree.
     #[test]
     fn slo_promote_then_resplit_parametrized() {
         // Hand-picked structural cases.
@@ -2072,11 +2072,11 @@ mod tests {
         }
     }
 
-    /// A chain of promotions: build a tree with several siblings on the
-    /// same path, then expire them one by one, each expiration triggering
-    /// a single-step promotion. The remaining lane should ultimately match
-    /// a fresh recompute, no matter how many intermediate zombies the
-    /// pre-fix code would have left behind.
+/// A chain of promotions: build a tree with several siblings on the
+/// same path, then expire them one by one, each expiration triggering
+/// a single-step promotion. The remaining lane should ultimately match
+/// a fresh recompute, no matter how many intermediate zombies the
+/// pre-fix code would have left behind.
     #[test]
     fn slo_chain_of_promotions_collapses_to_fresh_recompute() {
         // Construct 5 leaves sharing the prefix `0000…` but each diverges
@@ -2119,10 +2119,10 @@ mod tests {
         assert_eq!(stateful_root, fresh_root, "chain of promotions diverged from fresh recompute");
     }
 
-    /// Promotion via batch (insert + expire in the same `compute_root_update`
-    /// call) — same `merged_node` code path is taken, so the tombstone
-    /// emit must fire here too. This catches the case where the fix only
-    /// works for sequential-step promotion but fails inside batch operations.
+/// Promotion via batch (insert + expire in the same `compute_root_update`
+/// call) — same `merged_node` code path is taken, so the tombstone
+/// emit must fire here too. This catches the case where the fix only
+/// works for sequential-step promotion but fails inside batch operations.
     #[test]
     fn slo_promote_in_single_batch_then_resplit() {
         let (k1, k2, k3) = three_keys_for_promote_then_resplit(10, 14);
@@ -2138,11 +2138,11 @@ mod tests {
         assert_eq!(root, fresh_root, "batch (expire+insert) did not tombstone the zombie before the resplit");
     }
 
-    /// Surgical post-state assertion: after `insert K1+K2; expire K2`,
-    /// reading the live tree along K1's path with `compute_root_update`'s
-    /// own reader semantics must yield the same tree as a fresh recompute
-    /// of just `K1`. This pins the exact change `record_change(child_key,
-    /// None)` is meant to achieve at the storage level.
+/// Surgical post-state assertion: after `insert K1+K2; expire K2`,
+/// reading the live tree along K1's path with `compute_root_update`'s
+/// own reader semantics must yield the same tree as a fresh recompute
+/// of just `K1`. This pins the exact change `record_change(child_key,
+/// None)` is meant to achieve at the storage level.
     #[test]
     fn slo_promotion_leaves_no_collapsed_at_originating_child() {
         let (k1, k2, _k3) = three_keys_for_promote_then_resplit(12, 20);
@@ -2181,9 +2181,9 @@ mod tests {
         }
     }
 
-    /// Randomized fuzz: many random-depth promotion-then-resplit trios.
-    /// If any zombie escapes the fix the stateful-vs-fresh comparison
-    /// fires for that seed. Seed is fixed for deterministic CI.
+/// Randomized fuzz: many random-depth promotion-then-resplit trios.
+/// If any zombie escapes the fix the stateful-vs-fresh comparison
+/// fires for that seed. Seed is fixed for deterministic CI.
     #[test]
     fn slo_promote_then_resplit_random_fuzz() {
         let mut rng = StdRng::seed_from_u64(0xC0_11_AB_5E);

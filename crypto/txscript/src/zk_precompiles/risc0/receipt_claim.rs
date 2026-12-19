@@ -21,7 +21,7 @@ use serde::{Deserialize, Serialize};
 use crate::zk_precompiles::risc0::R0Error;
 
 /// Public claims about a zkVM guest execution, such as the journal committed to by the guest.
-///
+/// 
 /// Also includes important information such as the exit code and the starting and ending system
 /// state (i.e. the state of memory). [ReceiptClaim] is a "Merkle-ized struct" supporting
 /// partial openings of the underlying fields from a hash commitment to the full structure. Also
@@ -29,19 +29,19 @@ use crate::zk_precompiles::risc0::R0Error;
 #[derive(Clone, Debug, Serialize, Deserialize, BorshSerialize, BorshDeserialize)]
 #[cfg_attr(test, derive(PartialEq))]
 pub struct ReceiptClaim {
-    /// The [SystemState] just before execution has begun.
+/// The [SystemState] just before execution has begun.
     pub pre: Digest,
 
-    /// The [SystemState] just after execution has completed.
+/// The [SystemState] just after execution has completed.
     pub post: SystemState,
 
-    /// The exit code for the execution.
+/// The exit code for the execution.
     pub exit_code: ExitCode,
 
-    /// Input to the guest.
+/// Input to the guest.
     pub input: Digest,
 
-    /// [Output] of the guest, including the journal and assumptions set during execution.
+/// [Output] of the guest, including the journal and assumptions set during execution.
     pub output: Output,
 }
 
@@ -65,7 +65,7 @@ pub fn compute_assert_claim(claim: &Digest, image_id: Digest, journal_hash: Dige
 }
 
 impl Digestible for ReceiptClaim {
-    /// Hash the [ReceiptClaim] to get a digest of the struct.
+/// Hash the [ReceiptClaim] to get a digest of the struct.
     fn digest<S: Sha256>(&self) -> Digest {
         let (sys_exit, user_exit) = self.exit_code.into_pair();
         tagged_struct::<S>(
@@ -80,22 +80,22 @@ impl Digestible for ReceiptClaim {
 #[derive(Clone, Debug, Serialize, Deserialize, BorshSerialize, BorshDeserialize)]
 #[cfg_attr(test, derive(PartialEq))]
 pub struct Output {
-    /// The journal committed to by the guest execution.
+/// The journal committed to by the guest execution.
     pub journal: Digest,
 
-    /// An ordered list of [ReceiptClaim] digests corresponding to the
-    /// calls to `env::verify` and `env::verify_integrity`.
-    ///
-    /// Verifying the integrity of a [crate::Receipt] corresponding to a [ReceiptClaim] with a
-    /// non-empty assumptions list does not guarantee unconditionally any of the claims over the
-    /// guest execution (i.e. if the assumptions list is non-empty, then the journal digest cannot
-    /// be trusted to correspond to a genuine execution). The claims can be checked by additional
-    /// verifying a [crate::Receipt] for every digest in the assumptions list.
+/// An ordered list of [ReceiptClaim] digests corresponding to the
+/// calls to `env::verify` and `env::verify_integrity`.
+/// ///
+/// Verifying the integrity of a [crate::Receipt] corresponding to a [ReceiptClaim] with a
+/// non-empty assumptions list does not guarantee unconditionally any of the claims over the
+/// guest execution (i.e. if the assumptions list is non-empty, then the journal digest cannot
+/// be trusted to correspond to a genuine execution). The claims can be checked by additional
+/// verifying a [crate::Receipt] for every digest in the assumptions list.
     pub assumptions: Digest,
 }
 
 impl Digestible for Output {
-    /// Hash the [Output] to get a digest of the struct.
+/// Hash the [Output] to get a digest of the struct.
     fn digest<S: Sha256>(&self) -> Digest {
         tagged_struct::<S>("risc0.Output", &[self.journal, self.assumptions], &[])
     }

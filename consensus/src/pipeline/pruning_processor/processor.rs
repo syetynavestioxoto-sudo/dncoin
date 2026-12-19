@@ -604,14 +604,14 @@ impl PruningProcessor {
         }
     }
 
-    /// Adjusts the retention period root to latest pruning point sample that covers the retention period.
-    /// This is the pruning point sample B such that B.timestamp <= retention_period_days_ago. This may return the old hash if
-    /// the retention period cannot be covered yet with the node's current history.
-    ///
-    /// This function is expected to be called only when a new pruning point is determined and right before
-    /// doing any pruning. Pruning point must be the new pruning point this node is advancing to.
-    ///
-    /// The returned retention_period_root is guaranteed to be in past(pruning_point) or the pruning point itself.
+/// Adjusts the retention period root to latest pruning point sample that covers the retention period.
+/// This is the pruning point sample B such that B.timestamp <= retention_period_days_ago. This may return the old hash if
+/// the retention period cannot be covered yet with the node's current history.
+/// ///
+/// This function is expected to be called only when a new pruning point is determined and right before
+/// doing any pruning. Pruning point must be the new pruning point this node is advancing to.
+/// ///
+/// The returned retention_period_root is guaranteed to be in past(pruning_point) or the pruning point itself.
     pub fn advance_retention_period_root(&self, retention_period_root: Hash, pruning_point: Hash) -> Hash {
         match self.config.retention_period_days {
             // If the retention period wasn't set, immediately default to the pruning point.
@@ -714,8 +714,8 @@ impl PruningProcessor {
         info!("Trusted data was rebuilt successfully following pruning");
     }
 
-    /// Check if `block_hash` is canonical for SMT lookups at `selected_parent`.
-    /// ZERO_HASH is always canonical because it marks IBD-imported entries.
+/// Check if `block_hash` is canonical for SMT lookups at `selected_parent`.
+/// ZERO_HASH is always canonical because it marks IBD-imported entries.
     fn is_smt_canonical(&self, block_hash: Hash, selected_parent: Hash) -> bool {
         block_hash == ZERO_HASH || matches!(self.reachability_service.try_is_chain_ancestor_of(block_hash, selected_parent), Ok(true))
     }

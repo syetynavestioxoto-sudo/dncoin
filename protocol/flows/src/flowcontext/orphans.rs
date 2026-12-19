@@ -17,30 +17,30 @@ use super::process_queue::ProcessQueue;
 /// The output of an orphan pool block query
 #[derive(Debug)]
 pub enum OrphanOutput {
-    /// Block is orphan with the provided missing roots
+/// Block is orphan with the provided missing roots
     Roots(Vec<Hash>),
-    /// Block has no missing roots (but it might have known orphan ancestors which are returned
-    /// along with their corresponding consensus processing tasks)
+/// Block has no missing roots (but it might have known orphan ancestors which are returned
+/// along with their corresponding consensus processing tasks)
     NoRoots(BlockProcessingBatch),
-    /// The block does not exist in the orphan pool
+/// The block does not exist in the orphan pool
     Unknown,
 }
 
 #[derive(Debug)]
 enum FindRootsOutput {
-    /// Block is orphan with the provided missing roots and a possible set of known orphan ancestors
+/// Block is orphan with the provided missing roots and a possible set of known orphan ancestors
     Roots(Vec<Hash>, HashSet<Hash>),
-    /// Block has no missing roots (but it might have known orphan ancestors)
+/// Block has no missing roots (but it might have known orphan ancestors)
     NoRoots(HashSet<Hash>),
 }
 
 struct OrphanBlock {
-    /// The actual block
+/// The actual block
     block: Block,
 
-    /// A set of child orphans loosely maintained such that any block in the
-    /// orphan pool which has this block as a direct parent will be in the set, however
-    /// items are never removed, so this set might contain evicted hashes as well
+/// A set of child orphans loosely maintained such that any block in the
+/// orphan pool which has this block as a direct parent will be in the set, however
+/// items are never removed, so this set might contain evicted hashes as well
     children: HashSet<Hash>,
 }
 
@@ -51,13 +51,13 @@ impl OrphanBlock {
 }
 
 pub struct OrphanBlocksPool {
-    /// NOTES:
-    /// 1. We use IndexMap for cheap random eviction
-    /// 2. We avoid the custom block hasher since this pool is pre-validation storage
+/// NOTES:
+/// 1. We use IndexMap for cheap random eviction
+/// 2. We avoid the custom block hasher since this pool is pre-validation storage
     orphans: IndexMap<Hash, OrphanBlock>,
-    /// Max number of orphans to keep in the pool
+/// Max number of orphans to keep in the pool
     max_orphans: usize,
-    /// The log base 2 of `max_orphans`
+/// The log base 2 of `max_orphans`
     max_orphans_log: usize,
 }
 
@@ -70,8 +70,8 @@ impl OrphanBlocksPool {
         }
     }
 
-    /// Adds the provided block to the orphan pool. Returns None if the block is already
-    /// in the pool or if the pool chose not to keep it for any reason
+/// Adds the provided block to the orphan pool. Returns None if the block is already
+/// in the pool or if the pool chose not to keep it for any reason
     pub async fn add_orphan(&mut self, consensus: &ConsensusProxy, orphan_block: Block) -> Option<OrphanOutput> {
         let orphan_hash = orphan_block.hash();
         if self.orphans.contains_key(&orphan_hash) {
@@ -129,14 +129,14 @@ impl OrphanBlocksPool {
         Some(OrphanOutput::Roots(roots))
     }
 
-    /// Returns whether this block is in the orphan pool.
+/// Returns whether this block is in the orphan pool.
     pub fn is_known_orphan(&self, hash: Hash) -> bool {
         self.orphans.contains_key(&hash)
     }
 
-    /// Returns the orphan roots of the provided orphan. Orphan roots are ancestors of this orphan which are
-    /// not in the orphan pool AND do not exist consensus-wise or are header-only. Given an orphan relayed by
-    /// a peer, these blocks should be the next-in-line to be requested from that peer.
+/// Returns the orphan roots of the provided orphan. Orphan roots are ancestors of this orphan which are
+/// not in the orphan pool AND do not exist consensus-wise or are header-only. Given an orphan relayed by
+/// a peer, these blocks should be the next-in-line to be requested from that peer.
     pub async fn get_orphan_roots_if_known(&self, consensus: &ConsensusProxy, orphan: Hash) -> OrphanOutput {
         if let Some(orphan_block) = self.orphans.get(&orphan) {
             match self.get_orphan_roots(consensus, orphan_block.block.header.direct_parents().iter().copied().collect()).await {
@@ -148,9 +148,9 @@ impl OrphanBlocksPool {
         }
     }
 
-    /// Internal get roots method. The arg `queue` is the set of blocks to perform BFS from and
-    /// search through the orphan pool and consensus until finding any unknown roots or finding
-    /// out that no ancestor is missing.
+/// Internal get roots method. The arg `queue` is the set of blocks to perform BFS from and
+/// search through the orphan pool and consensus until finding any unknown roots or finding
+/// out that no ancestor is missing.
     async fn get_orphan_roots(&self, consensus: &ConsensusProxy, mut queue: VecDeque<Hash>) -> FindRootsOutput {
         let mut roots = Vec::new();
         let mut visited: HashSet<_> = queue.iter().copied().collect();
@@ -212,10 +212,10 @@ impl OrphanBlocksPool {
         })
     }
 
-    /// Iterate all orphans and remove blocks which are no longer orphans.
-    /// This is important for the overall health of the pool and for ensuring that
-    /// orphan blocks don't evict due to pool size limit while already processed
-    /// blocks remain in it. Should be called following IBD.  
+/// Iterate all orphans and remove blocks which are no longer orphans.
+/// This is important for the overall health of the pool and for ensuring that
+/// orphan blocks don't evict due to pool size limit while already processed
+/// blocks remain in it. Should be called following IBD.  
     pub async fn revalidate_orphans(&mut self, consensus: &ConsensusProxy) -> (Vec<Hash>, Vec<BlockValidationFuture>) {
         // First, cleanup blocks already processed by consensus
         let mut i = 0;

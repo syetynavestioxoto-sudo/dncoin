@@ -184,7 +184,7 @@ pub mod test_helpers {
         }
     }
 
-    /// A trait to help tests match notification received and expected thanks to some predefined data
+/// A trait to help tests match notification received and expected thanks to some predefined data
     pub trait Data {
         fn data(&self) -> u64;
         fn data_mut(&mut self) -> &mut u64;

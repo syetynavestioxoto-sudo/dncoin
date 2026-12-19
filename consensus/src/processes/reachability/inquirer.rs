@@ -325,15 +325,15 @@ mod tests {
     }
 
     impl DagTestCase {
-        /// Returns all block ids other than genesis
+///     /// Returns all block ids other than genesis
         pub fn ids(&self) -> impl Iterator<Item = u64> + '_ {
             self.blocks.iter().map(|(i, _)| *i)
         }
     }
 
-    /// Runs a DAG test-case by adding all blocks and then removing them while verifying full
-    /// reachability and relations state frequently between operations.
-    /// Note: runtime is quadratic in the number of blocks so should be used with mildly small DAGs (~50)
+/// Runs a DAG test-case by adding all blocks and then removing them while verifying full
+/// reachability and relations state frequently between operations.
+/// Note: runtime is quadratic in the number of blocks so should be used with mildly small DAGs (~50)
     fn run_dag_test_case<S: RelationsStore + ChildrenStore + ?Sized, V: ReachabilityStore + ?Sized>(
         relations: &mut S,
         reachability: &mut V,
@@ -383,8 +383,8 @@ mod tests {
         }
     }
 
-    /// Runs a DAG test-case with full verification using the staging store mechanism.
-    /// Note: runtime is quadratic in the number of blocks so should be used with mildly small DAGs (~50)
+/// Runs a DAG test-case with full verification using the staging store mechanism.
+/// Note: runtime is quadratic in the number of blocks so should be used with mildly small DAGs (~50)
     fn run_dag_test_case_with_staging(test: &DagTestCase) {
         let (_lifetime, db) = create_temp_db!(ConnBuilder::default().with_files_limit(10));
         let cache_policy = CachePolicy::Count(test.blocks.len() / 3);

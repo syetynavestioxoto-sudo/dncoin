@@ -92,7 +92,7 @@ macro_rules! __uint_impl_wasm {
 #[macro_export]
 macro_rules! construct_uint {
     ($name:ident, $n_words:literal $(, $derive_trait:ty)*) => {
-        /// Little-endian large integer type
+///     /// Little-endian large integer type
         #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug$(, $derive_trait )*)]
         pub struct $name(pub [u64; $n_words]);
         #[allow(unused)]
@@ -133,7 +133,7 @@ macro_rules! construct_uint {
                 self.0.iter().all(|&a| a == 0)
             }
 
-            /// Return the least number of bits needed to represent the number
+///         /// Return the least number of bits needed to represent the number
             #[inline(always)]
             pub fn bits(&self) -> u32 {
                 for (i, &word) in self.0.iter().enumerate().rev() {
@@ -256,7 +256,7 @@ macro_rules! construct_uint {
                 if carry { Self::MAX } else { sum }
             }
 
-            /// Multiplication by u64
+///         /// Multiplication by u64
             #[inline]
             pub fn overflowing_mul_u64(self, other: u64) -> (Self, bool) {
                 let (this, carry) = self.carrying_mul_u64(other);
@@ -293,8 +293,8 @@ macro_rules! construct_uint {
                 }
                 (result, carry_out)
             }
-            /// Creates big integer value from a byte slice using
-            /// little-endian encoding
+///         /// Creates big integer value from a byte slice using
+///         /// little-endian encoding
             #[inline(always)]
             pub fn from_le_bytes(bytes: [u8; Self::BYTES]) -> Self {
                 let mut out = [0u64; Self::LIMBS];
@@ -305,8 +305,8 @@ macro_rules! construct_uint {
                 Self(out)
             }
 
-            /// Creates big integer value from a byte slice using
-            /// big-endian encoding
+///         /// Creates big integer value from a byte slice using
+///         /// big-endian encoding
             #[inline(always)]
             pub fn from_be_bytes(bytes: [u8; Self::BYTES]) -> Self {
                 let mut out = [0u64; Self::LIMBS];
@@ -317,7 +317,7 @@ macro_rules! construct_uint {
                 Self(out)
             }
 
-            /// Convert's the Uint into little endian byte array
+///         /// Convert's the Uint into little endian byte array
             #[inline(always)]
             pub fn to_le_bytes(self) -> [u8; Self::BYTES] {
                 let mut out = [0u8; Self::BYTES];
@@ -326,7 +326,7 @@ macro_rules! construct_uint {
                 out
             }
 
-            /// Convert's the Uint into big endian byte array
+///         /// Convert's the Uint into big endian byte array
             #[inline(always)]
             pub fn to_be_bytes(self) -> [u8; Self::BYTES] {
                 let mut out = [0u8; Self::BYTES];
@@ -428,7 +428,7 @@ macro_rules! construct_uint {
                 (Self(ret), sub_copy)
             }
 
-            /// Assumes self < prime
+///         /// Assumes self < prime
             #[inline]
             pub fn mod_inverse(self, prime: Self) -> Option<Self> {
                 use $crate::uint::malachite_nz::natural::Natural;
@@ -492,7 +492,7 @@ macro_rules! construct_uint {
                 BinaryIterator { array: self.0, bit: 0 }
             }
 
-            /// Converts a Self::BYTES*2 hex string interpreted as big endian, into a Uint
+///         /// Converts a Self::BYTES*2 hex string interpreted as big endian, into a Uint
             #[inline]
             pub fn from_hex(hex: &str) -> Result<Self, $crate::uint::faster_hex::Error> {
                 if hex.len() > Self::BYTES * 2 {

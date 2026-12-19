@@ -22,14 +22,14 @@ const CHECK_SCRIPTS_PARALLELISM_THRESHOLD: usize = 1;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum TxValidationFlags {
-    /// Perform full validation including script verification
+/// Perform full validation including script verification
     Full,
 
-    /// Perform fee and sequence/maturity validations but skip script checks. This is usually
-    /// an optimization to be applied when it is known that scripts were already checked
+/// Perform fee and sequence/maturity validations but skip script checks. This is usually
+/// an optimization to be applied when it is known that scripts were already checked
     SkipScriptChecks,
 
-    /// When validating mempool transactions, we just set this value ourselves
+/// When validating mempool transactions, we just set this value ourselves
     SkipMassCheck,
 }
 
@@ -249,7 +249,7 @@ mod tests {
     use smallvec::SmallVec;
     use std::iter::once;
 
-    /// Helper function to duplicate the last input
+/// Helper function to duplicate the last input
     fn duplicate_input(tx: &Transaction, entries: &[UtxoEntry]) -> (Transaction, Vec<UtxoEntry>) {
         let mut tx2 = tx.clone();
         let mut entries2 = entries.to_owned();
@@ -258,8 +258,8 @@ mod tests {
         (tx2, entries2)
     }
 
-    /// Builds inputs whose script exceeds the free per-input allowance but fits in one compute-budget unit,
-    /// so the test can check per-input budget enforcement around that boundary.
+/// Builds inputs whose script exceeds the free per-input allowance but fits in one compute-budget unit,
+/// so the test can check per-input budget enforcement around that boundary.
     fn build_parallel_push_budget_test_tx(num_inputs: usize) -> (Transaction, Vec<UtxoEntry>) {
         assert!(num_inputs > CHECK_SCRIPTS_PARALLELISM_THRESHOLD);
 

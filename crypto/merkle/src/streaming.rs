@@ -11,7 +11,7 @@ use kaspa_hashes::{Hash, Hasher, ZERO_HASH};
 const MAX_STACK: usize = 32;
 
 /// Streaming Merkle tree builder parameterized by a [`Hasher`].
-///
+/// 
 /// ```text
 /// add_leaf(h1)  →  stack: [(0,h1)]
 /// add_leaf(h2)  →  stack: [(1, branch(h1,h2))]
@@ -36,7 +36,7 @@ impl<H: Hasher> StreamingMerkleBuilder<H> {
         Self { stack: [(0, ZERO_HASH); MAX_STACK], stack_len: 0, leaf_count: 0, _h: core::marker::PhantomData }
     }
 
-    /// Add a pre-hashed leaf.
+/// Add a pre-hashed leaf.
     pub fn add_leaf(&mut self, hash: Hash) {
         let mut level = 0u32;
         let mut current = hash;
@@ -56,15 +56,15 @@ impl<H: Hasher> StreamingMerkleBuilder<H> {
         self.leaf_count += 1;
     }
 
-    /// Number of leaves added so far.
+/// Number of leaves added so far.
     pub fn leaf_count(&self) -> u32 {
         self.leaf_count
     }
 
-    /// Finalize and return the Merkle root.
-    ///
-    /// Pads incomplete subtrees with [`ZERO_HASH`], matching the
-    /// convention used by [`calc_merkle_root_with_hasher`](super::calc_merkle_root_with_hasher).
+/// Finalize and return the Merkle root.
+/// ///
+/// Pads incomplete subtrees with [`ZERO_HASH`], matching the
+/// convention used by [`calc_merkle_root_with_hasher`](super::calc_merkle_root_with_hasher).
     pub fn finalize(self) -> Hash {
         if self.leaf_count == 0 {
             return ZERO_HASH;

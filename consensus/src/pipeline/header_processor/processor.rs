@@ -86,8 +86,8 @@ impl HeaderProcessingContext {
         }
     }
 
-    /// Returns the primary (level 0) GHOSTDAG data of this header.
-    /// NOTE: expected to be called only after GHOSTDAG computation was pushed into the context
+/// Returns the primary (level 0) GHOSTDAG data of this header.
+/// NOTE: expected to be called only after GHOSTDAG computation was pushed into the context
     pub fn ghostdag_data(&self) -> &Arc<GhostdagData> {
         self.ghostdag_data.as_ref().unwrap()
     }
@@ -282,7 +282,7 @@ impl HeaderProcessor {
         Ok(StatusHeaderOnly)
     }
 
-    /// Runs full ordinary header validation
+/// Runs full ordinary header validation
     fn validate_header(&self, header: &Arc<Header>) -> BlockProcessResult<HeaderProcessingContext> {
         let block_level = self.validate_header_in_isolation(header)?;
         self.validate_parent_relations(header)?;
@@ -332,7 +332,7 @@ impl HeaderProcessor {
         )
     }
 
-    /// Runs the GHOSTDAG algorithm and writes the data into the context (if hasn't run already)
+/// Runs the GHOSTDAG algorithm and writes the data into the context (if hasn't run already)
     fn ghostdag(&self, ctx: &mut HeaderProcessingContext) {
         let ghostdag_data = self
             .ghostdag_store

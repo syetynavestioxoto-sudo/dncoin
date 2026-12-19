@@ -4,7 +4,7 @@ use std::sync::Arc;
 /// Readers-first Reader-writer Lock. If the lock is acquired by readers, then additional readers
 /// will always be able to acquire the lock as well even if a writer is already in the queue. Note
 /// that this makes it safe to make recursive read calls.
-///
+/// 
 /// We currently only use this lock over an empty tuple, however it can easily contain data by
 /// using `UnsafeCell<T>` and passing it to the various guards with or without mutable access
 pub struct RfRwLock {
@@ -94,8 +94,8 @@ impl Drop for RfRwLockWriteGuard<'_> {
 }
 
 impl RfRwLockWriteGuard<'_> {
-    /// Releases and recaptures the write lock. Makes sure that other pending readers/writers get a
-    /// chance to capture the lock before this thread does so.
+/// Releases and recaptures the write lock. Makes sure that other pending readers/writers get a
+/// chance to capture the lock before this thread does so.
     pub fn blocking_yield(&mut self) {
         self.0.blocking_yield_writer();
     }

@@ -3,7 +3,7 @@
 
 pub use wasm_bindgen::prelude::*;
 
-/// Kaspa Transaction Script Opcodes
+/// DNCoin Transaction Script Opcodes
 /// @see {@link ScriptBuilder}
 /// @category Consensus
 #[wasm_bindgen]
@@ -145,7 +145,7 @@ pub enum Opcodes {
     OpSwap = 0x7c,
     OpTuck = 0x7d,
 
-    /// Splice opcodes.
+/// Splice opcodes.
     OpCat = 0x7e,
     OpSubstr = 0x7f,
     OpLeft = 0x80,
@@ -153,7 +153,7 @@ pub enum Opcodes {
 
     OpSize = 0x82,
 
-    /// Bitwise logic opcodes.
+/// Bitwise logic opcodes.
     OpInvert = 0x83,
     OpAnd = 0x84,
     OpOr = 0x85,
@@ -165,7 +165,7 @@ pub enum Opcodes {
     OpReserved1 = 0x89,
     OpReserved2 = 0x8a,
 
-    /// Numeric related opcodes.
+/// Numeric related opcodes.
     Op1Add = 0x8b,
     Op1Sub = 0x8c,
     Op2Mul = 0x8d,
@@ -198,26 +198,26 @@ pub enum Opcodes {
     OpMax = 0xa4,
     OpWithin = 0xa5,
 
-    /// ZK precompile opcodes are deprecated due to security concerns with the underlying systems.
-    ///
-    /// **BN254 / Groth16 (tag 0x20):**
-    /// - Ethereum Foundation advisory: https://blog.ethereum.org/2026/12/06/bn254-security-warning
-    /// - Independent cryptanalysis: https://x.com/Raullen/status/2130522955893682391
-    /// - Artifacts & verification: https://github.com/raullenchai/open-research
-    ///
-    /// **Native RISC Zero STARK (tag 0x21):**
-    /// - Advisory: https://github.com/risc0/risc0/security/advisories/GHSA-g6qg-9j8p-7j87
-    /// - Kaspa impact: https://medium.com/@michaelsuttonil/what-the-risc-zero-advisory-means-for-kaspas-zk-covenants-e8cb067ea65b
-    ///
-    /// Avoid using this opcode in new scripts. Existing R0 Groth16 covenants were mitigated via SDK updates;
-    /// the native R0 STARK verifier remains unsound.
-    /// @deprecated Avoid using this opcode in new scripts due to concerns about BN254 security.
+/// ZK precompile opcodes are deprecated due to security concerns with the underlying systems.
+/// ///
+/// **BN254 / Groth16 (tag 0x20):**
+/// - Ethereum Foundation advisory: https://blog.ethereum.org/2026/12/06/bn254-security-warning
+/// - Independent cryptanalysis: https://x.com/Raullen/status/2130522955893682391
+/// - Artifacts & verification: https://github.com/raullenchai/open-research
+/// ///
+/// **Native RISC Zero STARK (tag 0x21):**
+/// - Advisory: https://github.com/risc0/risc0/security/advisories/GHSA-g6qg-9j8p-7j87
+/// - DNCoin impact: https://medium.com/@michaelsuttonil/what-the-risc-zero-advisory-means-for-kaspas-zk-covenants-e8cb067ea65b
+/// ///
+/// Avoid using this opcode in new scripts. Existing R0 Groth16 covenants were mitigated via SDK updates;
+/// the native R0 STARK verifier remains unsound.
+/// @deprecated Avoid using this opcode in new scripts due to concerns about BN254 security.
     #[deprecated(note = "Avoid using this opcode in new scripts due to concerns about BN254 security")]
     OpZkPrecompile = 0xa6,
 
     OpBlake2bWithKey = 0xa7,
 
-    /// Crypto opcodes.
+/// Crypto opcodes.
     OpSHA256 = 0xa8,
 
     OpCheckMultiSigECDSA = 0xa9,
@@ -231,7 +231,7 @@ pub enum Opcodes {
     OpCheckLockTimeVerify = 0xb0,
     OpCheckSequenceVerify = 0xb1,
 
-    /// Transaction introspection opcodes.
+/// Transaction introspection opcodes.
     OpTxVersion = 0xb2,
     OpTxInputCount = 0xb3,
     OpTxOutputCount = 0xb4,

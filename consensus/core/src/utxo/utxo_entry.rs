@@ -49,7 +49,7 @@ impl MemSizeEstimator for UtxoEntry {}
 
 /// Shadow struct used on the human-readable serde path so JSON/RPC consumers
 /// keep seeing a camelCase object shape with `covenant_id` optional.
-///
+/// 
 /// Human-readable formats (JSON, YAML, TOML) retain field labels on the wire,
 /// so an absent `covenant_id` is naturally handled by `#[serde(default)]`.
 /// The EOF-tolerance trick the bincode path uses below is unnecessary here.
@@ -117,14 +117,14 @@ mod tests {
     use super::*;
     use crate::tx::ScriptPublicKey;
 
-    /// Bincode encoding produced by the pre-Toccata `UtxoEntry` (4-field layout,
-    /// no trailing `covenant_id` Option tag).
+/// Bincode encoding produced by the pre-Toccata `UtxoEntry` (4-field layout,
+/// no trailing `covenant_id` Option tag).
     const PRE_TOCCATA_HEX: &str = "efcdab89674523010000060000000000000076a9140102032a0000000000000001";
-    /// Post-Toccata wire for the same logical entry with `covenant_id = None`
-    /// (4 fields + Option tag `0x00`).
+/// Post-Toccata wire for the same logical entry with `covenant_id = None`
+/// (4 fields + Option tag `0x00`).
     const POST_TOCCATA_NONE_HEX: &str = "efcdab89674523010000060000000000000076a9140102032a000000000000000100";
-    /// Post-Toccata wire for the same logical entry with `covenant_id = Some(Hash::from_bytes([0x5a; 32]))`
-    /// (4 fields + Option tag `0x01` + 32-byte hash).
+/// Post-Toccata wire for the same logical entry with `covenant_id = Some(Hash::from_bytes([0x5a; 32]))`
+/// (4 fields + Option tag `0x01` + 32-byte hash).
     const POST_TOCCATA_SOME_HEX: &str = "efcdab89674523010000060000000000000076a9140102032a000000000000000101\
                                          5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a";
     const SHARED_AMOUNT: u64 = 0x0123_4567_89ab_cdef;
@@ -155,11 +155,11 @@ mod tests {
         assert_eq!(decoded, shared_expected(None));
     }
 
-    /// Cross-check that the hex-pinned `PRE_TOCCATA_HEX` constant is genuinely the
-    /// pre-Toccata wire format — independent of the EOF-tolerance trick in
-    /// `UtxoEntry::deserialize`. Decodes the same bytes through
-    /// `PreToccataUtxoEntry`'s plain four-field `Deserialize` and re-encodes
-    /// to confirm both directions match.
+/// Cross-check that the hex-pinned `PRE_TOCCATA_HEX` constant is genuinely the
+/// pre-Toccata wire format — independent of the EOF-tolerance trick in
+/// `UtxoEntry::deserialize`. Decodes the same bytes through
+/// `PreToccataUtxoEntry`'s plain four-field `Deserialize` and re-encodes
+/// to confirm both directions match.
     #[test]
     fn pre_toccata_hex_decodes_as_pre_toccata_entry() {
         use crate::utxo::pre_toccata::PreToccataUtxoEntry;

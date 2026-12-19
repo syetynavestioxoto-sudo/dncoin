@@ -50,7 +50,7 @@ impl MiningState {
         }
     }
 
-    /// Add a new job and return its ID
+/// Add a new job and return its ID
     pub fn add_job(&self, job: Job) -> u64 {
         let mut counter = self.job_counter.lock();
         #[allow(clippy::arithmetic_side_effects, reason = "ARITH-SAFETY(COUNTER)")]
@@ -75,10 +75,10 @@ impl MiningState {
         idx
     }
 
-    /// Get a job by ID
-    /// Return job at slot (id % maxJobs) without verifying ID matches
-    ///          return job, exists
-    /// Does NOT verify that the stored job ID matches - it just returns whatever is at that slot
+/// Get a job by ID
+/// Return job at slot (id % maxJobs) without verifying ID matches
+///          return job, exists
+/// Does NOT verify that the stored job ID matches - it just returns whatever is at that slot
     pub fn get_job(&self, id: u64) -> Option<Job> {
         let jobs = self.jobs.lock();
         let slot = id % MAX_JOBS;
@@ -87,79 +87,79 @@ impl MiningState {
         jobs.get(&slot).cloned()
     }
 
-    /// Get job ID at a specific slot (for debugging/stale job workaround)
+/// Get job ID at a specific slot (for debugging/stale job workaround)
     pub fn get_job_id_at_slot(&self, slot: u64) -> Option<u64> {
         let job_ids = self.job_ids.lock();
         job_ids.get(&(slot % MAX_JOBS)).copied()
     }
 
-    /// Set the big difficulty (network target)
+/// Set the big difficulty (network target)
     pub fn set_big_diff(&self, diff: BigUint) {
         *self.big_diff.lock() = diff;
     }
 
-    /// Get the big difficulty
+/// Get the big difficulty
     pub fn get_big_diff(&self) -> BigUint {
         self.big_diff.lock().clone()
     }
 
-    /// Check if initialized
+/// Check if initialized
     pub fn is_initialized(&self) -> bool {
         *self.initialized.lock()
     }
 
-    /// Set initialized
+/// Set initialized
     pub fn set_initialized(&self, initialized: bool) {
         *self.initialized.lock() = initialized;
     }
 
-    /// Check if using big job format
+/// Check if using big job format
     pub fn use_big_job(&self) -> bool {
         *self.use_big_job.lock()
     }
 
-    /// Set use big job format
+/// Set use big job format
     pub fn set_use_big_job(&self, use_big: bool) {
         *self.use_big_job.lock() = use_big;
     }
 
-    /// Get connect time
+/// Get connect time
     pub fn connect_time(&self) -> SystemTime {
         self.connect_time
     }
 
-    /// Get stratum difficulty
+/// Get stratum difficulty
     pub fn stratum_diff(&self) -> Option<KaspaDiff> {
         self.stratum_diff.lock().clone()
     }
 
-    /// Set stratum difficulty
+/// Set stratum difficulty
     pub fn set_stratum_diff(&self, diff: KaspaDiff) {
         *self.stratum_diff.lock() = Some(diff);
     }
 
-    /// Get max jobs
+/// Get max jobs
     pub fn max_jobs(&self) -> u16 {
         self.max_jobs
     }
 
-    /// Get current job counter (for debugging)
+/// Get current job counter (for debugging)
     pub fn current_job_counter(&self) -> u64 {
         *self.job_counter.lock()
     }
 
-    /// Get stored job IDs (for debugging)
+/// Get stored job IDs (for debugging)
     pub fn get_stored_job_ids(&self) -> Vec<u64> {
         let job_ids = self.job_ids.lock();
         job_ids.values().copied().collect()
     }
 
-    /// Get last header
+/// Get last header
     pub fn get_last_header(&self) -> Option<kaspa_consensus_core::header::Header> {
         self.last_header.lock().clone()
     }
 
-    /// Set last header
+/// Set last header
     pub fn set_last_header(&self, header: kaspa_consensus_core::header::Header) {
         *self.last_header.lock() = Some(header);
     }

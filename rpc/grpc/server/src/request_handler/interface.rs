@@ -18,10 +18,10 @@ pub type KaspadRoutingPolicy = RoutingPolicy<KaspadRequest, KaspadResponse>;
 
 /// An interface providing methods implementations and a fallback "not implemented" method
 /// actually returning a message with a "not implemented" error.
-///
-/// The interface can provide a method clone for every [`KaspadPayloadOps`] variant for later
+/// 
+/// The interface can provide a method clone for every [`DNCoindPayloadOps`] variant for later
 /// processing of related requests.
-///
+/// 
 /// It is also possible to directly let the interface itself process a request by invoking
 /// the `call()` method.
 pub struct Interface {

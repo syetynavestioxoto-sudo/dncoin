@@ -38,7 +38,7 @@ impl State {
 
     #[inline]
     #[must_use]
-    /// PRE_POW_HASH || TIME || 32 zero byte padding || NONCE
+/// PRE_POW_HASH || TIME || 32 zero byte padding || NONCE
     pub fn calculate_pow(&self, nonce: u64) -> Uint256 {
         // Hasher already contains PRE_POW_HASH || TIME || 32 zero byte padding; so only the NONCE is missing
         let hash = self.hasher.clone().finalize_with_nonce(nonce);

@@ -274,11 +274,11 @@ impl VirtualStateProcessor {
         Ok(populated_txs)
     }
 
-    /// Returns the fully populated transactions with the given tx ids which were accepted at the provided accepting_block_daa_score.
-    /// The argument `accepting_block_daa_score` is expected to be the DAA score of the accepting chain block of `tx ids`.
-    ///
-    /// *Assumed to be called under the pruning read lock.*
-    ///
+/// Returns the fully populated transactions with the given tx ids which were accepted at the provided accepting_block_daa_score.
+/// The argument `accepting_block_daa_score` is expected to be the DAA score of the accepting chain block of `tx ids`.
+/// ///
+/// *Assumed to be called under the pruning read lock.*
+/// ///
     pub fn get_populated_transactions_by_accepting_daa_score(
         &self,
         tx_ids: Option<Vec<TransactionId>>,
@@ -290,13 +290,13 @@ impl VirtualStateProcessor {
 
         self.get_populated_transactions_by_accepting_block(tx_ids, matching_chain_block_hash)
     }
-    /// Find the accepting chain block hash at the given DAA score by binary searching
-    /// through selected chain store using indexes.
-    /// This method assumes that local caller have acquired the pruning read lock to guarantee
-    /// consistency between reads on the selected_chain_store and headers_store (as well as
-    /// other stores outside). If no such lock is acquired, this method tries to find
-    /// the accepting chain block hash on a best effort basis (may fail if parts of the data
-    /// are pruned between two sequential calls)
+/// Find the accepting chain block hash at the given DAA score by binary searching
+/// through selected chain store using indexes.
+/// This method assumes that local caller have acquired the pruning read lock to guarantee
+/// consistency between reads on the selected_chain_store and headers_store (as well as
+/// other stores outside). If no such lock is acquired, this method tries to find
+/// the accepting chain block hash on a best effort basis (may fail if parts of the data
+/// are pruned between two sequential calls)
     pub fn find_accepting_chain_block_hash_at_daa_score(
         &self,
         target_daa_score: u64,
@@ -356,16 +356,16 @@ impl VirtualStateProcessor {
         Ok(matching_chain_block_hash)
     }
 
-    /// Finds transaction(s) through a provided accepting block acceptance data
-    ///
-    /// Arguments:
-    /// * `tx_ids`: an optional list of tx id(s) to resolve. When passing `None`, the accepted transaction ids
-    ///   contained in `acceptance_data` is used as a filter.
-    ///   This default behavior ensures only the accepted transactions by this mergeset are resolved.
-    /// * `acceptance_data`: accepting block acceptance data
-    ///
-    /// When filtering, transaction IDs must be unique and transactions are returned in the requested order.
-    /// An error is returned if any requested transaction is missing from the acceptance data.
+/// Finds transaction(s) through a provided accepting block acceptance data
+/// ///
+/// Arguments:
+/// * `tx_ids`: an optional list of tx id(s) to resolve. When passing `None`, the accepted transaction ids
+///   contained in `acceptance_data` is used as a filter.
+///   This default behavior ensures only the accepted transactions by this mergeset are resolved.
+/// * `acceptance_data`: accepting block acceptance data
+/// ///
+/// When filtering, transaction IDs must be unique and transactions are returned in the requested order.
+/// An error is returned if any requested transaction is missing from the acceptance data.
     fn find_txs_from_acceptance_data(
         &self,
         tx_ids: Option<Vec<TransactionId>>,

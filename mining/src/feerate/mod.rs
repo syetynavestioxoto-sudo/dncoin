@@ -24,22 +24,22 @@ impl Display for FeerateBucket {
 
 #[derive(Clone, Debug)]
 pub struct FeerateEstimations {
-    /// *Top-priority* feerate bucket. Provides an estimation of the feerate required for sub-second DAG inclusion.
-    ///
-    /// Note: for all buckets, feerate values represent fee/mass of a transaction in `sompi/gram` units.
-    /// Given a feerate value recommendation, calculate the required fee by
-    /// taking the transaction mass and multiplying it by feerate: `fee = feerate * mass(tx)`
+/// *Top-priority* feerate bucket. Provides an estimation of the feerate required for sub-second DAG inclusion.
+/// ///
+/// Note: for all buckets, feerate values represent fee/mass of a transaction in `sompi/gram` units.
+/// Given a feerate value recommendation, calculate the required fee by
+/// taking the transaction mass and multiplying it by feerate: `fee = feerate * mass(tx)`
     pub priority_bucket: FeerateBucket,
 
-    /// A vector of *normal* priority feerate values. The first value of this vector is guaranteed to exist and
-    /// provide an estimation for sub-*minute* DAG inclusion. All other values will have shorter estimation
-    /// times than all `low_bucket` values. Therefor by chaining `[priority] | normal | low` and interpolating
-    /// between them, one can compose a complete feerate function on the client side. The API makes an effort
-    /// to sample enough "interesting" points on the feerate-to-time curve, so that the interpolation is meaningful.
+/// A vector of *normal* priority feerate values. The first value of this vector is guaranteed to exist and
+/// provide an estimation for sub-*minute* DAG inclusion. All other values will have shorter estimation
+/// times than all `low_bucket` values. Therefor by chaining `[priority] | normal | low` and interpolating
+/// between them, one can compose a complete feerate function on the client side. The API makes an effort
+/// to sample enough "interesting" points on the feerate-to-time curve, so that the interpolation is meaningful.
     pub normal_buckets: Vec<FeerateBucket>,
 
-    /// A vector of *low* priority feerate values. The first value of this vector is guaranteed to
-    /// exist and provide an estimation for sub-*hour* DAG inclusion.
+/// A vector of *low* priority feerate values. The first value of this vector is guaranteed to
+/// exist and provide an estimation for sub-*hour* DAG inclusion.
     pub low_buckets: Vec<FeerateBucket>,
 }
 
@@ -78,13 +78,13 @@ impl FeerateEstimatorArgs {
 
 #[derive(Debug, Clone)]
 pub struct FeerateEstimator {
-    /// The total probability weight of current mempool ready transactions, i.e., `Σ_{tx in mempool}(tx.fee/tx.mass)^alpha`.
-    /// Note that some estimators might consider a reduced weight which excludes outliers. See [`Frontier::build_feerate_estimator`]
+/// The total probability weight of current mempool ready transactions, i.e., `Σ_{tx in mempool}(tx.fee/tx.mass)^alpha`.
+/// Note that some estimators might consider a reduced weight which excludes outliers. See [`Frontier::build_feerate_estimator`]
     total_weight: f64,
 
-    /// The amortized time **in seconds** between transactions, given the current transaction masses present in the mempool. Or in
-    /// other words, the inverse of the transaction inclusion rate. For instance, if the average transaction mass is 2500 grams,
-    /// the block mass limit is 500,000 and the network has 10 BPS, then this number would be 1/2000 seconds.
+/// The amortized time **in seconds** between transactions, given the current transaction masses present in the mempool. Or in
+/// other words, the inverse of the transaction inclusion rate. For instance, if the average transaction mass is 2500 grams,
+/// the block mass limit is 500,000 and the network has 10 BPS, then this number would be 1/2000 seconds.
     inclusion_interval: f64,
 
     target_time_per_block_seconds: f64,
@@ -108,14 +108,14 @@ impl FeerateEstimator {
         ((c1 * c2 / time) / (1f64 - c1 / time)).powf(1f64 / ALPHA as f64)
     }
 
-    /// The antiderivative function of [`feerate_to_time`] excluding the constant shift `+ c1`
+/// The antiderivative function of [`feerate_to_time`] excluding the constant shift `+ c1`
     #[inline]
     fn feerate_to_time_antiderivative(&self, feerate: f64) -> f64 {
         let (c1, c2) = (self.inclusion_interval, self.total_weight);
         c1 * c2 / (-2f64 * feerate.powi(ALPHA - 1))
     }
 
-    /// Returns the feerate value for which the integral area is `frac` of the total area between `lower` and `upper`.
+/// Returns the feerate value for which the integral area is `frac` of the total area between `lower` and `upper`.
     fn quantile(&self, lower: f64, upper: f64, frac: f64) -> f64 {
         assert!((0f64..=1f64).contains(&frac));
         if lower == upper {

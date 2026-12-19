@@ -7,13 +7,13 @@ use std::sync::Arc;
 const DEFAULT_CACHE_LIFETIME: u64 = 1_000;
 
 pub(crate) struct Inner {
-    /// Time, in milliseconds, at which the cache was last updated
+/// Time, in milliseconds, at which the cache was last updated
     last_update_time: u64,
 
-    /// The optional template
+/// The optional template
     block_template: Option<Arc<BlockTemplate>>,
 
-    /// Duration in milliseconds after which the cached data expires
+/// Duration in milliseconds after which the cached data expires
     cache_lifetime: u64,
 }
 

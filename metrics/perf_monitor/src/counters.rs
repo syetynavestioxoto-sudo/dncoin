@@ -7,17 +7,17 @@ use std::{
 
 #[derive(Debug, Default)]
 pub(crate) struct Counters {
-    /// this is the non-swapped physical memory a process has used.
-    /// On UNIX it matches `top`'s RES column.
-    ///
-    /// On Windows this is an alias for wset field and it matches "Mem Usage"
-    /// column of taskmgr.exe.
+/// this is the non-swapped physical memory a process has used.
+/// On UNIX it matches `top`'s RES column.
+/// ///
+/// On Windows this is an alias for wset field and it matches "Mem Usage"
+/// column of taskmgr.exe.
     pub resident_set_size: AtomicU64,
-    /// this is the total amount of virtual memory used by the process.
-    /// On UNIX it matches `top`'s VIRT column.
-    ///
-    /// On Windows this is an alias for pagefile field and it matches "Mem
-    /// Usage" "VM Size" column of taskmgr.exe.
+/// this is the total amount of virtual memory used by the process.
+/// On UNIX it matches `top`'s VIRT column.
+/// ///
+/// On Windows this is an alias for pagefile field and it matches "Mem
+/// Usage" "VM Size" column of taskmgr.exe.
     pub virtual_memory_size: AtomicU64,
 
     pub core_num: AtomicUsize,
@@ -60,17 +60,17 @@ impl Counters {
 
 #[derive(Debug, Default, Copy, Clone)]
 pub struct CountersSnapshot {
-    /// this is the non-swapped physical memory a process has used.
-    /// On UNIX it matches `top`'s RES column.
-    ///
-    /// On Windows this is an alias for wset field and it matches "Mem Usage"
-    /// column of taskmgr.exe.
+/// this is the non-swapped physical memory a process has used.
+/// On UNIX it matches `top`'s RES column.
+/// ///
+/// On Windows this is an alias for wset field and it matches "Mem Usage"
+/// column of taskmgr.exe.
     pub resident_set_size: u64,
-    /// this is the total amount of virtual memory used by the process.
-    /// On UNIX it matches `top`'s VIRT column.
-    ///
-    /// On Windows this is an alias for pagefile field and it matches "Mem
-    /// Usage" "VM Size" column of taskmgr.exe.
+/// this is the total amount of virtual memory used by the process.
+/// On UNIX it matches `top`'s VIRT column.
+/// ///
+/// On Windows this is an alias for pagefile field and it matches "Mem
+/// Usage" "VM Size" column of taskmgr.exe.
     pub virtual_memory_size: u64,
 
     pub core_num: usize,

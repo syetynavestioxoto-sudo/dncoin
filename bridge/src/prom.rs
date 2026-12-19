@@ -22,7 +22,7 @@ const INVALID_LABELS: &[&str] = &["instance", "worker", "miner", "wallet", "ip",
 const BLOCK_LABELS: &[&str] = &["instance", "worker", "miner", "wallet", "ip", "nonce", "bluescore", "timestamp", "hash"];
 
 /// Maximum number of recent mined-block series retained in `ks_mined_blocks_gauge`.
-///
+/// 
 /// Each mined block carries unique `hash`/`nonce`/`timestamp` labels, so without a cap the gauge
 /// grows one permanent series per block for the process lifetime — the only throughput-sensitive
 /// unbounded metric. Older series are evicted past this bound (see `remember_block_gauge_labels`);
@@ -132,7 +132,7 @@ pub fn init_metrics() {
     BLOCK_ACCEPTED_COUNTER.get_or_init(|| {
         register_counter_vec!(
             "ks_blocks_accepted_by_node",
-            "Number of blocks accepted by the connected Kaspa node (may later be red)",
+            "Number of blocks accepted by the connected DNCoin node (may later be red)",
             WORKER_LABELS
         )
         .unwrap()
@@ -206,7 +206,7 @@ pub fn init_metrics() {
         INTERNAL_CPU_BLOCKS_ACCEPTED_TOTAL.get_or_init(|| {
             register_counter!(
                 "ks_internal_cpu_blocks_accepted_total",
-                "Total blocks accepted by the connected Kaspa node from the internal CPU miner since process start"
+                "Total blocks accepted by the connected DNCoin node from the internal CPU miner since process start"
             )
             .unwrap()
         });
@@ -590,7 +590,7 @@ pub struct WorkerContext {
 }
 
 /// Resolve the `miner` (mining-software) label for a worker.
-///
+/// 
 /// The value is sourced from the live connection (`ctx.remote_app`, captured at `mining.subscribe`,
 /// which always precedes any share/job) so it is identical across every recording path for a
 /// session. Callers historically passed the real app string from some sites and `""` from others,
@@ -606,12 +606,12 @@ impl WorkerContext {
         vec![&self.instance_id, &self.worker_name, &self.miner, &self.wallet, &self.ip]
     }
 
-    /// Build Prometheus worker labels from a live Stratum connection.
+/// Build Prometheus worker labels from a live Stratum connection.
     pub fn from_stratum(instance_id: &str, ctx: &crate::stratum_context::StratumContext, miner: &str) -> Self {
         Self::from_stratum_parts(instance_id, &prom_worker_id(ctx), ctx, miner)
     }
 
-    /// Build Prometheus worker labels when the stats key is already known.
+/// Build Prometheus worker labels when the stats key is already known.
     pub fn from_stratum_parts(
         instance_id: &str,
         worker_name: &str,
@@ -827,7 +827,7 @@ fn config_write_allowed() -> bool {
 }
 
 /// Set best-effort status fields used by `/api/status`.
-///
+/// 
 /// This avoids re-reading `config.yaml` from within the web/prom servers (which can be wrong when
 /// using `--config` / CLI overrides, and also breaks when the working directory differs).
 pub fn set_web_status_config(kaspad_address: String, instances: usize) {
@@ -1709,14 +1709,14 @@ mod tests {
         std::fs::write(
             &config_path,
             r#"
-kaspad_address: "127.0.0.1:16110"
+kaspad_address: "127.0.0.1:26110"
 stratum_port: ":5555"
 min_share_diff: 8192
 "#,
         )
         .unwrap();
 
-        set_web_status_config("127.0.0.1:16110".to_string(), 2);
+        set_web_status_config("127.0.0.1:26110".to_string(), 2);
 
         let mode = HttpMode::Instance { instance_id: "0".to_string(), web_bind: "127.0.0.1:0".to_string() };
 
@@ -1738,7 +1738,7 @@ min_share_diff: 8192
         unsafe {
             std::env::set_var("RKSTRATUM_ALLOW_CONFIG_WRITE", "1");
         }
-        let json_body = r#"{"kaspad_address":"127.0.0.2:16110","stratum_port":":5556","min_share_diff":4096}"#;
+        let json_body = r#"{"kaspad_address":"127.0.0.2:26110","stratum_port":":5556","min_share_diff":4096}"#;
         let post_req = format!("POST /api/config HTTP/1.1\r\nContent-Length: {}\r\n\r\n{}", json_body.len(), json_body);
         let post_resp = send_request(mode, &post_req).await;
         assert!(post_resp.contains("\"success\": true"));

@@ -10,7 +10,7 @@ use kaspa_txscript::{p2sh_sig_scanner, script_class::ScriptClass};
 
 /// MAX_STANDARD_P2SH_SIG_OPS is the maximum number of signature operations
 /// that are considered standard in a pay-to-script-hash script.
-///
+/// 
 /// The upper-bound execution limit comes from compute mass: some zk opcodes already cost the equivalent
 /// of roughly 140-250 signature operations. However, for classic Schnorr/ECDSA signature operations, this
 /// standardness limit encourages parallelism across inputs rather than concentrating work in one input.
@@ -34,13 +34,13 @@ impl Mempool {
         Ok(())
     }
 
-    /// check_transaction_standard_in_context performs a series of checks on a transaction's
-    /// inputs to ensure they are "standard". A standard transaction input within the
-    /// context of this function is one whose referenced public key script is of a
-    /// standard form and, for pay-to-script-hash, does not have more than
-    /// MAX_STANDARD_P2SH_SIG_OPS signature operations.
-    /// In addition, makes sure that the transaction's fee is above the minimum for acceptance
-    /// into the mempool and relay.
+/// check_transaction_standard_in_context performs a series of checks on a transaction's
+/// inputs to ensure they are "standard". A standard transaction input within the
+/// context of this function is one whose referenced public key script is of a
+/// standard form and, for pay-to-script-hash, does not have more than
+/// MAX_STANDARD_P2SH_SIG_OPS signature operations.
+/// In addition, makes sure that the transaction's fee is above the minimum for acceptance
+/// into the mempool and relay.
     pub(crate) fn check_transaction_standard_in_context(&self, transaction: &MutableTransaction) -> NonStandardResult<()> {
         let transaction_id = transaction.id();
 
@@ -87,8 +87,8 @@ impl Mempool {
         Ok(())
     }
 
-    /// minimum_required_transaction_relay_fee returns the minimum transaction fee required
-    /// for a transaction with the passed mass to be accepted into the mempool and relayed.
+/// minimum_required_transaction_relay_fee returns the minimum transaction fee required
+/// for a transaction with the passed mass to be accepted into the mempool and relayed.
     fn minimum_required_transaction_relay_fee(&self, mass: u64, minimum_relay_transaction_fee: u64) -> u64 {
         // Calculate the minimum fee for a transaction to be allowed into the
         // mempool and relayed by scaling the base fee. MinimumRelayTransactionFee is in

@@ -10,32 +10,32 @@ use zeroize::Zeroize;
 /// Serialized extended key (e.g. `xprv` and `xpub`).
 #[derive(Clone)]
 pub struct ExtendedKey {
-    /// [`Prefix`] (a.k.a. "version") of the key (e.g. `xprv`, `xpub`)
+/// [`Prefix`] (a.k.a. "version") of the key (e.g. `xprv`, `xpub`)
     pub prefix: Prefix,
 
-    /// Extended key attributes.
+/// Extended key attributes.
     pub attrs: ExtendedKeyAttrs,
 
-    /// Key material (may be public or private).
-    ///
-    /// Includes an extra byte for a public key's SEC1 tag.
+/// Key material (may be public or private).
+/// ///
+/// Includes an extra byte for a public key's SEC1 tag.
     pub key_bytes: [u8; KEY_SIZE + 1],
 }
 
 impl ExtendedKey {
-    /// Size of an extended key when deserialized into bytes from Base58.
+/// Size of an extended key when deserialized into bytes from Base58.
     pub const BYTE_SIZE: usize = 78;
 
-    /// Maximum size of a Base58Check-encoded extended key in bytes.
-    ///
-    /// Note that extended keys can also be 111-bytes.
+/// Maximum size of a Base58Check-encoded extended key in bytes.
+/// ///
+/// Note that extended keys can also be 111-bytes.
     pub const MAX_BASE58_SIZE: usize = 112;
 
-    /// Write a Base58-encoded key to the provided buffer, returning a `&str`
-    /// containing the serialized data.
-    ///
-    /// Note that this type also impls [`Display`] and therefore you can
-    /// obtain an owned string by calling `to_string()`.
+/// Write a Base58-encoded key to the provided buffer, returning a `&str`
+/// containing the serialized data.
+/// ///
+/// Note that this type also impls [`Display`] and therefore you can
+/// obtain an owned string by calling `to_string()`.
     pub fn write_base58<'a>(&self, buffer: &'a mut [u8; Self::MAX_BASE58_SIZE]) -> Result<&'a str> {
         let mut bytes = [0u8; Self::BYTE_SIZE]; // with 4-byte checksum
         bytes[..4].copy_from_slice(&self.prefix.to_bytes());

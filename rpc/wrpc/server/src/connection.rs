@@ -91,12 +91,12 @@ impl Connection {
         Connection { inner: Arc::new(ConnectionInner { id, peer: *peer, messenger, grpc_client, listener_id }) }
     }
 
-    /// Obtain the connection id
+/// Obtain the connection id
     pub fn id(&self) -> u64 {
         self.inner.id
     }
 
-    /// Get a reference to the connection [`Messenger`]
+/// Get a reference to the connection [`Messenger`]
     pub fn messenger(&self) -> &Arc<Messenger> {
         &self.inner.messenger
     }
@@ -125,8 +125,8 @@ impl Connection {
         &self.inner.peer
     }
 
-    /// Creates a WebSocket [`Message`] that can be posted to the connection ([`Messenger`]) sink
-    /// directly.
+/// Creates a WebSocket [`Message`] that can be posted to the connection ([`Messenger`]) sink
+/// directly.
     pub fn create_serialized_notification_message<Ops, Msg>(encoding: Encoding, op: Ops, msg: Msg) -> WrpcResult<Message>
     where
         Ops: OpsT,

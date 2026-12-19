@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
 /// Per-block SMT metadata. Wire: `[Hash || u64 || Hash]` = 72 bytes.
-///
+/// 
 /// `inactivity_shortcut_block` is retained per-row because
 /// `compute_inactivity_shortcut_block`'s parent-fallback path consults the
 /// parent's stored row.

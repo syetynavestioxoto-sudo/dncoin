@@ -35,16 +35,16 @@ export interface ITransactionOutputVerboseData {
 
 #[wasm_bindgen]
 extern "C" {
-    /// WASM (TypeScript) type representing `ITransactionOutput | TransactionOutput`
-    /// @category Consensus
+/// WASM (TypeScript) type representing `ITransactionOutput | TransactionOutput`
+/// @category Consensus
     #[wasm_bindgen(typescript_type = "ITransactionOutput | TransactionOutput")]
     pub type TransactionOutputT;
-    /// WASM (TypeScript) type representing `ITransactionOutput[] | TransactionOutput[]`
-    /// @category Consensus
+/// WASM (TypeScript) type representing `ITransactionOutput[] | TransactionOutput[]`
+/// @category Consensus
     #[wasm_bindgen(typescript_type = "(ITransactionOutput | TransactionOutput)[]")]
     pub type TransactionOutputArrayAsArgT;
-    /// WASM (TypeScript) type representing `TransactionOutput[]`
-    /// @category Consensus
+/// WASM (TypeScript) type representing `TransactionOutput[]`
+/// @category Consensus
     #[wasm_bindgen(typescript_type = "TransactionOutput[]")]
     pub type TransactionOutputArrayAsResultT;
 }
@@ -58,7 +58,7 @@ pub struct TransactionOutputInner {
     pub covenant: Option<CovenantBinding>,
 }
 
-/// Represents a Kaspad transaction output
+/// Represents a DNCoind transaction output
 /// @category Consensus
 #[derive(Clone, Debug, Serialize, Deserialize, CastFromJs)]
 #[serde(rename_all = "camelCase")]
@@ -88,7 +88,7 @@ impl TransactionOutput {
 #[wasm_bindgen]
 impl TransactionOutput {
     #[wasm_bindgen(constructor)]
-    /// TransactionOutput constructor
+/// TransactionOutput constructor
     pub fn ctor(value: u64, script_public_key: &ScriptPublicKey, covenant: Option<CovenantBinding>) -> TransactionOutput {
         Self { inner: Arc::new(Mutex::new(TransactionOutputInner { value, script_public_key: script_public_key.clone(), covenant })) }
     }

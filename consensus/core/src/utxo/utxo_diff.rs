@@ -84,8 +84,8 @@ impl UtxoDiff {
         Ok(clone)
     }
 
-    /// Applies the provided diff to this diff in-place. This is equal to if the
-    /// first diff, and then the second diff were applied to the same base UTXO set
+/// Applies the provided diff to this diff in-place. This is equal to if the
+/// first diff, and then the second diff were applied to the same base UTXO set
     pub fn with_diff_in_place(&mut self, other: &impl ImmutableUtxoDiff) -> UtxoResult<()> {
         // TODO: should we apply the sanity checks below only in Debug mode?
         if let Some(offending_outpoint) =
@@ -119,36 +119,36 @@ impl UtxoDiff {
         Ok(())
     }
 
-    /// Returns a new UTXO diff with the difference between this diff and another
-    /// Assumes that:
-    /// Both diffs are from the same base
-    /// If an outpoint exists in both diffs, its underlying values would be the same
-    ///
-    /// diff_from follows a set of rules represented by the following 3 by 3 table:
-    ///
-    /// ```text
-    ///          |           |   this    |           |
-    /// ---------+-----------+-----------+-----------+-----------
-    ///          |           |   add     |   remove  |   None
-    /// ---------+-----------+-----------+-----------+-----------
-    /// other    |   add     |   -       |   X       |   add
-    /// ---------+-----------+-----------+-----------+-----------
-    ///          |   remove  |   X       |   -       |   remove
-    /// ---------+-----------+-----------+-----------+-----------
-    ///          |   None    |   remove  |   add     |   -
-    ///
-    /// Key:
-    /// -         Don't add anything to the result
-    /// X         Return an error
-    /// add       Add the UTXO into the add collection of the result
-    /// remove    Add the UTXO into the remove collection of the result
-    /// ```
-    ///
-    /// Examples:
-    /// 1. This diff contains a UTXO in add, and the other diff contains it in remove
-    ///    diffFrom results in an error
-    /// 2. This diff contains a UTXO in remove, and the other diff does not contain it
-    ///    diffFrom results in the UTXO being added to add
+/// Returns a new UTXO diff with the difference between this diff and another
+/// Assumes that:
+/// Both diffs are from the same base
+/// If an outpoint exists in both diffs, its underlying values would be the same
+/// ///
+/// diff_from follows a set of rules represented by the following 3 by 3 table:
+/// ///
+/// ```text
+///          |           |   this    |           |
+/// ---------+-----------+-----------+-----------+-----------
+///          |           |   add     |   remove  |   None
+/// ---------+-----------+-----------+-----------+-----------
+/// other    |   add     |   -       |   X       |   add
+/// ---------+-----------+-----------+-----------+-----------
+///          |   remove  |   X       |   -       |   remove
+/// ---------+-----------+-----------+-----------+-----------
+///          |   None    |   remove  |   add     |   -
+/// ///
+/// Key:
+/// -         Don't add anything to the result
+/// X         Return an error
+/// add       Add the UTXO into the add collection of the result
+/// remove    Add the UTXO into the remove collection of the result
+/// ```
+/// ///
+/// Examples:
+/// 1. This diff contains a UTXO in add, and the other diff contains it in remove
+///    diffFrom results in an error
+/// 2. This diff contains a UTXO in remove, and the other diff does not contain it
+///    diffFrom results in the UTXO being added to add
     pub fn diff_from(&self, other: &impl ImmutableUtxoDiff) -> UtxoResult<UtxoDiff> {
         // Note that the following cases are not accounted for, as they are impossible
         // as long as the base UTXO set is the same:
@@ -576,21 +576,21 @@ mod tests {
         drop(utxo_entry2);
     }
 
-    /// Decodes pre-Toccata `UtxoDiff` bytes through the [`PreToccataUtxoDiff`]
-    /// shadow type and checks the resulting post-Toccata `UtxoDiff` has every
-    /// entry's `covenant_id == None`.
-    ///
-    /// Direct `bincode::deserialize::<UtxoDiff>(&bytes)` cannot read this
-    /// fixture: inside a `HashMap` the post-Toccata `UtxoEntry` decoder cannot
-    /// rely on EOF to detect the missing trailing `covenant_id` Option tag.
-    /// The fix is at the DB access layer: `CachedDbAccess` dispatches to the
-    /// shadow type for legacy (unversioned) rows. This test exercises the
-    /// shadow decoder + conversion in isolation; the end-to-end DB-layer
-    /// wiring is covered separately in
-    /// `consensus/tests/utxo_diffs_compat.rs`.
-    ///
-    /// Two entries per side exercise the entry-to-entry boundary in the
-    /// `HashMap` deserialization that the EOF trick fails to handle.
+/// Decodes pre-Toccata `UtxoDiff` bytes through the [`PreToccataUtxoDiff`]
+/// shadow type and checks the resulting post-Toccata `UtxoDiff` has every
+/// entry's `covenant_id == None`.
+/// ///
+/// Direct `bincode::deserialize::<UtxoDiff>(&bytes)` cannot read this
+/// fixture: inside a `HashMap` the post-Toccata `UtxoEntry` decoder cannot
+/// rely on EOF to detect the missing trailing `covenant_id` Option tag.
+/// The fix is at the DB access layer: `CachedDbAccess` dispatches to the
+/// shadow type for legacy (unversioned) rows. This test exercises the
+/// shadow decoder + conversion in isolation; the end-to-end DB-layer
+/// wiring is covered separately in
+/// `consensus/tests/utxo_diffs_compat.rs`.
+/// ///
+/// Two entries per side exercise the entry-to-entry boundary in the
+/// `HashMap` deserialization that the EOF trick fails to handle.
     #[test]
     fn decode_pre_toccata_utxo_diff_fixture() {
         use crate::utxo::pre_toccata::PreToccataUtxoDiff;

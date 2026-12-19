@@ -418,23 +418,23 @@ mod address_store_with_cache {
             self.addresses.values().map(|entry| entry.address)
         }
 
-        /// This iterator functions as the node's ip routing selection algo.
-        /// It first adjusts in respect to the number of connection failures of each ip address,
-        /// whereby each connection failure (up to [`MAX_CONNECTION_FAILED_COUNT`]) reduces an ip's selection weight by a factor of 64,
-        /// Afterwards the weights are normalized uniformly over the ip's [`PrefixBucket`] size.
-        ///
-        /// This ensures a distributed selection across the global network, while respecting
-        /// weight reductions due to ip connection failures.
-        ///
-        /// The exact weight formula for any given ip, is as follows:
-        ///```ignore
-        ///         ip_weight = (64 ^ (x - y)) / n
-        ///
-        ///             whereby:
-        ///                 x: max allowed connection failures.
-        ///                 y: connection failures of the ip.
-        ///                 n: number of ips with the same prefix bytes.
-        ///```
+///     /// This iterator functions as the node's ip routing selection algo.
+///     /// It first adjusts in respect to the number of connection failures of each ip address,
+///     /// whereby each connection failure (up to [`MAX_CONNECTION_FAILED_COUNT`]) reduces an ip's selection weight by a factor of 64,
+///     /// Afterwards the weights are normalized uniformly over the ip's [`PrefixBucket`] size.
+///     ///
+///     /// This ensures a distributed selection across the global network, while respecting
+///     /// weight reductions due to ip connection failures.
+///     ///
+///     /// The exact weight formula for any given ip, is as follows:
+///     ///```ignore
+///     ///         ip_weight = (64 ^ (x - y)) / n
+///     ///
+///     ///             whereby:
+///     ///                 x: max allowed connection failures.
+///     ///                 y: connection failures of the ip.
+///     ///                 n: number of ips with the same prefix bytes.
+///     ///```
         pub fn iterate_prioritized_random_addresses(
             &self,
             exceptions: HashSet<NetAddress>,

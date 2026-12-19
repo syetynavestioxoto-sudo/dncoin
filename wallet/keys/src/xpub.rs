@@ -7,17 +7,17 @@ use std::{fmt, str::FromStr};
 
 use crate::imports::*;
 
-///
+/// 
 /// Extended public key (XPub).
-///
+/// 
 /// This class allows accepts another XPub and and provides
 /// functions for derivation of dependent child public keys.
-///
-/// Please note that Kaspa extended public keys use `kpub` prefix.
-///
+/// 
+/// Please note that DNCoin extended public keys use `kpub` prefix.
+/// 
 /// @see {@link PrivateKeyGenerator}, {@link PublicKeyGenerator}, {@link XPrv}, {@link Mnemonic}
 /// @category Wallet SDK
-///
+/// 
 #[derive(Clone, CastFromJs)]
 #[wasm_bindgen(inspectable)]
 pub struct XPub {

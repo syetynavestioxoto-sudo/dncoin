@@ -104,8 +104,8 @@ impl<S: DepthStoreReader, U: ReachabilityStoreReader, V: GhostdagStoreReader, T:
         current
     }
 
-    /// Returns the set of blues which are eligible for "kosherizing" merge bound violating blocks.
-    /// By prunality rules, these blocks must have `merge_depth_root` on their selected chain.  
+/// Returns the set of blues which are eligible for "kosherizing" merge bound violating blocks.
+/// By prunality rules, these blocks must have `merge_depth_root` on their selected chain.  
     pub fn kosherizing_blues<'a>(
         &'a self,
         ghostdag_data: &'a GhostdagData,

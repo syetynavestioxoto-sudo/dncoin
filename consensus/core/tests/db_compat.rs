@@ -42,7 +42,7 @@ fn spk(version: u16, script: &[u8]) -> ScriptPublicKey {
 }
 
 /// Reconstructs the pre-Toccata coinbase transaction whose bincode is checked
-/// in as `transaction_v0_coinbase`. Canonical Kaspa coinbase shape: NO inputs.
+/// in as `transaction_v0_coinbase`. Canonical DNCoin coinbase shape: NO inputs.
 /// Building via [`Transaction::new`] finalizes a fresh post-Toccata cached id;
 /// structural eq against the deserialized fixture then implicitly asserts that
 /// the post-Toccata `finalize()` produces the same id as pre-Toccata for v0

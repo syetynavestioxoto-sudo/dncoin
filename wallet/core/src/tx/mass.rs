@@ -52,7 +52,7 @@ pub fn calc_minimum_required_transaction_relay_fee(mass: u64) -> u64 {
 /// is_transaction_output_dust returns whether or not the passed transaction output
 /// amount is considered dust or not based on the configured minimum transaction
 /// relay fee.
-///
+/// 
 /// Mempool does not reject dust outputs by threshold, but the wallet still uses this
 /// heuristic to avoid creating change outputs that cost more to preserve than they are worth.
 pub fn is_transaction_output_dust(transaction_output: &TransactionOutput) -> bool {
@@ -110,7 +110,7 @@ pub const fn blank_transaction_serialized_byte_size() -> u64 {
 }
 
 /// this returns the maximum std output byte size.
-///
+/// 
 /// can over-count by one byte because assumes script size is 35 (ecdsa pubkey) which is wrong for schnorr
 pub const fn transaction_standard_output_serialized_byte_size() -> u64 {
     let mut size: u64 = 0;

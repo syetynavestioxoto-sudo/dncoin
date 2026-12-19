@@ -33,7 +33,7 @@ impl MempoolOutpointSpenders {
         self.outpoint_owner_id.get(outpoint)
     }
 
-    /// Make sure no other transaction in the mempool is already spending an output which one of this transaction inputs spends
+/// Make sure no other transaction in the mempool is already spending an output which one of this transaction inputs spends
     pub(crate) fn check_double_spends(&self, transaction: &MutableTransaction) -> RuleResult<()> {
         match self.get_first_double_spend(transaction) {
             Some(double_spend) => Err(double_spend.into()),
@@ -53,7 +53,7 @@ impl MempoolOutpointSpenders {
         None
     }
 
-    /// Returns the first double spend of every transaction in the mempool double spending on `transaction`
+/// Returns the first double spend of every transaction in the mempool double spending on `transaction`
     pub(crate) fn get_double_spend_transaction_ids(&self, transaction: &MutableTransaction) -> Vec<DoubleSpend> {
         let transaction_id = transaction.id();
         let mut double_spends = vec![];

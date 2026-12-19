@@ -50,7 +50,7 @@ use kaspa_hashes::Hash;
 
 /// Trait bound for entity key types used in the versioned cache.
 pub trait EntityKey: Ord + Copy + Debug {
-    /// Minimum value, used as a lower bound in range queries.
+/// Minimum value, used as a lower bound in range queries.
     const MIN: Self;
 }
 
@@ -92,7 +92,7 @@ struct ScoreEntityKey<E: EntityKey> {
 }
 
 /// Versioned cache with entity-ordered iteration and score-based eviction.
-///
+/// 
 /// Single-threaded. All mutating operations take `&mut self`.
 pub struct VersionedCache<E: EntityKey, V: Copy> {
     by_entity: BTreeMap<EntityVersionKey<E>, V>,
@@ -127,21 +127,21 @@ impl<E: EntityKey, V: Copy> VersionedCache<E, V> {
         self.capacity.saturating_sub(self.by_entity.len())
     }
 
-    /// Insert a single versioned entry. At capacity, evicts the lowest
-    /// entry — lowest blue_score first, then highest block_hash within a
-    /// score (see [`ScoreEntityKey`]).
-    ///
-    /// When the cache is at capacity, the insert is skipped unless the new
-    /// entry sorts *strictly above* the current minimum — i.e. it would
-    /// only happen via eviction of a strictly lower entry. Admitting a new
-    /// entry that would itself be the next eviction candidate would:
-    /// 1. Be pure churn — the just-inserted entry pops out on the very
-    ///    next eviction, and
-    /// 2. Break the newest-suffix invariant for the inserted entity if any
-    ///    of its higher versions were already evicted: the cache would
-    ///    then hold an entry older than previously-evicted versions of the
-    ///    same entity, so a cache hit could shadow a newer canonical
-    ///    version that only lives in the DB.
+/// Insert a single versioned entry. At capacity, evicts the lowest
+/// entry — lowest blue_score first, then highest block_hash within a
+/// score (see [`ScoreEntityKey`]).
+/// ///
+/// When the cache is at capacity, the insert is skipped unless the new
+/// entry sorts *strictly above* the current minimum — i.e. it would
+/// only happen via eviction of a strictly lower entry. Admitting a new
+/// entry that would itself be the next eviction candidate would:
+/// 1. Be pure churn — the just-inserted entry pops out on the very
+///    next eviction, and
+/// 2. Break the newest-suffix invariant for the inserted entity if any
+///    of its higher versions were already evicted: the cache would
+///    then hold an entry older than previously-evicted versions of the
+///    same entity, so a cache hit could shadow a newer canonical
+///    version that only lives in the DB.
     pub fn insert(&mut self, entity: E, score: u64, block_hash: Hash, value: V) {
         let new_key = ScoreEntityKey { score, rev_block_hash: std::cmp::Reverse(block_hash), entity };
         if self.by_score.len() >= self.capacity {
@@ -166,10 +166,10 @@ impl<E: EntityKey, V: Copy> VersionedCache<E, V> {
         self.by_score.insert(new_key, ());
     }
 
-    /// Remove all entries with `score < min_score`. Returns the number of evicted entries.
-    ///
-    /// Uses `BTreeMap::split_off` to partition at the boundary in O(log n),
-    /// then removes the evicted entries from `by_entity`.
+/// Remove all entries with `score < min_score`. Returns the number of evicted entries.
+/// ///
+/// Uses `BTreeMap::split_off` to partition at the boundary in O(log n),
+/// then removes the evicted entries from `by_entity`.
     pub fn evict_below_score(&mut self, min_score: u64) -> usize {
         // Split key is the lowest possible `ScoreEntityKey` at `min_score`: the
         // `Reverse<Hash>` minimum is the `Reverse` of the *largest* hash
@@ -191,7 +191,7 @@ impl<E: EntityKey, V: Copy> VersionedCache<E, V> {
         count
     }
 
-    /// Evict up to `n` entries with the lowest scores. Returns the number actually evicted.
+/// Evict up to `n` entries with the lowest scores. Returns the number actually evicted.
     pub fn evict_oldest_n(&mut self, n: usize) -> usize {
         if n == 0 {
             return 0;
@@ -216,8 +216,8 @@ impl<E: EntityKey, V: Copy> VersionedCache<E, V> {
         count
     }
 
-    /// Iterate versions of `entity` from `target_score` downward to `min_score`.
-    /// Yields `(score, block_hash, &value)` newest-first.
+/// Iterate versions of `entity` from `target_score` downward to `min_score`.
+/// Yields `(score, block_hash, &value)` newest-first.
     pub fn iter_entity(&self, entity: E, target_score: u64, min_score: u64) -> impl Iterator<Item = (u64, Hash, &V)> {
         let start = EntityVersionKey { entity, rev_score: std::cmp::Reverse(target_score), block_hash: Hash::from_bytes([0x00; 32]) };
         self.by_entity
@@ -226,7 +226,7 @@ impl<E: EntityKey, V: Copy> VersionedCache<E, V> {
             .map(|(k, v)| (k.rev_score.0, k.block_hash, v))
     }
 
-    /// Find the first canonical version for `entity` from `target_score` downward.
+/// Find the first canonical version for `entity` from `target_score` downward.
     pub fn get(
         &self,
         entity: E,
@@ -431,16 +431,16 @@ mod tests {
         assert_eq!(result, Some((100, bh, &42)));
     }
 
-    /// Newest-suffix invariant under cross-entity capacity pressure.
-    ///
-    /// Eviction is score-ordered globally, so when versions from several
-    /// entities compete for a small capacity, some entity's older versions
-    /// are dropped while other entities keep theirs. For each entity, the
-    /// retained cached versions must still form a blue-score-newest suffix
-    /// of that entity's write history — otherwise a cache hit could skip a
-    /// newer canonical version that only lives in the DB, breaking the
-    /// "cache hit is authoritative" guarantee relied on by
-    /// `SmtStores::get_node` / `get_lane`.
+/// Newest-suffix invariant under cross-entity capacity pressure.
+/// ///
+/// Eviction is score-ordered globally, so when versions from several
+/// entities compete for a small capacity, some entity's older versions
+/// are dropped while other entities keep theirs. For each entity, the
+/// retained cached versions must still form a blue-score-newest suffix
+/// of that entity's write history — otherwise a cache hit could skip a
+/// newer canonical version that only lives in the DB, breaking the
+/// "cache hit is authoritative" guarantee relied on by
+/// `SmtStores::get_node` / `get_lane`.
     #[test]
     fn newest_suffix_invariant_under_cross_entity_pressure() {
         let capacity = 5;
@@ -509,11 +509,11 @@ mod tests {
         }
     }
 
-    /// Under a small cache and interleaved multi-entity writes, `get()` under
-    /// a canonicality predicate must never return a stale (older canonical)
-    /// version when a newer canonical version was written — even if that
-    /// newer version is also cached alongside non-canonical siblings at the
-    /// same score. Exercises the fast-path authoritative-read guarantee.
+/// Under a small cache and interleaved multi-entity writes, `get()` under
+/// a canonicality predicate must never return a stale (older canonical)
+/// version when a newer canonical version was written — even if that
+/// newer version is also cached alongside non-canonical siblings at the
+/// same score. Exercises the fast-path authoritative-read guarantee.
     #[test]
     fn fast_path_does_not_return_stale_under_same_score_siblings() {
         let mut cache = VersionedCache::<Hash, u64>::new(4);
@@ -547,18 +547,18 @@ mod tests {
         assert_eq!(hit.0, 80);
     }
 
-    /// After three same-score inserts into a capacity-2 cache, the two
-    /// lowest-block_hash entries always survive — regardless of insertion
-    /// order. The highest-block_hash entry either gets evicted on arrival of
-    /// a lower-hash sibling, or is skipped on insert (because a new entry
-    /// that would itself be the next eviction candidate is not admitted —
-    /// see [`VersionedCache::insert`]).
-    ///
-    /// This pins down both the `Reverse<Hash>` tie-break in
-    /// [`ScoreEntityKey`] and the "only replace lowest with strictly higher"
-    /// rule in `insert`: together they ensure the first canonical-candidate
-    /// position at any score (the lowest block_hash, yielded first by
-    /// `iter_entity`) is preserved over higher-hash siblings.
+/// After three same-score inserts into a capacity-2 cache, the two
+/// lowest-block_hash entries always survive — regardless of insertion
+/// order. The highest-block_hash entry either gets evicted on arrival of
+/// a lower-hash sibling, or is skipped on insert (because a new entry
+/// that would itself be the next eviction candidate is not admitted —
+/// see [`VersionedCache::insert`]).
+/// ///
+/// This pins down both the `Reverse<Hash>` tie-break in
+/// [`ScoreEntityKey`] and the "only replace lowest with strictly higher"
+/// rule in `insert`: together they ensure the first canonical-candidate
+/// position at any score (the lowest block_hash, yielded first by
+/// `iter_entity`) is preserved over higher-hash siblings.
     #[test]
     fn same_score_eviction_retains_lowest_block_hashes() {
         let low_hash = hash(0x11);
@@ -593,12 +593,12 @@ mod tests {
         }
     }
 
-    /// Cross-entity capacity pressure at the same score: when a newly-inserted
-    /// same-score entry forces eviction, the evicted entry must be the
-    /// highest-block_hash existing entry across all entities at that score,
-    /// not the lowest. This verifies the `Reverse<Hash>` ordering extends
-    /// across entities (the tie-break in [`ScoreEntityKey`] is `rev_block_hash`
-    /// *before* `entity`).
+/// Cross-entity capacity pressure at the same score: when a newly-inserted
+/// same-score entry forces eviction, the evicted entry must be the
+/// highest-block_hash existing entry across all entities at that score,
+/// not the lowest. This verifies the `Reverse<Hash>` ordering extends
+/// across entities (the tie-break in [`ScoreEntityKey`] is `rev_block_hash`
+/// *before* `entity`).
     #[test]
     fn same_score_eviction_picks_highest_hash_across_entities() {
         let mut cache = VersionedCache::<Hash, u64>::new(2);
@@ -625,9 +625,9 @@ mod tests {
         assert_eq!(z_entries, vec![hash(0x80)], "newly-inserted entry must survive");
     }
 
-    /// `evict_below_score` must evict *all* entries at scores strictly below
-    /// the cutoff, regardless of block_hash, and must retain every entry at
-    /// `score >= cutoff`
+/// `evict_below_score` must evict *all* entries at scores strictly below
+/// the cutoff, regardless of block_hash, and must retain every entry at
+/// `score >= cutoff`
     #[test]
     fn evict_below_score_preserves_all_entries_at_cutoff() {
         let mut cache = VersionedCache::<Hash, u64>::new(100);
@@ -655,21 +655,21 @@ mod tests {
         );
     }
 
-    /// `insert` at a blue_score strictly below the cache's current minimum
-    /// must not push out a higher-score version when the cache is at
-    /// capacity. If it did, an entity whose newer versions have already been
-    /// evicted would end up with a cached version older than its
-    /// previously-evicted ones — breaking the newest-suffix invariant that
-    /// `get_node` / `get_lane` rely on to treat cache hits as authoritative.
-    ///
-    /// Concrete scenario: a block processed out of blue_score order (e.g. a
-    /// fork block with low blue_score processed after the tip was at high
-    /// blue_score) writes an entity update at a score below every entry
-    /// currently in cache. The newly inserted low-score version would itself
-    /// be the very next eviction candidate, so inserting it is pure loss —
-    /// and evicting a legitimately-cached higher-score entry to make room
-    /// silently corrupts the cache's per-entity suffix for any entity whose
-    /// older versions had already been purged.
+/// `insert` at a blue_score strictly below the cache's current minimum
+/// must not push out a higher-score version when the cache is at
+/// capacity. If it did, an entity whose newer versions have already been
+/// evicted would end up with a cached version older than its
+/// previously-evicted ones — breaking the newest-suffix invariant that
+/// `get_node` / `get_lane` rely on to treat cache hits as authoritative.
+/// ///
+/// Concrete scenario: a block processed out of blue_score order (e.g. a
+/// fork block with low blue_score processed after the tip was at high
+/// blue_score) writes an entity update at a score below every entry
+/// currently in cache. The newly inserted low-score version would itself
+/// be the very next eviction candidate, so inserting it is pure loss —
+/// and evicting a legitimately-cached higher-score entry to make room
+/// silently corrupts the cache's per-entity suffix for any entity whose
+/// older versions had already been purged.
     #[test]
     fn insert_below_current_min_must_not_violate_newest_suffix() {
         // Capacity 2 keeps the eviction path easy to trigger deterministically.

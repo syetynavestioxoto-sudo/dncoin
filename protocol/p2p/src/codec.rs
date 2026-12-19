@@ -35,27 +35,27 @@ enum Kind {
 /// Metadata needed to scan one field without decoding its value.
 #[derive(Clone, Copy)]
 struct Field {
-    /// Protobuf field number used to look up this field's schema.
+/// Protobuf field number used to look up this field's schema.
     number: u32,
-    /// Whether each occurrence contributes an element to a Rust vector.
+/// Whether each occurrence contributes an element to a Rust vector.
     repeated: bool,
-    /// Wire representation and Rust storage category of the field.
+/// Wire representation and Rust storage category of the field.
     kind: Kind,
 }
 
 /// Scan metadata for one generated protobuf message type.
 struct Schema {
-    /// Inline size of the generated Rust message struct, excluding owned heap data.
+/// Inline size of the generated Rust message struct, excluding owned heap data.
     size: usize,
-    /// Known fields sorted by number for binary search during scanning.
+/// Known fields sorted by number for binary search during scanning.
     fields: Vec<Field>,
 }
 
 /// All P2P message schemas and the entry point for a top-level message.
 struct Schemas {
-    /// Message schemas indexed by the IDs stored in `Kind::Message`.
+/// Message schemas indexed by the IDs stored in `Kind::Message`.
     messages: Vec<Schema>,
-    /// Index of the top-level `KaspadMessage` schema.
+/// Index of the top-level `KaspadMessage` schema.
     root: usize,
 }
 
@@ -67,7 +67,7 @@ enum ScanError {
 }
 
 impl ScanError {
-    /// Translate scanner failures into the status returned to the P2P peer.
+/// Translate scanner failures into the status returned to the P2P peer.
     fn into_status(self) -> Status {
         match self {
             Self::Malformed(message) => Status::internal(message),
@@ -78,7 +78,7 @@ impl ScanError {
 }
 
 impl Schemas {
-    /// `Self` means `Schemas`: return the completed table or a static error message.
+/// `Self` means `Schemas`: return the completed table or a static error message.
     fn new() -> Result<Self, &'static str> {
         // Read the protobuf type and field definitions embedded in the binary at build time.
         let set = FileDescriptorSet::decode(FILE_DESCRIPTOR_SET).map_err(|_| "invalid P2P descriptor")?;
@@ -127,7 +127,7 @@ impl Schemas {
         Ok(Self { messages, root })
     }
 
-    /// Inspect the protobuf bytes without decoding them into Rust message structs.
+/// Inspect the protobuf bytes without decoding them into Rust message structs.
     fn scan(&self, bytes: &[u8]) -> Result<usize, ScanError> {
         // One total covers the outer KaspadMessage and all messages stored inside it.
         let mut estimate = 0;
@@ -248,7 +248,7 @@ impl Schemas {
         Ok(estimate)
     }
 
-    /// Charge for a message instance and push its bytes onto the scanner's work stack.
+/// Charge for a message instance and push its bytes onto the scanner's work stack.
     fn enter_message<'a>(
         &self,
         stack: &mut Vec<Frame<'a>>,
@@ -266,11 +266,11 @@ impl Schemas {
 
 /// Position in one message while the scanner walks nested protobuf messages.
 struct Frame<'a> {
-    /// Index of this message's schema in `Schemas::messages`.
+/// Index of this message's schema in `Schemas::messages`.
     schema: usize,
-    /// Complete wire bytes of this message, borrowed from the decode buffer.
+/// Complete wire bytes of this message, borrowed from the decode buffer.
     bytes: &'a [u8],
-    /// Next unread byte within `bytes`.
+/// Next unread byte within `bytes`.
     offset: usize,
 }
 
@@ -387,11 +387,11 @@ impl Codec for P2pCodec {
     type Encoder = ProstEncoder<KaspadMessage>;
     type Decoder = P2pDecoder;
 
-    /// Use prost's normal encoder for outgoing messages.
+/// Use prost's normal encoder for outgoing messages.
     fn encoder(&mut self) -> Self::Encoder {
         ProstEncoder::default()
     }
-    /// Use the budget-checking decoder for incoming messages.
+/// Use the budget-checking decoder for incoming messages.
     fn decoder(&mut self) -> Self::Decoder {
         P2pDecoder
     }
@@ -404,7 +404,7 @@ impl Decoder for P2pDecoder {
     type Item = KaspadMessage;
     type Error = Status;
 
-    /// Scan the complete decompressed message before allowing prost to allocate Rust values.
+/// Scan the complete decompressed message before allowing prost to allocate Rust values.
     fn decode(&mut self, buf: &mut DecodeBuf<'_>) -> Result<Option<Self::Item>, Self::Error> {
         if buf.chunk().len() != buf.remaining() {
             return Err(Status::internal("noncontiguous P2P decode buffer"));

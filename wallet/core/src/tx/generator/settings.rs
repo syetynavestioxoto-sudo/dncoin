@@ -63,9 +63,9 @@ pub struct GeneratorSettings {
 // }
 
 impl GeneratorSettings {
-    /// Get generator settings from an Account.
-    ///
-    /// Passed account is assumed not RPC-connected.
+/// Get generator settings from an Account.
+/// ///
+/// Passed account is assumed not RPC-connected.
     pub fn try_new_with_account(
         account: Arc<dyn Account>,
         final_transaction_destination: PaymentDestination,
@@ -102,7 +102,7 @@ impl GeneratorSettings {
     }
 
     #[allow(clippy::too_many_arguments)]
-    /// Get generator settings from a UtxoContext.
+/// Get generator settings from a UtxoContext.
     pub fn try_new_with_context(
         utxo_context: UtxoContext,
         priority_utxo_entries: Option<Vec<UtxoEntryReference>>,
@@ -139,7 +139,7 @@ impl GeneratorSettings {
     }
 
     #[allow(clippy::too_many_arguments)]
-    /// Get generator settings from an Iter<UtxoEntryReference>.
+/// Get generator settings from an Iter<UtxoEntryReference>.
     pub fn try_new_with_iterator(
         network_id: NetworkId,
         utxo_iterator: Box<dyn Iterator<Item = UtxoEntryReference> + Send + Sync + 'static>,

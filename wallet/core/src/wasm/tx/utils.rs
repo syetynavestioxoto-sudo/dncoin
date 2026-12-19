@@ -11,7 +11,7 @@ use workflow_core::runtime::is_web;
 
 /// Create a transaction manually without any mass limit checks.
 /// Optionally, you can pass compute commit and transaction version (useful for covenants)
-///
+/// 
 /// @category Wallet SDK
 #[wasm_bindgen(js_name=createTransaction)]
 pub fn create_transaction_js(
@@ -172,7 +172,7 @@ mod tests {
 
     #[wasm_bindgen_test]
     fn test_create_transaction_js_supports_v1_compute_commit_and_covenant_output() {
-        let address = Address::try_from("kaspatest:qqz22l98sf8jun72rwh5rqe2tm8lhwtdxdmynrz4ypwak427qed5juktjt7ju").unwrap();
+        let address = Address::try_from("dnctest:qqz22l98sf8jun72rwh5rqe2tm8lhwtdxdmynrz4ypwak427qed5juktjt7ju").unwrap();
         let utxo = UtxoEntryReference::simulated_with_address(2_000, &address);
         let utxos = Array::new();
         utxos.push(&JsValue::from(utxo));

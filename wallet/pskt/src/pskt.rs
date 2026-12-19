@@ -27,11 +27,11 @@ use kaspa_txscript::{EngineFlags, TxScriptEngine, caches::Cache, covenants::Cove
 #[derive(Debug, Default, Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct Inner {
-    /// The global map.
+/// The global map.
     pub global: Global,
-    /// The corresponding key-value map for each input in the unsigned transaction.
+/// The corresponding key-value map for each input in the unsigned transaction.
     pub inputs: Vec<Input>,
-    /// The corresponding key-value map for each output in the unsigned transaction.
+/// The corresponding key-value map for each output in the unsigned transaction.
     pub outputs: Vec<Output>,
 }
 
@@ -88,23 +88,23 @@ impl Signature {
     }
 }
 
-///
-/// A Partially Signed Kaspa Transaction (PSKT) is a standardized format
+/// 
+/// A Partially Signed DNCoin Transaction (PSKT) is a standardized format
 /// that allows multiple participants to collaborate in creating and signing
-/// a Kaspa transaction. PSKT enables the exchange of incomplete transaction
+/// a DNCoin transaction. PSKT enables the exchange of incomplete transaction
 /// data between different wallets or entities, allowing each participant
 /// to add their signature or inputs in stages. This facilitates more complex
 /// transaction workflows, such as multi-signature setups or hardware wallet
 /// interactions, by ensuring that sensitive data remains secure while
 /// enabling cooperation across different devices or platforms without
 /// exposing private keys.
-///
+/// 
 /// Please note that due to transaction mass limits and potential of
 /// a wallet aggregating large UTXO sets, the PSKT [`Bundle`](crate::bundle::Bundle) primitive
 /// is used to represent a collection of PSKTs and should be used for
 /// PSKT serialization and transport. PSKT is an internal implementation
 /// primitive that represents each transaction in the bundle.
-///
+/// 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PSKT<ROLE> {
@@ -193,26 +193,26 @@ impl Default for PSKT<Creator> {
 }
 
 impl PSKT<Creator> {
-    /// Sets the fallback lock time.
+/// Sets the fallback lock time.
     pub fn fallback_lock_time(mut self, fallback: u64) -> Self {
         self.inner_pskt.global.fallback_lock_time = Some(fallback);
         self
     }
 
-    /// Sets the PSKT version.
+/// Sets the PSKT version.
     pub fn set_version(mut self, version: Version) -> Self {
         self.inner_pskt.global.version = version;
         self
     }
 
     // todo generic const
-    /// Sets the inputs modifiable bit in the transaction modifiable flags.
+/// Sets the inputs modifiable bit in the transaction modifiable flags.
     pub fn inputs_modifiable(mut self) -> Self {
         self.inner_pskt.global.inputs_modifiable = true;
         self
     }
     // todo generic const
-    /// Sets the outputs modifiable bit in the transaction modifiable flags.
+/// Sets the outputs modifiable bit in the transaction modifiable flags.
     pub fn outputs_modifiable(mut self) -> Self {
         self.inner_pskt.global.outputs_modifiable = true;
         self
@@ -225,26 +225,26 @@ impl PSKT<Creator> {
 
 impl PSKT<Constructor> {
     // todo generic const
-    /// Marks that the `PSKT` can not have any more inputs added to it.
+/// Marks that the `PSKT` can not have any more inputs added to it.
     pub fn no_more_inputs(mut self) -> Self {
         self.inner_pskt.global.inputs_modifiable = false;
         self
     }
     // todo generic const
-    /// Marks that the `PSKT` can not have any more outputs added to it.
+/// Marks that the `PSKT` can not have any more outputs added to it.
     pub fn no_more_outputs(mut self) -> Self {
         self.inner_pskt.global.outputs_modifiable = false;
         self
     }
 
-    /// Adds an input to the PSKT.
+/// Adds an input to the PSKT.
     pub fn input(mut self, input: Input) -> Self {
         self.inner_pskt.inputs.push(input);
         self.inner_pskt.global.input_count += 1;
         self
     }
 
-    /// Adds an output to the PSKT.
+/// Adds an output to the PSKT.
     pub fn output(mut self, output: Output) -> Result<Self, Error> {
         if output.covenant.is_some()
             && (self.inner_pskt.global.version < Version::Two || self.inner_pskt.global.tx_version < TX_VERSION_TOCCATA)
@@ -265,7 +265,7 @@ impl PSKT<Constructor> {
         Ok(self)
     }
 
-    /// Returns a PSKT [`Updater`] once construction is completed.
+/// Returns a PSKT [`Updater`] once construction is completed.
     pub fn updater(self) -> PSKT<Updater> {
         let pskt = self.no_more_inputs().no_more_outputs();
         PSKT { inner_pskt: pskt.inner_pskt, role: Default::default() }

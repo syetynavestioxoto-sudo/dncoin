@@ -9,9 +9,9 @@ use workflow_core::channel::Multiplexer;
 /// RPC channel control operations
 #[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RpcState {
-    /// RpcApi channel open (connected)
+/// RpcApi channel open (connected)
     Connected,
-    /// RpcApi channel close (disconnected)
+/// RpcApi channel close (disconnected)
     #[default]
     Disconnected,
 }
@@ -48,7 +48,7 @@ impl RpcCtl {
         }
     }
 
-    /// Obtain internal multiplexer (MPMC channel for [`RpcState`] operations)
+/// Obtain internal multiplexer (MPMC channel for [`RpcState`] operations)
     pub fn multiplexer(&self) -> &Multiplexer<RpcState> {
         &self.inner.multiplexer
     }
@@ -61,36 +61,36 @@ impl RpcCtl {
         *self.inner.state.lock().unwrap()
     }
 
-    /// Signal open to all listeners (async)
+/// Signal open to all listeners (async)
     pub async fn signal_open(&self) -> RpcResult<()> {
         *self.inner.state.lock().unwrap() = RpcState::Connected;
         Ok(self.inner.multiplexer.broadcast(RpcState::Connected).await?)
     }
 
-    /// Signal close to all listeners (async)
+/// Signal close to all listeners (async)
     pub async fn signal_close(&self) -> RpcResult<()> {
         *self.inner.state.lock().unwrap() = RpcState::Disconnected;
         Ok(self.inner.multiplexer.broadcast(RpcState::Disconnected).await?)
     }
 
-    /// Try signal open to all listeners (sync)
+/// Try signal open to all listeners (sync)
     pub fn try_signal_open(&self) -> RpcResult<()> {
         *self.inner.state.lock().unwrap() = RpcState::Connected;
         Ok(self.inner.multiplexer.try_broadcast(RpcState::Connected)?)
     }
 
-    /// Try signal close to all listeners (sync)
+/// Try signal close to all listeners (sync)
     pub fn try_signal_close(&self) -> RpcResult<()> {
         *self.inner.state.lock().unwrap() = RpcState::Disconnected;
         Ok(self.inner.multiplexer.try_broadcast(RpcState::Disconnected)?)
     }
 
-    /// Set the connection descriptor (URL, peer address, etc.)
+/// Set the connection descriptor (URL, peer address, etc.)
     pub fn set_descriptor(&self, descriptor: Option<String>) {
         *self.inner.descriptor.lock().unwrap() = descriptor;
     }
 
-    /// Get the connection descriptor (URL, peer address, etc.)
+/// Get the connection descriptor (URL, peer address, etc.)
     pub fn descriptor(&self) -> Option<String> {
         self.inner.descriptor.lock().unwrap().clone()
     }

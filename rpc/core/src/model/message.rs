@@ -16,7 +16,7 @@ pub type RpcExtraData = Vec<u8>;
 
 /// SubmitBlockRequest requests to submit a block into the DAG.
 /// Blocks are generally expected to have been generated using the getBlockTemplate call.
-///
+/// 
 /// See: [`GetBlockTemplateRequest`]
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -114,12 +114,12 @@ impl Deserializer for SubmitBlockResponse {
 
 /// GetBlockTemplateRequest requests a current block template.
 /// Callers are expected to solve the block template and submit it using the submitBlock call
-///
+/// 
 /// See: [`SubmitBlockRequest`]
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GetBlockTemplateRequest {
-    /// Which kaspa address should the coinbase block reward transaction pay into
+/// Which kaspa address should the coinbase block reward transaction pay into
     pub pay_address: RpcAddress,
     // TODO: replace with hex serialization
     pub extra_data: RpcExtraData,
@@ -155,10 +155,10 @@ impl Deserializer for GetBlockTemplateRequest {
 pub struct GetBlockTemplateResponse {
     pub block: RpcRawBlock,
 
-    /// Whether kaspad thinks that it's synced.
-    /// Callers are discouraged (but not forbidden) from solving blocks when kaspad is not synced.
-    /// That is because when kaspad isn't in sync with the rest of the network there's a high
-    /// chance the block will never be accepted, thus the solving effort would have been wasted.
+/// Whether kaspad thinks that it's synced.
+/// Callers are discouraged (but not forbidden) from solving blocks when kaspad is not synced.
+/// That is because when kaspad isn't in sync with the rest of the network there's a high
+/// chance the block will never be accepted, thus the solving effort would have been wasted.
     pub is_synced: bool,
 }
 
@@ -186,10 +186,10 @@ impl Deserializer for GetBlockTemplateResponse {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GetBlockRequest {
-    /// The hash of the requested block
+/// The hash of the requested block
     pub hash: RpcHash,
 
-    /// Whether to include transaction data in the response
+/// Whether to include transaction data in the response
     pub include_transactions: bool,
 }
 impl GetBlockRequest {
@@ -1509,11 +1509,11 @@ impl Deserializer for GetUtxosByAddressesResponse {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GetUtxosByAddressesV2Request {
-    /// Addresses to query UTXOs for.
+/// Addresses to query UTXOs for.
     pub addresses: Vec<RpcAddress>,
-    /// Inclusive DAA-score range start; None defaults to 0.
+/// Inclusive DAA-score range start; None defaults to 0.
     pub from_daa_score: Option<u64>,
-    /// Inclusive DAA-score range end; None defaults to u64::MAX.
+/// Inclusive DAA-score range end; None defaults to u64::MAX.
     pub to_daa_score: Option<u64>,
     // Cursor start position; None starts from the beginning.
     pub cursor: Option<RpcGetUtxosByAddressesCursor>,
@@ -1560,9 +1560,9 @@ impl Deserializer for GetUtxosByAddressesV2Request {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GetUtxosByAddressesV2Response {
-    /// UTXO entries for the requested addresses and DAA-score range.
+/// UTXO entries for the requested addresses and DAA-score range.
     pub entries: Vec<RpcUtxosByAddressesEntry>,
-    /// Cursor address for the next page; None means there is no next page.
+/// Cursor address for the next page; None means there is no next page.
     pub next_cursor: Option<RpcGetUtxosByAddressesCursor>,
 }
 
@@ -1621,17 +1621,17 @@ impl Deserializer for RpcUtxosByCovenantIdsEntry {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GetUtxosByCovenantIdsRequest {
-    /// Covenant ids to query UTXOs for.
+/// Covenant ids to query UTXOs for.
     pub covenant_ids: Vec<RpcHash>,
-    /// Script public keys to include; an empty list includes every script public key.
+/// Script public keys to include; an empty list includes every script public key.
     pub script_public_keys: Vec<RpcScriptPublicKey>,
-    /// Inclusive DAA-score range start; None defaults to 0.
+/// Inclusive DAA-score range start; None defaults to 0.
     pub from_daa_score: Option<u64>,
-    /// Inclusive DAA-score range end; None defaults to u64::MAX.
+/// Inclusive DAA-score range end; None defaults to u64::MAX.
     pub to_daa_score: Option<u64>,
-    /// Cursor start position; None starts from the beginning.
+/// Cursor start position; None starts from the beginning.
     pub cursor: Option<RpcGetUtxosByCovenantIdsCursor>,
-    /// Budget of weighted db operations spent for the page; a seek costs 10 units, an iterator advance costs 1. None defaults to 1k units. Entries per page never exceed the budget. >5k units requires `--unsaferpc` flag on a default node.
+/// Budget of weighted db operations spent for the page; a seek costs 10 units, an iterator advance costs 1. None defaults to 1k units. Entries per page never exceed the budget. >5k units requires `--unsaferpc` flag on a default node.
     pub budget: Option<usize>,
 }
 
@@ -1677,9 +1677,9 @@ impl Deserializer for GetUtxosByCovenantIdsRequest {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GetUtxosByCovenantIdsResponse {
-    /// UTXO entries for the requested covenant ids and DAA-score range, in ascending covenant id order.
+/// UTXO entries for the requested covenant ids and DAA-score range, in ascending covenant id order.
     pub entries: Vec<RpcUtxosByCovenantIdsEntry>,
-    /// Cursor for the next page; None means there is no next page.
+/// Cursor for the next page; None means there is no next page.
     pub next_cursor: Option<RpcGetUtxosByCovenantIdsCursor>,
 }
 
@@ -2798,10 +2798,10 @@ impl Deserializer for GetFeeEstimateExperimentalRequest {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GetFeeEstimateExperimentalResponse {
-    /// The usual feerate estimate response
+/// The usual feerate estimate response
     pub estimate: RpcFeeEstimate,
 
-    /// Experimental verbose data
+/// Experimental verbose data
     pub verbose: Option<RpcFeeEstimateVerboseExperimentalData>,
 }
 
@@ -2946,11 +2946,11 @@ impl Deserializer for GetBlockRewardInfoRequest {
 pub struct GetBlockRewardInfoResponse {
     pub header: RpcHeader,
     pub block_color: RpcBlockColor,
-    /// guaranteed to be populated when block color != Unknown
+/// guaranteed to be populated when block color != Unknown
     pub confirmation_count: Option<u64>,
-    /// guaranteed to be populated when block color != Unknown
+/// guaranteed to be populated when block color != Unknown
     pub merging_chain_block_hash: Option<RpcHash>,
-    /// guaranteed to be populated when block color == Blue
+/// guaranteed to be populated when block color == Blue
     pub reward_amount: Option<u64>,
 }
 
@@ -2994,11 +2994,11 @@ impl Deserializer for GetBlockRewardInfoResponse {
 /// The request must contain 1-8192 unique transaction IDs. Results follow the requested order.
 /// Typical mergesets contain far fewer transactions; larger batches can be split into multiple
 /// calls using the same accepting-block selector.
-///
+/// 
 /// A DAA-score selector must identify the accepting block in the node's current virtual selected-parent
 /// chain at query time. A reorg can change the accepting block and its DAA score, causing a lookup
 /// using a previously observed score to fail.
-///
+/// 
 /// To retrieve a UTXO's creating transaction, obtain the UTXO from a UTXO-change notification or a
 /// UTXO/covenant index query, then use its outpoint's transaction ID and its entry's `block_daa_score`.
 /// The transaction must still be within the node's retained history. For newly observed UTXOs,
@@ -3161,11 +3161,11 @@ impl Deserializer for GetVirtualChainFromBlockV2Request {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct GetVirtualChainFromBlockV2Response {
-    /// always present, no matter the verbosity level
+/// always present, no matter the verbosity level
     pub removed_chain_block_hashes: Arc<Vec<RpcHash>>,
-    /// always present, no matter the verbosity level
+/// always present, no matter the verbosity level
     pub added_chain_block_hashes: Arc<Vec<RpcHash>>,
-    /// struct properties are optionally returned depending on the verbosity level
+/// struct properties are optionally returned depending on the verbosity level
     pub chain_block_accepted_transactions: Arc<Vec<RpcChainBlockAcceptedTransactions>>,
 }
 
@@ -3201,7 +3201,7 @@ impl Deserializer for GetVirtualChainFromBlockV2Response {
 // BlockAddedNotification
 
 /// NotifyBlockAddedRequest registers this connection for blockAdded notifications.
-///
+/// 
 /// See: BlockAddedNotification
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -3250,7 +3250,7 @@ impl Deserializer for NotifyBlockAddedResponse {
 
 /// BlockAddedNotification is sent whenever a blocks has been added (NOT accepted)
 /// into the DAG.
-///
+/// 
 /// See: NotifyBlockAddedRequest
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -3856,7 +3856,7 @@ impl Deserializer for PruningPointUtxoSetOverrideNotification {
 // NewBlockTemplateNotification
 
 /// NotifyNewBlockTemplateRequest registers this connection for blockAdded notifications.
-///
+/// 
 /// See: NewBlockTemplateNotification
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -3905,7 +3905,7 @@ impl Deserializer for NotifyNewBlockTemplateResponse {
 
 /// NewBlockTemplateNotification is sent whenever a blocks has been added (NOT accepted)
 /// into the DAG.
-///
+/// 
 /// See: NotifyNewBlockTemplateRequest
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -3925,9 +3925,9 @@ impl Deserializer for NewBlockTemplateNotification {
     }
 }
 
-///
+/// 
 ///  wRPC response for RpcApiOps::Subscribe request
-///
+/// 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SubscribeResponse {
@@ -3956,9 +3956,9 @@ impl Deserializer for SubscribeResponse {
     }
 }
 
-///
+/// 
 ///  wRPC response for RpcApiOps::Unsubscribe request
-///
+/// 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UnsubscribeResponse {}
@@ -3978,7 +3978,7 @@ impl Deserializer for UnsubscribeResponse {
 
 /// Request data needed to prove a single KIP-21 lane's state against the
 /// `seq_commit` carried in `block_hash`'s header.
-///
+/// 
 /// `block_hash` must be a chain (selected-parent-chain) block.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -4013,10 +4013,10 @@ impl Deserializer for GetSeqCommitLaneProofRequest {
 
 /// Self-contained witness a client can verify locally against the block header's
 /// `seq_commit` (= `accepted_id_merkle_root`).
-///
+/// 
 /// `smt_proof` is the `OwnedSmtProof` wire format (`bitmap || terminal || siblings`),
 /// parsed via `kaspa_smt::proof::OwnedSmtProof::from_bytes`.
-///
+/// 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcLaneEntry {
@@ -4044,7 +4044,7 @@ impl Deserializer for RpcLaneEntry {
 
 /// When the lane has no entry in the active-lanes SMT at this block's POV,
 /// `lane` is `None` and `smt_proof` is a non-inclusion proof.
-///
+/// 
 /// `inactivity_shortcut` (KIP-21): the `accepted_id_merkle_root` of the anchor
 /// block. Folded into `activity_root = H_activity_root(inactivity_shortcut, lanes_root)`
 /// during seq_commit verification.

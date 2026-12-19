@@ -46,16 +46,16 @@ where
     Request: Send + Sync + 'static,
     Response: Send + Sync + 'static,
 {
-    /// Function called when executing the method
+/// Function called when executing the method
     method_fn: MethodFn<ServerContext, ConnectionContext, Request, Response>,
 
-    /// Number of connection concurrent request handlers
+/// Number of connection concurrent request handlers
     tasks: usize,
 
-    /// Size of the request queue
+/// Size of the request queue
     queue_size: usize,
 
-    /// Policy applied when the routing channel is full
+/// Policy applied when the routing channel is full
     routing_policy: RoutingPolicy<Request, Response>,
 }
 

@@ -19,11 +19,11 @@ use std::{collections::VecDeque, sync::Arc};
 pub struct RelayInvMessage {
     hash: Hash,
 
-    /// Indicates whether this inv is an orphan root of a previously relayed descendent
-    /// (i.e. this inv was indirectly queued)
+/// Indicates whether this inv is an orphan root of a previously relayed descendent
+/// (i.e. this inv was indirectly queued)
     is_orphan_root: bool,
 
-    /// Indicates whether this inv is already known to be within orphan resolution range
+/// Indicates whether this inv is already known to be within orphan resolution range
     known_within_range: bool,
 }
 
@@ -57,11 +57,11 @@ impl TwoWayIncomingRoute {
 pub struct HandleRelayInvsFlow {
     ctx: FlowContext,
     router: Arc<Router>,
-    /// A route specific for invs messages
+/// A route specific for invs messages
     invs_route: TwoWayIncomingRoute,
-    /// A route for other messages such as Block and BlockLocator
+/// A route for other messages such as Block and BlockLocator
     msg_route: IncomingRoute,
-    /// A channel sender for sending blocks to be handled by the IBD flow (of this peer)
+/// A channel sender for sending blocks to be handled by the IBD flow (of this peer)
     ibd_sender: JobSender<Block>,
 }
 
@@ -257,8 +257,8 @@ impl HandleRelayInvsFlow {
         }
     }
 
-    /// Process the orphan block. Returns `Some(BlockProcessingBatch)` if the block has no missing roots, where
-    /// the batch includes ancestor blocks and their consensus processing batch. This indicates a retry is recommended.
+/// Process the orphan block. Returns `Some(BlockProcessingBatch)` if the block has no missing roots, where
+/// the batch includes ancestor blocks and their consensus processing batch. This indicates a retry is recommended.
     async fn process_orphan(
         &mut self,
         consensus: &ConsensusProxy,
@@ -307,21 +307,21 @@ impl HandleRelayInvsFlow {
         Ok(None)
     }
 
-    /// Applies an heuristic to check whether we should store the orphan block in the orphan pool for IBD considerations.
-    ///
-    /// When IBD is going on it is guaranteed to sync all blocks in past(R) where R is the relay block triggering the
-    /// IBD. Frequently, if the IBD is short and fast enough, R will be within short distance from the syncer tips once
-    /// the IBD is over. However antipast(R) is usually not in orphan resolution range so these blocks will not be kept
-    /// leading to another IBD and so on.
-    ///
-    /// By checking whether the current orphan DAA score is within the range (R - M/10, R + M/2)** we make sure that in this
-    /// case we keep ~M/2 blocks in the orphan pool which are all unorphaned when IBD completes (see revalidate_orphans),
-    /// and the node reaches full sync state asap. We use M/10 for the lower bound since we only want to cover anticone(R)
-    /// in that region (which is expectedly small), whereas the M/2 upper bound is for covering the most early segment in
-    /// future(R). Overall we avoid keeping more than ~M/2 in order to not enter the area where blocks start getting evicted
-    /// from the orphan pool.
-    ///
-    /// **where R is the DAA score of R, and M is the orphans pool size limit
+/// Applies an heuristic to check whether we should store the orphan block in the orphan pool for IBD considerations.
+/// ///
+/// When IBD is going on it is guaranteed to sync all blocks in past(R) where R is the relay block triggering the
+/// IBD. Frequently, if the IBD is short and fast enough, R will be within short distance from the syncer tips once
+/// the IBD is over. However antipast(R) is usually not in orphan resolution range so these blocks will not be kept
+/// leading to another IBD and so on.
+/// ///
+/// By checking whether the current orphan DAA score is within the range (R - M/10, R + M/2)** we make sure that in this
+/// case we keep ~M/2 blocks in the orphan pool which are all unorphaned when IBD completes (see revalidate_orphans),
+/// and the node reaches full sync state asap. We use M/10 for the lower bound since we only want to cover anticone(R)
+/// in that region (which is expectedly small), whereas the M/2 upper bound is for covering the most early segment in
+/// future(R). Overall we avoid keeping more than ~M/2 in order to not enter the area where blocks start getting evicted
+/// from the orphan pool.
+/// ///
+/// **where R is the DAA score of R, and M is the orphans pool size limit
     fn check_orphan_ibd_conditions(&self, orphan_daa_score: u64) -> bool {
         if let Some(ibd_daa_score) = self.ctx.ibd_relay_daa_score() {
             let max_orphans = self.ctx.max_orphans() as u64;
@@ -332,9 +332,9 @@ impl HandleRelayInvsFlow {
         }
     }
 
-    /// Checks whether the given block hash is within orphan resolution range. This method sends a BlockLocator
-    /// request to the peer with a limit of `ctx.orphan_resolution_range`. In the response, if we know one of the
-    /// hashes, we should retrieve the given block via unorphaning.
+/// Checks whether the given block hash is within orphan resolution range. This method sends a BlockLocator
+/// request to the peer with a limit of `ctx.orphan_resolution_range`. In the response, if we know one of the
+/// hashes, we should retrieve the given block via unorphaning.
     async fn check_orphan_resolution_range(
         &mut self,
         consensus: &ConsensusProxy,

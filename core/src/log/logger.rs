@@ -52,7 +52,7 @@ impl Builder {
         Builder { appenders: vec![], loggers: HashMap::new(), root_level: None }
     }
 
-    /// Initializes the builder from an environment variable.
+/// Initializes the builder from an environment variable.
     #[allow(dead_code)]
     pub fn from_env(env: &str) -> Self {
         let mut builder = Self::new();
@@ -64,7 +64,7 @@ impl Builder {
         self.parse_expression(&env::var(env).unwrap_or_default())
     }
 
-    /// Initializes the builder from a specs expression.
+/// Initializes the builder from a specs expression.
     #[allow(dead_code)]
     pub fn from_expression(expression: &str) -> Self {
         let mut builder = Self::new();

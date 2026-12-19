@@ -38,7 +38,7 @@ impl Deserializer for RpcUtxosByAddressesEntry {
 pub struct RpcBalancesByAddressesEntry {
     pub address: RpcAddress,
 
-    /// Balance of `address` if available
+/// Balance of `address` if available
     pub balance: Option<u64>,
 }
 

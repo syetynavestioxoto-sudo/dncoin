@@ -24,9 +24,9 @@ impl TrustedDataPackage {
         Self { daa_window, ghostdag_window }
     }
 
-    /// Returns the trusted set -- a sub-DAG in the anti-future of the pruning point which contains
-    /// all the blocks and ghostdag data needed in order to validate the headers in the future of
-    /// the pruning point
+/// Returns the trusted set -- a sub-DAG in the anti-future of the pruning point which contains
+/// all the blocks and ghostdag data needed in order to validate the headers in the future of
+/// the pruning point
     pub fn build_trusted_subdag(self, entries: Vec<TrustedDataEntry>) -> Result<Vec<TrustedBlock>, ProtocolError> {
         let mut blocks = Vec::with_capacity(entries.len());
         let mut blue_work_by_hash = BlockHashMap::new();

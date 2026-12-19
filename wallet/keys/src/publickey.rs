@@ -37,7 +37,7 @@ pub struct PublicKey {
 
 #[wasm_bindgen(js_class = PublicKey)]
 impl PublicKey {
-    /// Create a new [`PublicKey`] from a hex-encoded string.
+/// Create a new [`PublicKey`] from a hex-encoded string.
     #[wasm_bindgen(constructor)]
     pub fn try_new(key: &str) -> Result<PublicKey> {
         match secp256k1::PublicKey::from_str(key) {
@@ -51,17 +51,17 @@ impl PublicKey {
         self.public_key.as_ref().map(|pk| pk.to_string()).unwrap_or_else(|| self.xonly_public_key.to_string())
     }
 
-    /// Get the [`Address`] of this PublicKey.
-    /// Receives a [`NetworkType`] to determine the prefix of the address.
-    /// JavaScript: `let address = publicKey.toAddress(NetworkType.MAINNET);`.
+/// Get the [`Address`] of this PublicKey.
+/// Receives a [`NetworkType`] to determine the prefix of the address.
+/// JavaScript: `let address = publicKey.toAddress(NetworkType.MAINNET);`.
     #[wasm_bindgen(js_name = toAddress)]
     pub fn to_address_js(&self, network: &NetworkTypeT) -> Result<Address> {
         self.to_address(network.try_into()?)
     }
 
-    /// Get `ECDSA` [`Address`] of this PublicKey.
-    /// Receives a [`NetworkType`] to determine the prefix of the address.
-    /// JavaScript: `let address = publicKey.toAddress(NetworkType.MAINNET);`.
+/// Get `ECDSA` [`Address`] of this PublicKey.
+/// Receives a [`NetworkType`] to determine the prefix of the address.
+/// JavaScript: `let address = publicKey.toAddress(NetworkType.MAINNET);`.
     #[wasm_bindgen(js_name = toAddressECDSA)]
     pub fn to_address_ecdsa_js(&self, network: &NetworkTypeT) -> Result<Address> {
         self.to_address_ecdsa(network.try_into()?)
@@ -72,8 +72,8 @@ impl PublicKey {
         self.xonly_public_key.into()
     }
 
-    /// Compute a 4-byte key fingerprint for this public key as a hex string.
-    /// Default implementation uses `RIPEMD160(SHA256(public_key))`.
+/// Compute a 4-byte key fingerprint for this public key as a hex string.
+/// Default implementation uses `RIPEMD160(SHA256(public_key))`.
     pub fn fingerprint(&self) -> Option<HexString> {
         if let Some(public_key) = self.public_key.as_ref() {
             let digest = Ripemd160::digest(Sha256::digest(public_key.serialize().as_slice()));
@@ -183,11 +183,11 @@ impl TryFrom<&PublicKeyArrayT> for Vec<secp256k1::PublicKey> {
     }
 }
 
-///
+/// 
 /// Data structure that envelopes a XOnlyPublicKey.
-///
+/// 
 /// XOnlyPublicKey is used as a payload part of the {@link Address}.
-///
+/// 
 /// @see {@link PublicKey}
 /// @category Wallet SDK
 #[wasm_bindgen]
@@ -215,9 +215,9 @@ impl XOnlyPublicKey {
         self.inner.to_string()
     }
 
-    /// Get the [`Address`] of this XOnlyPublicKey.
-    /// Receives a [`NetworkType`] to determine the prefix of the address.
-    /// JavaScript: `let address = xOnlyPublicKey.toAddress(NetworkType.MAINNET);`.
+/// Get the [`Address`] of this XOnlyPublicKey.
+/// Receives a [`NetworkType`] to determine the prefix of the address.
+/// JavaScript: `let address = xOnlyPublicKey.toAddress(NetworkType.MAINNET);`.
     #[wasm_bindgen(js_name = toAddress)]
     pub fn to_address(&self, network: &NetworkTypeT) -> Result<Address> {
         let payload = &self.inner.serialize();
@@ -225,9 +225,9 @@ impl XOnlyPublicKey {
         Ok(address)
     }
 
-    /// Get `ECDSA` [`Address`] of this XOnlyPublicKey.
-    /// Receives a [`NetworkType`] to determine the prefix of the address.
-    /// JavaScript: `let address = xOnlyPublicKey.toAddress(NetworkType.MAINNET);`.
+/// Get `ECDSA` [`Address`] of this XOnlyPublicKey.
+/// Receives a [`NetworkType`] to determine the prefix of the address.
+/// JavaScript: `let address = xOnlyPublicKey.toAddress(NetworkType.MAINNET);`.
     #[wasm_bindgen(js_name = toAddressECDSA)]
     pub fn to_address_ecdsa(&self, network: &NetworkTypeT) -> Result<Address> {
         let payload = &self.inner.serialize();

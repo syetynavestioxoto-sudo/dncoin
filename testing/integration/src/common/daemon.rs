@@ -17,10 +17,10 @@ use tempfile::TempDir;
 pub struct ClientManager {
     pub args: RwLock<Args>,
 
-    /// Type and suffix of the daemon network
+/// Type and suffix of the daemon network
     pub network: NetworkId,
 
-    /// Clients subscription context
+/// Clients subscription context
     pub context: SubscriptionContext,
 
     // Daemon ports
@@ -89,7 +89,7 @@ impl ClientManager {
         ClientPool::new(clients, distribution_channel_capacity)
     }
 
-    /// Create a new wRPC (WebSocket RPC) client using Borsh encoding.
+/// Create a new wRPC (WebSocket RPC) client using Borsh encoding.
     pub fn new_wrpc_client(&self) -> KaspaRpcClient {
         KaspaRpcClient::new(
             WrpcEncoding::Borsh,

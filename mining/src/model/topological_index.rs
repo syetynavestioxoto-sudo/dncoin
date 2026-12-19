@@ -6,15 +6,15 @@ where
     TESet: Iterator<Item = &'a TKey> + ExactSizeIterator,
     TKey: Clone + std::hash::Hash + Eq + 'a,
 {
-    /// Returns the set of node keys.
+/// Returns the set of node keys.
     fn topology_nodes(&'a self) -> TNSet;
 
-    /// Returns the set of edges from a key to other nodes.
+/// Returns the set of edges from a key to other nodes.
     fn topology_node_edges(&'a self, key: &TKey) -> Option<TESet>;
 
-    /// Returns a topologically ordered index of the node keys.
-    ///
-    /// The implementation bases on Kahn's in-degree algorithm.
+/// Returns a topologically ordered index of the node keys.
+/// ///
+/// The implementation bases on Kahn's in-degree algorithm.
     fn topological_index(&'a self) -> TopologicalIndexResult<Vec<TKey>> {
         let mut sorted = Vec::with_capacity(self.topology_nodes().len());
         let mut in_degree: HashMap<TKey, usize> = HashMap::with_capacity(self.topology_nodes().len());
@@ -64,9 +64,9 @@ where
         if sorted.len() != self.topology_nodes().len() { Err(TopologicalIndexError::HasCycle) } else { Ok(sorted) }
     }
 
-    /// Returns a topologically ordered index of the node keys.
-    ///
-    /// The implementation bases on DFS iterative with color algorithm.
+/// Returns a topologically ordered index of the node keys.
+/// ///
+/// The implementation bases on DFS iterative with color algorithm.
     fn topological_index_dfs(&'a self) -> TopologicalIndexResult<Vec<TKey>> {
         #[derive(Clone, PartialEq, Debug)]
         enum Color {

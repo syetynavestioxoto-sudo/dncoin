@@ -34,7 +34,7 @@ impl From<&PrivateKey> for [u8; 32] {
 
 #[wasm_bindgen]
 impl PrivateKey {
-    /// Create a new [`PrivateKey`] from a hex-encoded string.
+/// Create a new [`PrivateKey`] from a hex-encoded string.
     #[wasm_bindgen(constructor)]
     pub fn try_new(key: &str) -> Result<PrivateKey> {
         Ok(Self { inner: secp256k1::SecretKey::from_str(key)? })
@@ -49,14 +49,14 @@ impl PrivateKey {
 
 #[wasm_bindgen]
 impl PrivateKey {
-    /// Returns the [`PrivateKey`] key encoded as a hex string.
+/// Returns the [`PrivateKey`] key encoded as a hex string.
     #[wasm_bindgen(js_name = toString)]
     pub fn to_hex(&self) -> String {
         use kaspa_utils::hex::ToHex;
         self.secret_bytes().to_vec().to_hex()
     }
 
-    /// Generate a [`Keypair`] from this [`PrivateKey`].
+/// Generate a [`Keypair`] from this [`PrivateKey`].
     #[wasm_bindgen(js_name = toKeypair)]
     pub fn to_keypair(&self) -> Result<Keypair, JsError> {
         Keypair::from_private_key(self)
@@ -67,10 +67,10 @@ impl PrivateKey {
         Ok(PublicKey::from(secp256k1::PublicKey::from_secret_key_global(&self.inner)))
     }
 
-    /// Get the [`Address`] of the PublicKey generated from this PrivateKey.
-    /// Receives a [`NetworkType`](kaspa_consensus_core::network::NetworkType)
-    /// to determine the prefix of the address.
-    /// JavaScript: `let address = privateKey.toAddress(NetworkType.MAINNET);`.
+/// Get the [`Address`] of the PublicKey generated from this PrivateKey.
+/// Receives a [`NetworkType`](kaspa_consensus_core::network::NetworkType)
+/// to determine the prefix of the address.
+/// JavaScript: `let address = privateKey.toAddress(NetworkType.MAINNET);`.
     #[wasm_bindgen(js_name = toAddress)]
     pub fn to_address(&self, network: &NetworkTypeT) -> Result<Address> {
         let public_key = secp256k1::PublicKey::from_secret_key_global(&self.inner);
@@ -80,10 +80,10 @@ impl PrivateKey {
         Ok(address)
     }
 
-    /// Get `ECDSA` [`Address`] of the PublicKey generated from this PrivateKey.
-    /// Receives a [`NetworkType`](kaspa_consensus_core::network::NetworkType)
-    /// to determine the prefix of the address.
-    /// JavaScript: `let address = privateKey.toAddress(NetworkType.MAINNET);`.
+/// Get `ECDSA` [`Address`] of the PublicKey generated from this PrivateKey.
+/// Receives a [`NetworkType`](kaspa_consensus_core::network::NetworkType)
+/// to determine the prefix of the address.
+/// JavaScript: `let address = privateKey.toAddress(NetworkType.MAINNET);`.
     #[wasm_bindgen(js_name = toAddressECDSA)]
     pub fn to_address_ecdsa(&self, network: &NetworkTypeT) -> Result<Address> {
         let public_key = secp256k1::PublicKey::from_secret_key_global(&self.inner);

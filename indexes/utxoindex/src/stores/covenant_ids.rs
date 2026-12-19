@@ -26,7 +26,7 @@ use super::script_public_keys::{
 pub struct CovenantUtxoEntryDbKey(Arc<Vec<u8>>);
 
 impl CovenantUtxoEntryDbKey {
-    /// Creates a new [CovenantUtxoEntryDbKey] from its parts.
+/// Creates a new [CovenantUtxoEntryDbKey] from its parts.
     pub fn new(covenant_id: Hash, daa_score_key: DaaScoreKey, spk: ScriptPublicKeyBucket, outpoint: TransactionOutpointKey) -> Self {
         #[allow(clippy::arithmetic_side_effects, reason = "ARITH-SAFETY(LENGTH)")]
         let mut bytes = Vec::with_capacity(HASH_SIZE + DAA_SCORE_KEY_SIZE + spk.as_ref().len() + TRANSACTION_OUTPOINT_KEY_SIZE);
@@ -37,7 +37,7 @@ impl CovenantUtxoEntryDbKey {
         Self(Arc::new(bytes))
     }
 
-    /// Bottom key of a (covenant id, daa score) prefix: sorts before every full key with that id and daa score.
+/// Bottom key of a (covenant id, daa score) prefix: sorts before every full key with that id and daa score.
     pub fn prefix_start(covenant_id: Hash, daa_score: u64) -> Self {
         let mut bytes = Vec::with_capacity(HASH_SIZE + DAA_SCORE_KEY_SIZE);
         bytes.extend_from_slice(covenant_id.as_slice());
@@ -45,7 +45,7 @@ impl CovenantUtxoEntryDbKey {
         Self(Arc::new(bytes))
     }
 
-    /// Key of the first row of a (covenant id, daa score, script public key) group.
+/// Key of the first row of a (covenant id, daa score, script public key) group.
     pub fn spk_start(covenant_id: Hash, daa_score: u64, spk: &ScriptPublicKeyBucket) -> Self {
         Self::new(covenant_id, DaaScoreKey::from(daa_score), spk.clone(), TransactionOutpointKey::from(&TransactionOutpoint::EMPTY))
     }
@@ -106,14 +106,14 @@ impl MemSizeEstimator for CovenantIndexEntry {}
 // Traits:
 
 pub trait UtxoSetByCovenantIdStoreReader {
-    /// Get an ordered page of UTXOs for multiple covenant ids with an inclusive DAA-score range,
-    /// an optional script public key filter, and cursor pagination. Ids are traversed in
-    /// ascending covenant id order regardless of request order; rows within an id follow store
-    /// key order; amount and is_coinbase are resolved per row from the script public key store.
-    /// An empty script public key list includes rows of every script public key. A cursor
-    /// resumes at its covenant id, skipping ids that sort before it. `budget` bounds the
-    /// weighted db-op cost (seeks cost [SEEK_OP_COST] units, advances [ADVANCE_OP_COST])
-    /// spent for the page; the number of returned entries never exceeds it.
+/// Get an ordered page of UTXOs for multiple covenant ids with an inclusive DAA-score range,
+/// an optional script public key filter, and cursor pagination. Ids are traversed in
+/// ascending covenant id order regardless of request order; rows within an id follow store
+/// key order; amount and is_coinbase are resolved per row from the script public key store.
+/// An empty script public key list includes rows of every script public key. A cursor
+/// resumes at its covenant id, skipping ids that sort before it. `budget` bounds the
+/// weighted db-op cost (seeks cost [SEEK_OP_COST] units, advances [ADVANCE_OP_COST])
+/// spent for the page; the number of returned entries never exceeds it.
     fn get_utxos_by_covenant_ids_page(
         &self,
         covenant_ids: Vec<Hash>,
@@ -125,13 +125,13 @@ pub trait UtxoSetByCovenantIdStoreReader {
 }
 
 pub trait UtxoSetByCovenantIdStore: UtxoSetByCovenantIdStoreReader {
-    /// Remove [UtxoSetByCovenantId] from the [UtxoSetByCovenantIdStore].
+/// Remove [UtxoSetByCovenantId] from the [UtxoSetByCovenantIdStore].
     fn remove_utxo_entries(&mut self, utxo_entries: &UtxoSetByCovenantId) -> StoreResult<()>;
 
-    /// Add [UtxoSetByCovenantId] into the [UtxoSetByCovenantIdStore].
+/// Add [UtxoSetByCovenantId] into the [UtxoSetByCovenantIdStore].
     fn add_utxo_entries(&mut self, utxo_entries: &UtxoSetByCovenantId) -> StoreResult<()>;
 
-    /// Removes all entries in the cache and db, besides prefixes themselves.
+/// Removes all entries in the cache and db, besides prefixes themselves.
     fn delete_all(&mut self) -> StoreResult<()>;
 }
 
@@ -163,8 +163,8 @@ impl DbUtxoSetByCovenantIdStore {
         }
     }
 
-    /// Initializes (or re-initializes) the covenant index: rewrites every covenant row from the
-    /// current script public key store contents, in batches.
+/// Initializes (or re-initializes) the covenant index: rewrites every covenant row from the
+/// current script public key store contents, in batches.
     pub fn backfill_from_spk_store(&mut self) -> StoreResult<()> {
         let mut batch: Vec<(CovenantUtxoEntryDbKey, CovenantIndexEntry)> = Vec::with_capacity(COVENANT_BACKFILL_BATCH_SIZE);
         for res in self.spk_store.iterate_utxo_entries() {
@@ -199,22 +199,22 @@ impl DbUtxoSetByCovenantIdStore {
 }
 
 impl DbUtxoSetByCovenantIdStore {
-    /// Ordered rows of the requested covenant ids within the daa score range, traversed in
-    /// ascending covenant id order, restricted to `spk_buckets` when non-empty, starting at
-    /// `start` (a cursor position or the first id's prefix bottom).
-    ///
-    /// A single db raw iterator merge-joins the key stream against the bucket list,
-    /// preferring seeks over scans: crossing into a new daa score rewinds to the first
-    /// bucket, a key past the last bucket skips to the next daa score, and keys below the
-    /// current bucket seek up to it. When a covenant id's pass ends, the iterator seeks the
-    /// next requested id's prefix bottom. The iterator is bounded to the key space from the
-    /// start key to the highest requested id's daa range end, so it never leaves the store's
-    /// prefix.
-    ///
-    /// Seeks and advances consume weighted costs ([SEEK_OP_COST] and [ADVANCE_OP_COST])
-    /// from `db_ops_budget`; once the budget is spent, the iterator yields the current
-    /// position as [CovenantRow::BudgetExhausted] and ends. The initial positioning seek
-    /// does not count.
+/// Ordered rows of the requested covenant ids within the daa score range, traversed in
+/// ascending covenant id order, restricted to `spk_buckets` when non-empty, starting at
+/// `start` (a cursor position or the first id's prefix bottom).
+/// ///
+/// A single db raw iterator merge-joins the key stream against the bucket list,
+/// preferring seeks over scans: crossing into a new daa score rewinds to the first
+/// bucket, a key past the last bucket skips to the next daa score, and keys below the
+/// current bucket seek up to it. When a covenant id's pass ends, the iterator seeks the
+/// next requested id's prefix bottom. The iterator is bounded to the key space from the
+/// start key to the highest requested id's daa range end, so it never leaves the store's
+/// prefix.
+/// ///
+/// Seeks and advances consume weighted costs ([SEEK_OP_COST] and [ADVANCE_OP_COST])
+/// from `db_ops_budget`; once the budget is spent, the iterator yields the current
+/// position as [CovenantRow::BudgetExhausted] and ends. The initial positioning seek
+/// does not count.
     fn iterate_covenant_rows<'a>(
         &'a self,
         covenant_ids: Vec<Hash>,
@@ -469,7 +469,7 @@ impl UtxoSetByCovenantIdStore for DbUtxoSetByCovenantIdStore {
         Ok(())
     }
 
-    /// Removes all entries in the cache and db, besides prefixes themselves.
+/// Removes all entries in the cache and db, besides prefixes themselves.
     fn delete_all(&mut self) -> StoreResult<()> {
         self.access.delete_all(DirectDbWriter::new(&self.db))
     }
@@ -629,7 +629,7 @@ mod tests {
         (rows, page.next_cursor().cloned())
     }
 
-    /// Pages a query until the cursor runs out, returning the daa scores of each page's rows.
+/// Pages a query until the cursor runs out, returning the daa scores of each page's rows.
     fn drain_pages(
         store: &DbUtxoSetByCovenantIdStore,
         covenant_ids: Vec<Hash>,

@@ -182,15 +182,15 @@ impl Store {
         covenant_res
     }
 
-    /// Drops every covenant row and its tips so the next startup backfill re-runs.
+/// Drops every covenant row and its tips so the next startup backfill re-runs.
     fn reset_covenant_store(&mut self) -> StoreResult<()> {
         self.utxos_by_covenant_id_store.delete_all()?;
         self.covenant_tips_store.remove()
     }
 
-    /// Brings the covenant store up to date with the script public key store: when the covenant
-    /// tips do not match the utxoindex tips, every covenant row is rebuilt from the
-    /// script public key store contents and the covenant tips are set to the current tips.
+/// Brings the covenant store up to date with the script public key store: when the covenant
+/// tips do not match the utxoindex tips, every covenant row is rebuilt from the
+/// script public key store contents and the covenant tips are set to the current tips.
     pub fn migrate_covenant_index(&mut self) -> UtxoIndexResult<()> {
         let tips = self.utxoindex_tips_store.get()?;
         if let Ok(covenant_tips) = self.covenant_tips_store.get()
@@ -240,7 +240,7 @@ impl Store {
         self.covenant_tips_store.set_tips(tips)
     }
 
-    /// Resets the utxoindex database:
+/// Resets the utxoindex database:
     pub fn delete_all(&mut self) -> StoreResult<()> {
         // TODO: explore possibility of deleting and replacing whole db, currently there is an issue because of file lock and db being in an arc.
         trace!("[{0}] attempting to clear utxoindex database...", IDENT);

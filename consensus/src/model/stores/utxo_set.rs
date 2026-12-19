@@ -21,9 +21,9 @@ pub trait UtxoSetStoreReader {
 }
 
 pub trait UtxoSetStore: UtxoSetStoreReader {
-    /// Updates the store according to the UTXO diff -- adding and deleting entries correspondingly.
-    /// Note we define `self` as `mut` in order to require write access even though the compiler does not require it.
-    /// This is because concurrent readers can interfere with cache consistency.
+/// Updates the store according to the UTXO diff -- adding and deleting entries correspondingly.
+/// Note we define `self` as `mut` in order to require write access even though the compiler does not require it.
+/// This is because concurrent readers can interfere with cache consistency.
     fn write_diff(&mut self, utxo_diff: &UtxoDiff) -> Result<(), StoreError>;
     fn write_many(&mut self, utxos: &[(TransactionOutpoint, UtxoEntry)]) -> Result<(), StoreError>;
 }
@@ -103,7 +103,7 @@ impl DbUtxoSetStore {
         Self::new(Arc::clone(&self.db), cache_policy, self.prefix.clone())
     }
 
-    /// See comment at [`UtxoSetStore::write_diff`]
+/// See comment at [`UtxoSetStore::write_diff`]
     pub fn write_diff_batch(&mut self, batch: &mut WriteBatch, utxo_diff: &impl ImmutableUtxoDiff) -> Result<(), StoreError> {
         let mut writer = BatchDbWriter::new(batch);
         self.access.delete_many(&mut writer, &mut utxo_diff.removed().keys().map(|o| (*o).into()))?;
@@ -124,12 +124,12 @@ impl DbUtxoSetStore {
         })
     }
 
-    /// Clear the store completely in DB and cache
+/// Clear the store completely in DB and cache
     pub fn clear(&mut self) -> Result<(), StoreError> {
         self.access.delete_all(DirectDbWriter::new(&self.db))
     }
 
-    /// Write directly from an iterator and do not cache any data. NOTE: this action also clears the cache
+/// Write directly from an iterator and do not cache any data. NOTE: this action also clears the cache
     pub fn write_from_iterator_without_cache(
         &mut self,
         utxos: impl IntoIterator<Item = (TransactionOutpoint, Arc<UtxoEntry>)>,

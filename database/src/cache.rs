@@ -6,26 +6,26 @@ use std::{collections::hash_map::RandomState, hash::BuildHasher, sync::Arc};
 
 #[derive(Debug, Clone, Copy)]
 pub enum CachePolicy {
-    /// An empty cache (avoids acquiring locks etc so considered perf-free)
+/// An empty cache (avoids acquiring locks etc so considered perf-free)
     Empty,
-    /// The cache bounds the number of items it holds w/o tracking their inner size
+/// The cache bounds the number of items it holds w/o tracking their inner size
     Count(usize),
-    /// Items are tracked by size with a `max_size` limit overall. The cache will pass this limit
-    /// if there are no more than `min_items` items in the cache. `mem_mode` determines whether
-    /// items are tracked by bytes or by units
+/// Items are tracked by size with a `max_size` limit overall. The cache will pass this limit
+/// if there are no more than `min_items` items in the cache. `mem_mode` determines whether
+/// items are tracked by bytes or by units
     Tracked { max_size: usize, min_items: usize, mem_mode: MemMode },
 }
 
 #[derive(Clone)]
 struct CachePolicyInner {
-    /// Indicates if this cache was set to be tracked.
+/// Indicates if this cache was set to be tracked.
     tracked: bool,
-    /// The max size of this cache. Size units are bytes or a logical unit depending on `mem_mode`.
-    /// The implementation of `MemSizeEstimator` is expected to support the provided mode.
+/// The max size of this cache. Size units are bytes or a logical unit depending on `mem_mode`.
+/// The implementation of `MemSizeEstimator` is expected to support the provided mode.
     max_size: usize,
-    /// Minimum number of items to keep in the cache even if passing tracked size limit.
+/// Minimum number of items to keep in the cache even if passing tracked size limit.
     min_items: usize,
-    /// Indicates whether tracking is in bytes mode, units mode or undefined
+/// Indicates whether tracking is in bytes mode, units mode or undefined
     mem_mode: MemMode,
 }
 
@@ -57,7 +57,7 @@ where
     TData: Clone + Send + Sync + MemSizeEstimator,
     S: BuildHasher + Default,
 {
-    /// Evicts items until meeting cache policy requirements (in tracked mode)
+/// Evicts items until meeting cache policy requirements (in tracked mode)
     fn tracked_evict(&mut self, policy: &CachePolicyInner) {
         // We allow passing tracked size limit as long as there are no more than min_items items
         while self.tracked_size > policy.max_size && self.map.len() > policy.min_items {

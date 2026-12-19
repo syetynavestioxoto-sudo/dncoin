@@ -459,7 +459,7 @@ pub struct AccountsGetResponse {
 
 /// Specifies the type of an account address to create.
 /// The address can bea receive address or a change address.
-///
+/// 
 /// @category Wallet API
 #[derive(Clone, Debug, Serialize, Deserialize, BorshSerialize, BorshDeserialize, CastFromJs)]
 #[serde(rename_all = "camelCase")]
@@ -834,7 +834,7 @@ pub struct AccountsCommitRevealManualResponse {
 /// Specifies the type of an account address to be used in
 /// commit reveal redeem script and also to spend reveal
 /// operation to.
-///
+/// 
 /// @category Wallet API
 #[derive(Clone, Debug, Serialize, Deserialize, BorshSerialize, BorshDeserialize, CastFromJs)]
 #[serde(rename_all = "camelCase")]

@@ -232,7 +232,7 @@ fn processor_flush_writes_correct_data() {
 }
 
 /// Inactivity threshold — lane not touched within threshold -> treated as empty.
-///
+/// 
 /// Downstream consequence worth naming for future readers: a caller that
 /// resolves lane tips or reads a base root through a wider window than the
 /// `VersionedBranchReader` used by `SmtProcessor::build` will cause the walk
@@ -877,13 +877,13 @@ fn streaming_import_matches_export_roundtrip_root() {
 }
 
 /// Verify score index tracks structural changes through collapsed node split and merge.
-///
+/// 
 /// Block 1: Insert A, B → internal root (two leaves).
 /// Block 2: Expire A → root collapses to single collapsed node (B only).
 ///          Structural entry records A (expiration caused the collapse).
 /// Block 3: Insert C (sibling of B) → collapsed node splits back to internal.
 ///          LeafUpdate entry records C (insertion caused the split).
-///
+/// 
 /// The score index implicitly covers all structural changes because:
 /// - Expiration → Structural entry with the expired lane_key
 /// - Insertion causing split → LeafUpdate entry with the new lane_key
@@ -960,7 +960,7 @@ fn score_index_tracks_collapsed_node_split_and_merge() {
 /// **which blue_score** is recorded for each persisted branch entry — the
 /// hash output of the SMT root is intentionally unchanged. This test is the
 /// tripwire that catches any future drift in the root computation.
-///
+/// 
 /// If this assertion ever fails, do not update the golden value without
 /// understanding why the root changed: it is a protocol-affecting break.
 #[test]
@@ -1019,14 +1019,14 @@ fn streaming_import_root_matches_golden_vector() {
 /// `(lane_key, blue_score, block_hash)` triple, it emits BranchKey::new(d,
 /// lane_key) for depths 0..=255, then deletes branch_version at those keys
 /// at the same `(blue_score, block_hash)`.
-///
+/// 
 /// Correctness invariant after the bs-keying fix: every branch_version Internal
 /// at `(depth=d, node_key=N, bs=B)` is reachable via some lane in the subtree
 /// whose own `bs=B` has a `LeafUpdate` score_index entry. The streaming
 /// builder propagates `max_blue_score` upward via `merge_pair`, so every
 /// Internal's bs equals exactly one descendant leaf's bs, and that leaf's
 /// prefix at depth `d` produces N.
-///
+/// 
 /// This test exercises that invariant end-to-end: streaming_import multiple
 /// lanes at distinct blue_scores, then prune at a cutoff covering ALL of
 /// them. Every branch_version, lane_version, and score_index entry must be
@@ -1109,12 +1109,12 @@ fn prune_after_streaming_import_removes_all_imported_entries() {
 /// of the lane(s) it covers — not at `pp_blue_score`. Otherwise the imported
 /// nodes overstay their live-equivalent active window, becoming orphans
 /// after later chain processing collapses the live tree at higher depths.
-///
+/// 
 /// Construction: two lanes that diverge at the very root (bit 0). The streaming
 /// builder writes exactly three branch entries: depth-1 collapsed for each
 /// lane, depth-0 root internal. Each entry's blue_score must equal the max
 /// blue_score of the leaves underneath it.
-///
+/// 
 /// Without the fix, all three entries are written at `pp_blue_score`. T1
 /// catches the regression by querying the underlying branch_version store
 /// directly and asserting per-entry blue_scores.
@@ -1199,7 +1199,7 @@ fn ibd_branch_entries_keyed_by_per_leaf_blue_score() {
 
 /// Live-vs-IBD root divergence: an IBD-imported tree must produce the same
 /// SMT root as a fully-live tree under subsequent chain processing.
-///
+/// 
 /// The bug: `streaming_import` writes branch entries at `pp_blue_score`, so
 /// IBD-imported entries linger inside the active read window
 /// `[N - F, N]` for far longer than the live equivalent. After a chain block
@@ -1207,7 +1207,7 @@ fn ibd_branch_entries_keyed_by_per_leaf_blue_score() {
 /// subtree path remains "newest in window" and gets read by a subsequent
 /// block that descends through that subtree. Live path correctly forgets the
 /// out-of-window lane; IBD path incorrectly resurrects it. The roots diverge.
-///
+/// 
 /// Test setup uses a tight inactivity threshold (5) to make the divergence
 /// manifest within a few blocks, instead of the default 432_000 which would
 /// require absurd block counts.
@@ -1420,7 +1420,7 @@ fn count_branch_entries(db: &DB) -> usize {
 /// Pruning after streaming import must clear every imported branch — even
 /// when the streaming SMT builder defers most of its merges past the
 /// per-chunk feed loop.
-///
+/// 
 /// Three lane keys split across two chunks chosen so every `feed` lands in
 /// the no-write `Collapsed` `chain_up` path (L1 = `[0;32]`, L2 = `[0x80,0..]`,
 /// L3 = `[0x80,..,0x01]`). The auto-`finalize()` triggered by feeding the
@@ -1517,7 +1517,7 @@ fn streaming_import_single_leaf_prunes_clean() {
 /// (rather than only at finalize). Exercises the in-loop
 /// `flush_resolved_pending` path: pending entries from earlier chunks should
 /// resolve and flush as later chunks pop their lanes from the stack.
-///
+/// 
 /// The scenario uses six lanes with byte-0 prefixes 0x00, 0x40, 0x80, 0xC0,
 /// 0xE0, 0xF0 — pairwise high-bit divergences ensure that as new chunks
 /// feed, earlier chunks' lanes get popped from the stack and sealed. After

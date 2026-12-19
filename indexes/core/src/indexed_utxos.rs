@@ -18,7 +18,7 @@ pub type CompactUtxoCollection = HashMap<UtxoEntryKeySuffixRecord, CompactUtxoEn
 pub type OrderedUtxoEntries = Arc<Vec<(ScriptPublicKey, Vec<(UtxoEntryKeySuffixRecord, CompactUtxoEntry)>)>>;
 
 /// A composite key combining DAA score and transaction outpoint.
-///
+/// 
 /// Used as the key in [`CompactUtxoCollection`] to uniquely identify a UTXO within a script public key group.
 #[derive(Debug, Clone, Hash, PartialEq, Eq)]
 pub struct UtxoEntryKeySuffixRecord {
@@ -182,7 +182,7 @@ pub struct CompactUtxoEntry {
 }
 
 impl CompactUtxoEntry {
-    /// Creates a new [`CompactUtxoEntry`]
+/// Creates a new [`CompactUtxoEntry`]
     pub fn new(amount: u64, is_coinbase: bool, covenant_id: Option<Hash>) -> Self {
         Self { amount, is_coinbase, covenant_id }
     }
@@ -198,7 +198,7 @@ impl From<UtxoEntry> for CompactUtxoEntry {
 
 /// Shadow struct used on the human-readable serde path so JSON consumers keep
 /// seeing the pre-Toccata object shape with `covenant_id` optional.
-///
+/// 
 /// Human-readable formats (JSON, YAML, TOML) retain field labels on the wire,
 /// so an absent `covenant_id` is naturally handled by `#[serde(default)]`.
 /// The EOF-tolerance trick the bincode path uses below is unnecessary here.
@@ -258,7 +258,7 @@ pub struct UtxoChanges {
 }
 
 impl UtxoChanges {
-    /// Create a new [`UtxoChanges`] struct via supplied `added` and `removed` [`UtxoSetByScriptPublicKey`]'s
+/// Create a new [`UtxoChanges`] struct via supplied `added` and `removed` [`UtxoSetByScriptPublicKey`]'s
     pub fn new(added: UtxoSetByScriptPublicKey, removed: UtxoSetByScriptPublicKey) -> Self {
         Self { added, removed }
     }
@@ -268,12 +268,12 @@ impl UtxoChanges {
 mod tests {
     use super::*;
 
-    /// Bincode encoding produced by the pre-Toccata `CompactUtxoEntry` (2-field
-    /// layout, no trailing `covenant_id` Option tag).
+/// Bincode encoding produced by the pre-Toccata `CompactUtxoEntry` (2-field
+/// layout, no trailing `covenant_id` Option tag).
     const PRE_TOCCATA_HEX: &str = "efcdab896745230101";
-    /// Post-Toccata wire for the same logical entry with `covenant_id = None`.
+/// Post-Toccata wire for the same logical entry with `covenant_id = None`.
     const POST_TOCCATA_NONE_HEX: &str = "efcdab89674523010100";
-    /// Post-Toccata wire with `covenant_id = Some(Hash::from_bytes([0x5a; 32]))`.
+/// Post-Toccata wire with `covenant_id = Some(Hash::from_bytes([0x5a; 32]))`.
     const POST_TOCCATA_SOME_HEX: &str = "efcdab896745230101015a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a";
     const SHARED_AMOUNT: u64 = 0x0123_4567_89ab_cdef;
 

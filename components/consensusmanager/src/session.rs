@@ -36,8 +36,8 @@ pub struct SessionReadGuard<'a>(RfRwLockReadGuard<'a>);
 pub struct SessionWriteGuard<'a>(RfRwLockWriteGuard<'a>);
 
 impl SessionWriteGuard<'_> {
-    /// Releases and recaptures the write lock. Makes sure that other pending readers/writers get a
-    /// chance to capture the lock before this thread does so.
+/// Releases and recaptures the write lock. Makes sure that other pending readers/writers get a
+/// chance to capture the lock before this thread does so.
     pub fn blocking_yield(&mut self) {
         self.0.blocking_yield();
     }
@@ -85,35 +85,35 @@ impl ConsensusInstance {
         Self { session_lock, consensus }
     }
 
-    /// Returns a blocking session to be used in **non async** environments.
-    /// Users would usually need to call something like `futures::executor::block_on` in order
-    /// to acquire the session, but we prefer leaving this decision to the caller
+/// Returns a blocking session to be used in **non async** environments.
+/// Users would usually need to call something like `futures::executor::block_on` in order
+/// to acquire the session, but we prefer leaving this decision to the caller
     pub async fn session_blocking(&self) -> ConsensusSessionBlocking<'_> {
         let g = self.session_lock.read().await;
         ConsensusSessionBlocking::new(g, self.consensus.clone())
     }
 
-    /// Returns an unguarded *blocking* consensus session. There's no guarantee that data will not be pruned between
-    /// two sequential consensus calls. This session doesn't hold the consensus pruning lock, so it should
-    /// be preferred upon [`session_blocking()`](Self::session_blocking) when data consistency is not important.
+/// Returns an unguarded *blocking* consensus session. There's no guarantee that data will not be pruned between
+/// two sequential consensus calls. This session doesn't hold the consensus pruning lock, so it should
+/// be preferred upon [`session_blocking()`](Self::session_blocking) when data consistency is not important.
     pub fn unguarded_session_blocking(&self) -> ConsensusSessionBlocking<'static> {
         ConsensusSessionBlocking::new_without_session_guard(self.consensus.clone())
     }
 
-    /// Returns a consensus session for accessing consensus operations in a bulk. The user can safely assume
-    /// that consensus state is consistent between operations, that is, no pruning was performed between the calls.
-    /// The returned object is an *owned* consensus session type which can be cloned and shared across threads.
-    /// The sharing ability is useful for spawning blocking operations on a different thread using the same
-    /// session object, see [`ConsensusSessionOwned::spawn_blocking()`](ConsensusSessionOwned::spawn_blocking). The caller is responsible to make sure
-    /// that the overall lifetime of this session is not too long (~2 seconds max)
+/// Returns a consensus session for accessing consensus operations in a bulk. The user can safely assume
+/// that consensus state is consistent between operations, that is, no pruning was performed between the calls.
+/// The returned object is an *owned* consensus session type which can be cloned and shared across threads.
+/// The sharing ability is useful for spawning blocking operations on a different thread using the same
+/// session object, see [`ConsensusSessionOwned::spawn_blocking()`](ConsensusSessionOwned::spawn_blocking). The caller is responsible to make sure
+/// that the overall lifetime of this session is not too long (~2 seconds max)
     pub async fn session(&self) -> ConsensusSessionOwned {
         let g = self.session_lock.read_owned().await;
         ConsensusSessionOwned::new(g, self.consensus.clone())
     }
 
-    /// Returns an unguarded consensus session. There's no guarantee that data will not be pruned between
-    /// two sequential consensus calls. This session doesn't hold the consensus pruning lock, so it should
-    /// be preferred upon [`session()`](Self::session) when data consistency is not important.
+/// Returns an unguarded consensus session. There's no guarantee that data will not be pruned between
+/// two sequential consensus calls. This session doesn't hold the consensus pruning lock, so it should
+/// be preferred upon [`session()`](Self::session) when data consistency is not important.
     pub fn unguarded_session(&self) -> ConsensusSessionOwned {
         ConsensusSessionOwned::new_without_session_guard(self.consensus.clone())
     }
@@ -160,9 +160,9 @@ impl ConsensusSessionOwned {
         Self { _session_guard: None, consensus }
     }
 
-    /// Uses [`tokio::task::spawn_blocking`] to run the provided consensus closure on a thread where blocking is acceptable.
-    /// Note that this function is only available on the *owned* session, and requires cloning the session. In fact this
-    /// function is the main motivation for a separate session type.
+/// Uses [`tokio::task::spawn_blocking`] to run the provided consensus closure on a thread where blocking is acceptable.
+/// Note that this function is only available on the *owned* session, and requires cloning the session. In fact this
+/// function is the main motivation for a separate session type.
     pub async fn spawn_blocking<F, R>(self, f: F) -> R
     where
         F: FnOnce(&dyn ConsensusApi) -> R + Send + 'static,
@@ -237,9 +237,9 @@ impl ConsensusSessionOwned {
         self.clone().spawn_blocking(|c| c.get_virtual_merge_depth_root()).await
     }
 
-    /// Returns the `BlueWork` threshold at which blocks with lower or equal blue work are considered
-    /// to be un-mergeable by current virtual state.
-    /// (Note: in some rare cases when the node is unsynced the function might return zero as the threshold)
+/// Returns the `BlueWork` threshold at which blocks with lower or equal blue work are considered
+/// to be un-mergeable by current virtual state.
+/// (Note: in some rare cases when the node is unsynced the function might return zero as the threshold)
     pub async fn async_get_virtual_merge_depth_blue_work_threshold(&self) -> BlueWorkType {
         self.clone().spawn_blocking(|c| c.get_virtual_merge_depth_blue_work_threshold()).await
     }
@@ -264,7 +264,7 @@ impl ConsensusSessionOwned {
         self.clone().spawn_blocking(move |c| c.get_merged_block_context(hash)).await
     }
 
-    /// retention period root refers to the earliest block from which the current node has full header & block data
+/// retention period root refers to the earliest block from which the current node has full header & block data
     pub async fn async_get_retention_period_root(&self) -> Hash {
         self.clone().spawn_blocking(|c| c.get_retention_period_root()).await
     }
@@ -350,9 +350,9 @@ impl ConsensusSessionOwned {
             .await
     }
 
-    /// Returns the antipast of block `hash` from the POV of `context`, i.e. `antipast(hash) ∩ past(context)`.
-    /// Since this might be an expensive operation for deep blocks, we allow the caller to specify a limit
-    /// `max_traversal_allowed` on the maximum amount of blocks to traverse for obtaining the answer
+/// Returns the antipast of block `hash` from the POV of `context`, i.e. `antipast(hash) ∩ past(context)`.
+/// Since this might be an expensive operation for deep blocks, we allow the caller to specify a limit
+/// `max_traversal_allowed` on the maximum amount of blocks to traverse for obtaining the answer
     pub async fn async_get_antipast_from_pov(
         &self,
         hash: Hash,
@@ -362,7 +362,7 @@ impl ConsensusSessionOwned {
         self.clone().spawn_blocking(move |c| c.get_antipast_from_pov(hash, context, max_traversal_allowed)).await
     }
 
-    /// Returns the anticone of block `hash` from the POV of `virtual`
+/// Returns the anticone of block `hash` from the POV of `virtual`
     pub async fn async_get_anticone(&self, hash: Hash) -> ConsensusResult<Vec<Hash>> {
         self.clone().spawn_blocking(move |c| c.get_anticone(hash)).await
     }
@@ -423,9 +423,9 @@ impl ConsensusSessionOwned {
         self.clone().spawn_blocking(move |c| c.get_block_acceptance_data(hash)).await
     }
 
-    /// Returns acceptance data for a set of blocks belonging to the selected parent chain.
-    ///
-    /// See `self::get_virtual_chain`
+/// Returns acceptance data for a set of blocks belonging to the selected parent chain.
+/// ///
+/// See `self::get_virtual_chain`
     pub async fn async_get_blocks_acceptance_data(
         &self,
         hashes: Vec<Hash>,
@@ -517,9 +517,9 @@ impl ConsensusSessionOwned {
     pub async fn async_get_n_last_pruning_points(&self, n: usize) -> Vec<Hash> {
         self.clone().spawn_blocking(move |c| c.get_n_last_pruning_points(n)).await
     }
-    /// Synchronous passthrough to [`ConsensusApi::import_pruning_point_smt`]. Intended to
-    /// be driven from `tokio::task::spawn_blocking` so the caller can interleave it with
-    /// async work that feeds `rx` — see `protocol/flows/src/ibd/flow.rs::sync_new_smt_state`.
+/// Synchronous passthrough to [`ConsensusApi::import_pruning_point_smt`]. Intended to
+/// be driven from `tokio::task::spawn_blocking` so the caller can interleave it with
+/// async work that feeds `rx` — see `protocol/flows/src/ibd/flow.rs::sync_new_smt_state`.
     pub fn import_pruning_point_smt(
         &self,
         new_pruning_point: Hash,
@@ -544,10 +544,10 @@ impl ConsensusSessionOwned {
         self.clone().spawn_blocking(move |c| c.inactivity_shortcut_block_for_pov(pov_block)).await
     }
 
-    /// Synchronous passthrough to [`ConsensusApi::open_pruning_point_smt_lane_stream`].
-    /// Intended to be driven from `tokio::task::spawn_blocking` so the caller
-    /// can open the stream and drain it in one blocking task without extra
-    /// async hops — see `protocol/flows/src/v9/request_pruning_point_smt_state.rs`.
+/// Synchronous passthrough to [`ConsensusApi::open_pruning_point_smt_lane_stream`].
+/// Intended to be driven from `tokio::task::spawn_blocking` so the caller
+/// can open the stream and drain it in one blocking task without extra
+/// async hops — see `protocol/flows/src/v9/request_pruning_point_smt_state.rs`.
     pub fn open_pruning_point_smt_lane_stream(
         &self,
         expected_pp: Hash,

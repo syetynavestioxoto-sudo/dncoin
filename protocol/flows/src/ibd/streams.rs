@@ -230,7 +230,7 @@ const SMT_PROOF_INTERVAL: usize = kaspa_consensus_core::api::SMT_PROOF_INTERVAL;
 /// back to the peer. The total number of lanes is conveyed via the metadata header
 /// (`active_lanes_count`), so no explicit `Done` sentinel is required — both sides
 /// terminate naturally once that many lanes have been transferred.
-///
+/// 
 /// Enforces that the first and every [`SMT_PROOF_INTERVAL`]-th entry carries proof bytes.
 pub struct SmtStream<'a, 'b> {
     router: &'a Router,
@@ -279,8 +279,8 @@ impl<'a, 'b> SmtStream<'a, 'b> {
         }
     }
 
-    /// Receives the next chunk of lanes from the peer. Returns `Ok(None)` once
-    /// `active_lanes_count` lanes have been consumed.
+/// Receives the next chunk of lanes from the peer. Returns `Ok(None)` once
+/// `active_lanes_count` lanes have been consumed.
     pub async fn next_chunk(&mut self) -> Result<Option<Vec<kaspa_consensus_core::api::ImportLane>>, ProtocolError> {
         if self.lane_count >= self.expected_count {
             return Ok(None);

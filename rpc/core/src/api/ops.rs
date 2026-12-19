@@ -56,39 +56,39 @@ pub enum RpcApiOps {
     NewBlockTemplateNotification = 68,
 
     // RPC methods
-    /// Ping the node to check if connection is alive
+/// Ping the node to check if connection is alive
     Ping = 110,
-    /// Get metrics for consensus information and node performance
+/// Get metrics for consensus information and node performance
     GetMetrics = 111,
-    /// Get system information (RAM available, number of cores, available file descriptors)
+/// Get system information (RAM available, number of cores, available file descriptors)
     GetSystemInfo = 112,
-    /// Get current number of active TCP connections
+/// Get current number of active TCP connections
     GetConnections = 113,
-    /// Get state information on the node
+/// Get state information on the node
     GetServerInfo = 114,
-    /// Get the current sync status of the node
+/// Get the current sync status of the node
     GetSyncStatus = 115,
-    /// Returns the network this Kaspad is connected to (Mainnet, Testnet)
+/// Returns the network this DNCoind is connected to (Mainnet, Testnet)
     GetCurrentNetwork = 116,
-    /// Extracts a block out of the request message and attempts to add it to the DAG Returns an empty response or an error message
+/// Extracts a block out of the request message and attempts to add it to the DAG Returns an empty response or an error message
     SubmitBlock = 117,
-    /// Returns a "template" by which a miner can mine a new block
+/// Returns a "template" by which a miner can mine a new block
     GetBlockTemplate = 118,
-    /// Returns a list of all the addresses (IP, port) this Kaspad knows and a list of all addresses that are currently banned by this Kaspad
+/// Returns a list of all the addresses (IP, port) this DNCoind knows and a list of all addresses that are currently banned by this DNCoind
     GetPeerAddresses = 119,
-    /// Returns the hash of the current selected tip block of the DAG
+/// Returns the hash of the current selected tip block of the DAG
     GetSink = 120,
-    /// Get information about an entry in the node's mempool
+/// Get information about an entry in the node's mempool
     GetMempoolEntry = 121,
-    /// Get a snapshot of the node's mempool
+/// Get a snapshot of the node's mempool
     GetMempoolEntries = 122,
-    /// Returns a list of the peers currently connected to this Kaspad, along with some statistics on them
+/// Returns a list of the peers currently connected to this DNCoind, along with some statistics on them
     GetConnectedPeerInfo = 123,
-    /// Instructs Kaspad to connect to a given IP address.
+/// Instructs DNCoind to connect to a given IP address.
     AddPeer = 124,
-    /// Extracts a transaction out of the request message and attempts to add it to the mempool Returns an empty response or an error message
+/// Extracts a transaction out of the request message and attempts to add it to the mempool Returns an empty response or an error message
     SubmitTransaction = 125,
-    /// Requests info on a block corresponding to a given block hash Returns block info if the block is known.
+/// Requests info on a block corresponding to a given block hash Returns block info if the block is known.
     GetBlock = 126,
     //
     GetSubnetwork = 127,
@@ -96,59 +96,59 @@ pub enum RpcApiOps {
     GetVirtualChainFromBlock = 128,
     //
     GetBlocks = 129,
-    /// Returns the amount of blocks in the DAG
+/// Returns the amount of blocks in the DAG
     GetBlockCount = 130,
-    /// Returns info on the current state of the DAG
+/// Returns info on the current state of the DAG
     GetBlockDagInfo = 131,
     //
     ResolveFinalityConflict = 132,
-    /// Instructs this node to shut down Returns an empty response or an error message
+/// Instructs this node to shut down Returns an empty response or an error message
     Shutdown = 133,
     //
     GetHeaders = 134,
-    /// Get a list of available UTXOs for a given address
+/// Get a list of available UTXOs for a given address
     GetUtxosByAddresses = 135,
-    /// Get a balance for a given address
+/// Get a balance for a given address
     GetBalanceByAddress = 136,
-    /// Get a balance for a number of addresses
+/// Get a balance for a number of addresses
     GetBalancesByAddresses = 137,
     // ?
     GetSinkBlueScore = 138,
-    /// Ban a specific peer by it's IP address
+/// Ban a specific peer by it's IP address
     Ban = 139,
-    /// Unban a specific peer by it's IP address
+/// Unban a specific peer by it's IP address
     Unban = 140,
-    /// Get generic node information
+/// Get generic node information
     GetInfo = 141,
     //
     EstimateNetworkHashesPerSecond = 142,
-    /// Get a list of mempool entries that belong to a specific address
+/// Get a list of mempool entries that belong to a specific address
     GetMempoolEntriesByAddresses = 143,
-    /// Get current issuance supply
+/// Get current issuance supply
     GetCoinSupply = 144,
-    /// Get DAA Score timestamp estimate
+/// Get DAA Score timestamp estimate
     GetDaaScoreTimestampEstimate = 145,
-    /// Extracts a transaction out of the request message and attempts to replace a matching transaction in the mempool with it, applying a mandatory Replace by Fee policy
+/// Extracts a transaction out of the request message and attempts to replace a matching transaction in the mempool with it, applying a mandatory Replace by Fee policy
     SubmitTransactionReplacement = 146,
-    /// Fee estimation
+/// Fee estimation
     GetFeeEstimate = 147,
-    /// Fee estimation (experimental)
+/// Fee estimation (experimental)
     GetFeeEstimateExperimental = 148,
-    /// Block color determination by iterating DAG.
+/// Block color determination by iterating DAG.
     GetCurrentBlockColor = 149,
-    /// Get UTXO Return Addresses
+/// Get UTXO Return Addresses
     GetUtxoReturnAddress = 150,
-    /// Get Virtual Chain from Block V2
+/// Get Virtual Chain from Block V2
     GetVirtualChainFromBlockV2 = 151,
-    /// Get block reward information
+/// Get block reward information
     GetBlockRewardInfo = 152,
-    /// Get Seq-Commit Lane Proof
+/// Get Seq-Commit Lane Proof
     GetSeqCommitLaneProof = 153,
-    /// Get a page of UTXOs for multiple addresses with optional DAA-score range filtering Options.
+/// Get a page of UTXOs for multiple addresses with optional DAA-score range filtering Options.
     GetUtxosByAddressesV2 = 154,
-    /// Get a page of UTXOs for multiple covenant ids with optional DAA-score range and script public key list.
+/// Get a page of UTXOs for multiple covenant ids with optional DAA-score range and script public key list.
     GetUtxosByCovenantIds = 155,
-    /// Get fully populated transactions by accepting block hash or DAA score.
+/// Get fully populated transactions by accepting block hash or DAA score.
     GetTransactionsByAcceptingBlock = 156,
 }
 

@@ -48,7 +48,7 @@ pub struct DbSourceArgs {
     #[command(flatten)]
     pub network: NetworkArgs,
 
-    #[arg(long, value_name = "APP_DIR", conflicts_with = "consensus_db", help = "Kaspad application directory")]
+    #[arg(long, value_name = "APP_DIR", conflicts_with = "consensus_db", help = "DNCoin node application directory")]
     pub appdir: Option<PathBuf>,
 
     #[arg(long, value_name = "CONSENSUS_DB", conflicts_with = "appdir", help = "Direct path to a consensus RocksDB directory")]

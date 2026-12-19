@@ -33,13 +33,13 @@ pub struct CoinbaseManager {
     pre_deflationary_phase_base_subsidy: u64,
     bps_history: ForkedParam<u64>,
 
-    /// Precomputed subsidy by month tables (for before and after the Crescendo hardfork)
+/// Precomputed subsidy by month tables (for before and after the Crescendo hardfork)
     subsidy_by_month_table_before: SubsidyByMonthTable,
     subsidy_by_month_table_after: SubsidyByMonthTable,
 
-    /// The crescendo activation DAA score where BPS increased from 1 to 10.
-    /// This score is required here long-term (and not only for the actual forking), in
-    /// order to correctly determine the subsidy month from the live DAA score of the network   
+/// The crescendo activation DAA score where BPS increased from 1 to 10.
+/// This score is required here long-term (and not only for the actual forking), in
+/// order to correctly determine the subsidy month from the live DAA score of the network   
     crescendo_activation_daa_score: u64,
 }
 
@@ -53,7 +53,7 @@ impl<'a> PayloadParser<'a> {
         Self { remaining: data }
     }
 
-    /// Returns a slice with the first `n` bytes of `remaining`, while setting `remaining` to the remaining part
+/// Returns a slice with the first `n` bytes of `remaining`, while setting `remaining` to the remaining part
     fn take(&mut self, n: usize) -> &[u8] {
         let (segment, remaining) = self.remaining.split_at(n);
         self.remaining = remaining;
@@ -233,9 +233,9 @@ impl CoinbaseManager {
         subsidy_table[subsidy_month.min(subsidy_table.len() - 1)]
     }
 
-    /// Get the subsidy month as function of the current DAA score.
-    ///
-    /// Note that this function is called only if daa_score >= self.deflationary_phase_daa_score
+/// Get the subsidy month as function of the current DAA score.
+/// ///
+/// Note that this function is called only if daa_score >= self.deflationary_phase_daa_score
     fn subsidy_month(&self, daa_score: u64) -> u64 {
         let seconds_since_deflationary_phase_started = if self.crescendo_activation_daa_score < self.deflationary_phase_daa_score {
             // crescendo_activation < deflationary_phase <= daa_score (activated before deflation)
@@ -358,8 +358,8 @@ mod tests {
         }
     }
 
-    /// Takes over 60 seconds, run with the following command line:
-    /// `cargo test --release --package kaspa-consensus --lib -- processes::coinbase::tests::verify_crescendo_emission_schedule --exact --nocapture --ignored`
+/// Takes over 60 seconds, run with the following command line:
+/// `cargo test --release --package kaspa-consensus --lib -- processes::coinbase::tests::verify_crescendo_emission_schedule --exact --nocapture --ignored`
     #[test]
     #[ignore = "long"]
     fn verify_crescendo_emission_schedule() {
@@ -613,7 +613,7 @@ mod tests {
         )
     }
 
-    /// Return a CoinbaseManager with legacy golang 1 BPS properties
+/// Return a CoinbaseManager with legacy golang 1 BPS properties
     fn create_legacy_manager() -> CoinbaseManager {
         CoinbaseManager::new(150, 204, 15778800 - 259200, 50000000000, ForkedParam::new_const(1))
     }

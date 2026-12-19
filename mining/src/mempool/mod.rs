@@ -31,9 +31,9 @@ pub(crate) mod replace_by_fee;
 pub(crate) mod validate_and_insert_transaction;
 
 /// Mempool contains transactions intended to be inserted into a block and mined.
-///
+/// 
 /// Some important properties to consider:
-///
+/// 
 /// - Transactions can be chained, so a transaction can have parents and chained
 ///   dependencies in the mempool.
 /// - A transaction can have some of its outpoints refer to missing outputs when
@@ -130,13 +130,13 @@ impl Mempool {
         self.transaction_pool.ready_transaction_total_mass()
     }
 
-    /// Dynamically builds a transaction selector based on the specific state of the ready transactions frontier
+/// Dynamically builds a transaction selector based on the specific state of the ready transactions frontier
     pub(crate) fn build_selector(&self) -> Box<dyn TemplateTransactionSelector> {
         let _sw = Stopwatch::<10>::with_threshold("build_selector op");
         self.transaction_pool.build_selector()
     }
 
-    /// Builds a feerate estimator based on internal state of the ready transactions frontier
+/// Builds a feerate estimator based on internal state of the ready transactions frontier
     pub(crate) fn build_feerate_estimator(&self, args: FeerateEstimatorArgs) -> FeerateEstimator {
         self.transaction_pool.build_feerate_estimator(args)
     }
@@ -174,9 +174,9 @@ impl Mempool {
 pub mod tx {
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub enum Priority {
-        /// Provenance is P2P
+///     /// Provenance is P2P
         Low,
-        /// Provenance is RPC submit
+///     /// Provenance is RPC submit
         High,
     }
 
@@ -186,50 +186,50 @@ pub mod tx {
         Allowed,
     }
 
-    /// Replace by Fee (RBF) policy
+/// Replace by Fee (RBF) policy
     #[derive(Debug, Clone, Copy, PartialEq, Eq)]
     pub enum RbfPolicy {
-        /// ### RBF is forbidden
-        ///
-        /// Inserts the incoming transaction.
-        ///
-        /// Conditions of success:
-        ///
-        /// - no double spend
-        ///
-        /// If conditions are not met, leaves the mempool unchanged and fails with a double spend error.
+///     /// ### RBF is forbidden
+///     ///
+///     /// Inserts the incoming transaction.
+///     ///
+///     /// Conditions of success:
+///     ///
+///     /// - no double spend
+///     ///
+///     /// If conditions are not met, leaves the mempool unchanged and fails with a double spend error.
         Forbidden,
 
-        /// ### RBF may occur
-        ///
-        /// Identifies double spends in mempool and their owning transactions checking in order every input of the incoming
-        /// transaction.
-        ///
-        /// Removes all mempool transactions owning double spends and inserts the incoming transaction.
-        ///
-        /// Conditions of success:
-        ///
-        /// - on absence of double spends, always succeeds
-        /// - on double spends, the incoming transaction has a higher fee/mass ratio than the mempool transaction owning
-        ///   the first double spend
-        ///
-        /// If conditions are not met, leaves the mempool unchanged and fails with a double spend or a tx fee/mass too low error.
+///     /// ### RBF may occur
+///     ///
+///     /// Identifies double spends in mempool and their owning transactions checking in order every input of the incoming
+///     /// transaction.
+///     ///
+///     /// Removes all mempool transactions owning double spends and inserts the incoming transaction.
+///     ///
+///     /// Conditions of success:
+///     ///
+///     /// - on absence of double spends, always succeeds
+///     /// - on double spends, the incoming transaction has a higher fee/mass ratio than the mempool transaction owning
+///     ///   the first double spend
+///     ///
+///     /// If conditions are not met, leaves the mempool unchanged and fails with a double spend or a tx fee/mass too low error.
         Allowed,
 
-        /// ### RBF must occur
-        ///
-        /// Identifies double spends in mempool and their owning transactions checking in order every input of the incoming
-        /// transaction.
-        ///
-        /// Removes the mempool transaction owning the double spends and inserts the incoming transaction.
-        ///
-        /// Conditions of success:
-        ///
-        /// - at least one double spend
-        /// - all double spends belong to the same mempool transaction
-        /// - the incoming transaction has a higher fee/mass ratio than the mempool double spending transaction.
-        ///
-        /// If conditions are not met, leaves the mempool unchanged and fails with a double spend or a tx fee/mass too low error.
+///     /// ### RBF must occur
+///     ///
+///     /// Identifies double spends in mempool and their owning transactions checking in order every input of the incoming
+///     /// transaction.
+///     ///
+///     /// Removes the mempool transaction owning the double spends and inserts the incoming transaction.
+///     ///
+///     /// Conditions of success:
+///     ///
+///     /// - at least one double spend
+///     /// - all double spends belong to the same mempool transaction
+///     /// - the incoming transaction has a higher fee/mass ratio than the mempool double spending transaction.
+///     ///
+///     /// If conditions are not met, leaves the mempool unchanged and fails with a double spend or a tx fee/mass too low error.
         Mandatory,
     }
 }

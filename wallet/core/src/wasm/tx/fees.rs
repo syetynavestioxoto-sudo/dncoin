@@ -3,10 +3,10 @@ use crate::tx::fees::Fees;
 use kaspa_wallet_macros::declare_typescript_wasm_interface as declare;
 use workflow_wasm::convert::CastFromJs;
 
-///
+/// 
 /// @see {@link IFees}, {@link IGeneratorSettingsObject}, {@link Generator}, {@link estimateTransactions}, {@link createTransactions}
 /// @category Wallet SDK
-///
+/// 
 #[wasm_bindgen]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, CastFromJs)]
 pub enum FeeSource {

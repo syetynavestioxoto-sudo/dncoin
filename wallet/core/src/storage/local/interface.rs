@@ -359,7 +359,7 @@ impl Interface for LocalStore {
         Ok(())
     }
 
-    /// change the secret of the currently open wallet
+/// change the secret of the currently open wallet
     async fn change_secret(&self, old_wallet_secret: &Secret, new_wallet_secret: &Secret) -> Result<()> {
         let inner = self.inner.lock().unwrap().clone().ok_or(Error::WalletNotOpen)?;
         inner.change_secret(old_wallet_secret, new_wallet_secret).await?;

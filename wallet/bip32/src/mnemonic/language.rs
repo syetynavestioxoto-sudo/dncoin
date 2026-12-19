@@ -9,31 +9,31 @@ use super::bits::{Bits, Bits11};
 use std::{collections::BTreeMap, vec::Vec};
 use wasm_bindgen::prelude::*;
 
-///
+/// 
 /// Languages supported by BIP39.
-///
+/// 
 /// Presently only English is specified by the BIP39 standard.
-///
+/// 
 /// @see {@link Mnemonic}
-///
+/// 
 /// @category Wallet SDK
 #[derive(Copy, Clone, Debug, Default)]
 #[wasm_bindgen]
 pub enum Language {
-    /// English is presently the only supported language
+/// English is presently the only supported language
     #[default]
     English,
 }
 
 impl Language {
-    /// Get the word list for this language
+/// Get the word list for this language
     pub fn wordlist(&self) -> &'static WordList {
         match *self {
             Language::English => &lazy::WORDLIST_ENGLISH,
         }
     }
 
-    /// Get a wordmap that allows word -> index lookups in the word list
+/// Get a wordmap that allows word -> index lookups in the word list
     pub(crate) fn wordmap(&self) -> &'static WordMap {
         match *self {
             Language::English => &lazy::WORDMAP_ENGLISH,
@@ -90,7 +90,7 @@ mod lazy {
     //use alloc::vec::Vec;
     use once_cell::sync::Lazy;
 
-    /// lazy generation of the word list
+/// lazy generation of the word list
     fn gen_wordlist(lang_words: &'static str) -> WordList {
         let inner: Vec<_> = lang_words.split_whitespace().collect();
 
@@ -99,7 +99,7 @@ mod lazy {
         WordList { inner }
     }
 
-    /// lazy generation of the word map
+/// lazy generation of the word map
     fn gen_wordmap(wordlist: &WordList) -> WordMap {
         let inner = wordlist.inner.iter().enumerate().map(|(i, item)| (*item, Bits11::from(i as u16))).collect();
 

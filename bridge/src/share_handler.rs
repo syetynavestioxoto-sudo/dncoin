@@ -275,7 +275,7 @@ impl ShareHandler {
         ensure_worker_session_metrics(&worker, Self::workstats_session_start_unix(stats));
     }
 
-    /// Return in-memory stats for a worker when already registered (authorize/submit lifecycle).
+/// Return in-memory stats for a worker when already registered (authorize/submit lifecycle).
     fn get_stats_if_exists(&self, ctx: &StratumContext) -> Option<WorkStats> {
         let worker_id = ctx.effective_worker_name();
         self.stats.lock().get(&worker_id).cloned()
@@ -357,8 +357,8 @@ impl ShareHandler {
             let submitted_address = parts[0];
 
             // Check if submitted address matches authorized address (case-insensitive, ignore prefix)
-            let submitted_clean = submitted_address.trim_start_matches("kaspa:").trim_start_matches("kaspatest:");
-            let authorized_clean = wallet_addr.trim_start_matches("kaspa:").trim_start_matches("kaspatest:");
+            let submitted_clean = submitted_address.trim_start_matches("dnc:").trim_start_matches("dnctest:");
+            let authorized_clean = wallet_addr.trim_start_matches("dnc:").trim_start_matches("dnctest:");
 
             if submitted_clean.to_lowercase() != authorized_clean.to_lowercase() {
                 debug!(
@@ -717,7 +717,7 @@ impl ShareHandler {
                     "{} {} {}",
                     LogColors::block("[BLOCK]"),
                     LogColors::label("Header Verification:"),
-                    "Using REAL header from Kaspa node block template"
+                    "Using REAL header from DNCoin node block template"
                 );
                 debug!("{} {} {}", LogColors::block("[BLOCK]"), LogColors::label("  - Header Version:"), header_version);
                 debug!(
@@ -1742,8 +1742,8 @@ pub trait KaspaApiTrait: Send + Sync {
         block: Block,
     ) -> Result<kaspa_rpc_core::SubmitBlockResponse, Box<dyn std::error::Error + Send + Sync>>;
 
-    /// Get balances by addresses (for Prometheus metrics)
-    /// Get balances for addresses
+/// Get balances by addresses (for Prometheus metrics)
+/// Get balances for addresses
     async fn get_balances_by_addresses(
         &self,
         addresses: &[String],
@@ -1778,7 +1778,7 @@ mod retention_tests {
         let handler = ShareHandler::new("test-instance".to_string());
         let ctx = test_ctx();
         *ctx.worker_name.lock() = "ghost".to_string();
-        *ctx.wallet_addr.lock() = "kaspatest:ghost".to_string();
+        *ctx.wallet_addr.lock() = "dnctest:ghost".to_string();
 
         handler.get_create_stats(&ctx);
         assert_eq!(handler.stats.lock().len(), 1);

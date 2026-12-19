@@ -6,10 +6,10 @@ use super::service::{AsyncService, AsyncServiceFuture};
 const TICK: &str = "tick";
 
 pub enum TickReason {
-    /// Sleep went to completion, time to wake-up
+/// Sleep went to completion, time to wake-up
     Wakeup,
 
-    /// Service was shutdown
+/// Service was shutdown
     Shutdown,
 }
 
@@ -24,9 +24,9 @@ impl TickService {
         Self { shutdown_trigger: shutdown, shutdown_listener: monitor }
     }
 
-    /// Waits until `duration` has elapsed when the service is started.
-    ///
-    /// Returns immediately when the service is stopped.
+/// Waits until `duration` has elapsed when the service is started.
+/// ///
+/// Returns immediately when the service is stopped.
     pub async fn tick(&self, duration: Duration) -> TickReason {
         match tokio::time::timeout(duration, self.shutdown_listener.clone()).await {
             Ok(()) => TickReason::Shutdown,

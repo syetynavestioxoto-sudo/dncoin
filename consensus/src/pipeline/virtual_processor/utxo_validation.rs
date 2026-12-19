@@ -47,10 +47,10 @@ use std::{iter::once, ops::Deref};
 
 /// Per-lane activity and miner payload data extracted from a mergeset.
 pub(super) struct MergesetSeqData {
-    /// Per-lane activity leaves: lane_id → [activity_leaf hashes].
-    /// BTreeMap gives sorted iteration over lanes.
+/// Per-lane activity leaves: lane_id → [activity_leaf hashes].
+/// BTreeMap gives sorted iteration over lanes.
     pub lane_activities: std::collections::BTreeMap<[u8; 20], Vec<Hash>>,
-    /// One payload leaf hash per merged block, in mergeset order.
+/// One payload leaf hash per merged block, in mergeset order.
     pub miner_payload_leaves: Vec<Hash>,
 }
 
@@ -58,13 +58,13 @@ pub(super) struct MergesetSeqData {
 pub(super) struct ResolvedLaneUpdate {
     pub lane_key: kaspa_smt_store::LaneKey,
     pub new_tip: Hash,
-    /// True if this lane had no active canonical version (new or reactivated).
+/// True if this lane had no active canonical version (new or reactivated).
     pub is_new: bool,
 }
 
 /// Selected-parent state the current block inherits when building its seq_commit.
 pub(super) struct ParentBlockSeqState {
-    /// `accepted_id_merkle_root` of the selected parent.
+/// `accepted_id_merkle_root` of the selected parent.
     pub seq_commit: Hash,
     pub blue_score: u64,
     pub lanes_root: Hash,
@@ -102,7 +102,7 @@ impl<'a> UtxoProcessingContext<'a> {
 }
 
 impl VirtualStateProcessor {
-    /// Calculates UTXO state and transaction acceptance data relative to the selected parent state
+/// Calculates UTXO state and transaction acceptance data relative to the selected parent state
     pub(super) fn calculate_utxo_state<V: UtxoView + Sync>(
         &self,
         ctx: &mut UtxoProcessingContext,
@@ -178,13 +178,13 @@ impl VirtualStateProcessor {
         }
     }
 
-    /// Verify that the current block fully respects its own UTXO view. We define a block as
-    /// UTXO valid if all the following conditions hold:
-    ///     1. The block header includes the expected `utxo_commitment`.
-    ///     2. The block header includes the expected `accepted_id_merkle_root`.
-    ///     3. The block header includes the expected `pruning_point`.
-    ///     4. The block coinbase transaction rewards the mergeset blocks correctly.
-    ///     5. All non-coinbase block transactions are valid against its own UTXO view.
+/// Verify that the current block fully respects its own UTXO view. We define a block as
+/// UTXO valid if all the following conditions hold:
+///     1. The block header includes the expected `utxo_commitment`.
+///     2. The block header includes the expected `accepted_id_merkle_root`.
+///     3. The block header includes the expected `pruning_point`.
+///     4. The block coinbase transaction rewards the mergeset blocks correctly.
+///     5. All non-coinbase block transactions are valid against its own UTXO view.
     pub(super) fn verify_expected_utxo_state<V: UtxoView + Sync>(
         &self,
         ctx: &mut UtxoProcessingContext,
@@ -292,8 +292,8 @@ impl VirtualStateProcessor {
         if hashing::tx::hash(coinbase) != hashing::tx::hash(&expected_coinbase) { Err(BadCoinbaseTransaction) } else { Ok(()) }
     }
 
-    /// Validates transactions against the provided `utxo_view` and returns a vector with all transactions
-    /// which passed the validation along with their original index within the containing block
+/// Validates transactions against the provided `utxo_view` and returns a vector with all transactions
+/// which passed the validation along with their original index within the containing block
     pub(crate) fn validate_transactions_in_parallel<'a, V: UtxoView + Sync>(
         &self,
         txs: &'a Vec<Transaction>,
@@ -314,8 +314,8 @@ impl VirtualStateProcessor {
         })
     }
 
-    /// Same as validate_transactions_in_parallel except during the iteration this will also
-    /// calculate the muhash in parallel for valid transactions
+/// Same as validate_transactions_in_parallel except during the iteration this will also
+/// calculate the muhash in parallel for valid transactions
     pub(crate) fn validate_transactions_with_muhash_in_parallel<'a, V: UtxoView + Sync>(
         &self,
         txs: &'a Vec<Transaction>,
@@ -347,7 +347,7 @@ impl VirtualStateProcessor {
         })
     }
 
-    /// Attempts to populate the transaction with UTXO entries and performs all utxo-related tx validations
+/// Attempts to populate the transaction with UTXO entries and performs all utxo-related tx validations
     pub(super) fn validate_transaction_in_utxo_context<'a>(
         &self,
         transaction: &'a Transaction,
@@ -389,7 +389,7 @@ impl VirtualStateProcessor {
         }
     }
 
-    /// Populates the mempool transaction with maximally found UTXO entry data
+/// Populates the mempool transaction with maximally found UTXO entry data
     pub(crate) fn populate_mempool_transaction_in_utxo_context(
         &self,
         mutable_tx: &mut MutableTransaction,
@@ -414,7 +414,7 @@ impl VirtualStateProcessor {
         Ok(())
     }
 
-    /// Populates the mempool transaction with maximally found UTXO entry data and proceeds to validation if all found
+/// Populates the mempool transaction with maximally found UTXO entry data and proceeds to validation if all found
     pub(super) fn validate_mempool_transaction_in_utxo_context(
         &self,
         mutable_tx: &mut MutableTransaction,
@@ -460,7 +460,7 @@ impl VirtualStateProcessor {
     // KIP-21: Sequencing commitment — shared helpers
     // =========================================================================
 
-    /// Collect per-lane activity leaves and miner payload leaves from the mergeset.
+/// Collect per-lane activity leaves and miner payload leaves from the mergeset.
     pub(super) fn collect_mergeset_seq_data(&self, ctx: &UtxoProcessingContext) -> MergesetSeqData {
         use kaspa_seq_commit::hashing::{activity_leaf, miner_payload_leaf};
         use kaspa_seq_commit::types::MinerPayloadLeafInput;
@@ -494,8 +494,8 @@ impl VirtualStateProcessor {
         MergesetSeqData { lane_activities, miner_payload_leaves }
     }
 
-    /// Resolve lane activities into concrete lane updates: look up existing tips
-    /// from DB at the current block's POV, compute new tips via `lane_tip_next`.
+/// Resolve lane activities into concrete lane updates: look up existing tips
+/// from DB at the current block's POV, compute new tips via `lane_tip_next`.
     pub(super) fn resolve_lane_updates(
         &self,
         data: &MergesetSeqData,
@@ -535,12 +535,12 @@ impl VirtualStateProcessor {
         updates
     }
 
-    /// Build the SMT from lane updates + expirations, compute the final seq_commit hash.
-    ///
-    /// Works with an immutable view of DB state. Returns the commit hash and an `SmtBuild`
-    /// containing the diff (updated branches, lane versions, score index) for later persistence.
-    ///
-    /// `inactivity_shortcut` is folded into `activity_root` next to the active-lanes root.
+/// Build the SMT from lane updates + expirations, compute the final seq_commit hash.
+/// ///
+/// Works with an immutable view of DB state. Returns the commit hash and an `SmtBuild`
+/// containing the diff (updated branches, lane versions, score index) for later persistence.
+/// ///
+/// `inactivity_shortcut` is folded into `activity_root` next to the active-lanes root.
     pub(super) fn build_seq_commit(
         &self,
         parent: &ParentBlockSeqState,
@@ -595,9 +595,9 @@ impl VirtualStateProcessor {
         (commit, build)
     }
 
-    /// KIP-21: Recompute the seq_commit for a chain block from its mergeset acceptance
-    /// data and SMT state. The caller compares the result against the header to verify
-    /// correctness. Returns the SmtBuild to flush so subsequent blocks can read updated state.
+/// KIP-21: Recompute the seq_commit for a chain block from its mergeset acceptance
+/// data and SMT state. The caller compares the result against the header to verify
+/// correctness. Returns the SmtBuild to flush so subsequent blocks can read updated state.
     fn recompute_seq_commit(
         &self,
         ctx: &UtxoProcessingContext,

@@ -5,21 +5,21 @@ use crate::tx::*;
 pub type UtxoCollection = HashMap<TransactionOutpoint, UtxoEntry>;
 
 pub trait UtxoCollectionExtensions {
-    /// Checks if the `outpoint` key exists with an entry that holds `entry.block_daa_score == daa_score`
+/// Checks if the `outpoint` key exists with an entry that holds `entry.block_daa_score == daa_score`
     fn contains_with_daa_score(&self, outpoint: &TransactionOutpoint, daa_score: u64) -> bool;
 
-    /// Adds all entries from `other` to `self`.
-    /// Note that this means that values from `other` might override values of `self`.
+/// Adds all entries from `other` to `self`.
+/// Note that this means that values from `other` might override values of `self`.
     fn add_collection(&mut self, other: &Self);
 
-    /// Removes all elements in `other` from `self`. Equivalent to `self - other` in set theory.
+/// Removes all elements in `other` from `self`. Equivalent to `self - other` in set theory.
     fn remove_collection(&mut self, other: &Self);
 
-    /// Returns whether the intersection between the two collections is not empty.
+/// Returns whether the intersection between the two collections is not empty.
     fn intersects(&self, other: &Self) -> bool;
 
-    /// Checks if there is an intersection between two utxo collections satisfying an arbitrary `rule`.
-    /// Returns the first outpoint in such an intersection, or `None` if the intersection is empty.
+/// Checks if there is an intersection between two utxo collections satisfying an arbitrary `rule`.
+/// Returns the first outpoint in such an intersection, or `None` if the intersection is empty.
     fn intersects_with_rule<F>(&self, other: &Self, rule: F) -> Option<TransactionOutpoint>
     where
         F: Fn(&TransactionOutpoint, &UtxoEntry, &UtxoEntry) -> bool;
@@ -93,11 +93,11 @@ impl UtxoCollectionExtensions for UtxoCollection {
 
 /// Calculates the intersection and subtraction between two utxo collections.
 /// The function returns with the following outcome:
-///
+/// 
 /// `result    = result ∪ (this ∩ other)`
-///
+/// 
 /// `remainder = remainder ∪ (this ∖ other)`
-///
+/// 
 /// where the set operators demand equality also on the DAA score dimension
 pub(super) fn intersection_with_remainder_having_daa_score_in_place(
     this: &UtxoCollection,
@@ -116,9 +116,9 @@ pub(super) fn intersection_with_remainder_having_daa_score_in_place(
 
 /// Calculates the subtraction between two utxo collections.
 /// The function returns with the following outcome:
-///
+/// 
 /// `result    = result ∪ (this ∖ other)`
-///
+/// 
 /// where the set operators demand equality also on the DAA score dimension
 pub(super) fn subtraction_having_daa_score_in_place(this: &UtxoCollection, other: &UtxoCollection, result: &mut UtxoCollection) {
     for (outpoint, entry) in this.iter() {
@@ -130,11 +130,11 @@ pub(super) fn subtraction_having_daa_score_in_place(this: &UtxoCollection, other
 
 /// Calculates the subtraction and intersection between two utxo collections.
 /// The function returns with the following outcome:
-///
+/// 
 /// `result    = result ∪ (this ∖ other)`
-///
+/// 
 /// `remainder = remainder ∪ (this ∩ other)`
-///
+/// 
 /// where the set operators demand equality also on the DAA score dimension
 pub(super) fn subtraction_with_remainder_having_daa_score_in_place(
     this: &UtxoCollection,

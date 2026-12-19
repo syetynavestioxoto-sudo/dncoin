@@ -9,31 +9,31 @@ use crate::{RpcCompressedParents, RpcError, RpcResult};
 #[derive(Clone, Debug, Serialize, Deserialize, BorshSerialize, BorshDeserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcOptionalHeader {
-    /// Level: None - Cached hash
+/// Level: None - Cached hash
     pub hash: Option<Hash>,
-    /// Level: Low
+/// Level: Low
     pub version: Option<u16>,
-    /// Level: High
+/// Level: High
     pub parents_by_level: Option<RpcCompressedParents>,
-    /// Level: High
+/// Level: High
     pub hash_merkle_root: Option<Hash>,
-    /// Level: High
+/// Level: High
     pub accepted_id_merkle_root: Option<Hash>,
-    /// Level: Full
+/// Level: Full
     pub utxo_commitment: Option<Hash>,
-    /// Level: Low - Timestamp is in milliseconds
+/// Level: Low - Timestamp is in milliseconds
     pub timestamp: Option<u64>,
-    /// Level: Low
+/// Level: Low
     pub bits: Option<u32>,
-    /// Level: Low
+/// Level: Low
     pub nonce: Option<u64>,
-    /// Level: Low
+/// Level: Low
     pub daa_score: Option<u64>,
-    /// Level: Low
+/// Level: Low
     pub blue_work: Option<BlueWorkType>,
-    /// Level: Low
+/// Level: Low
     pub blue_score: Option<u64>,
-    /// Level: Full
+/// Level: Full
     pub pruning_point: Option<Hash>,
 }
 

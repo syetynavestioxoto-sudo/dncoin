@@ -24,10 +24,10 @@ impl TryFrom<u8> for ZkTag {
 }
 
 impl ZkTag {
-    /// Returns the cost (in script-units) associated with the ZK tag.
-    /// Prices are based on benchmarks and estimations of verification complexity.
-    ///
-    /// Values are priced in script units.
+/// Returns the cost (in script-units) associated with the ZK tag.
+/// Prices are based on benchmarks and estimations of verification complexity.
+/// ///
+/// Values are priced in script units.
     #[allow(deprecated)]
     pub fn cost(&self) -> ScriptUnits {
         match self {

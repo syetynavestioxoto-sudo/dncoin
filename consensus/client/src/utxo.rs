@@ -43,13 +43,13 @@ export interface IUtxoEntry {
 
 #[wasm_bindgen]
 extern "C" {
-    /// WASM type representing an array of [`UtxoEntryReference`] objects (i.e. `UtxoEntryReference[]`)
+/// WASM type representing an array of [`UtxoEntryReference`] objects (i.e. `UtxoEntryReference[]`)
     #[wasm_bindgen(extends = Array, typescript_type = "UtxoEntryReference[]")]
     pub type UtxoEntryReferenceArrayT;
-    /// WASM type representing a UTXO entry interface (a UTXO-like object)
+/// WASM type representing a UTXO entry interface (a UTXO-like object)
     #[wasm_bindgen(typescript_type = "IUtxoEntry")]
     pub type IUtxoEntry;
-    /// WASM type representing an array of UTXO entries (i.e. `IUtxoEntry[]`)
+/// WASM type representing an array of UTXO entries (i.e. `IUtxoEntry[]`)
     #[wasm_bindgen(typescript_type = "IUtxoEntry[]")]
     pub type IUtxoEntryArray;
 }
@@ -58,7 +58,7 @@ extern "C" {
 pub type UtxoEntryId = TransactionOutpointInner;
 
 /// [`UtxoEntry`] struct represents a client-side UTXO entry.
-///
+/// 
 /// @category Wallet SDK
 #[derive(Clone, Debug, Serialize, Deserialize, CastFromJs)]
 #[serde(rename_all = "camelCase")]
@@ -146,7 +146,7 @@ impl From<&UtxoEntry> for cctx::UtxoEntry {
 }
 
 /// [`Arc`] reference to a [`UtxoEntry`] used by the wallet subsystems.
-///
+/// 
 /// @category Wallet SDK
 #[derive(Clone, Debug, Serialize, Deserialize, CastFromJs)]
 #[wasm_bindgen(inspectable)]
@@ -330,7 +330,7 @@ impl UtxoEntries {
 
 #[wasm_bindgen]
 impl UtxoEntries {
-    /// Create a new `UtxoEntries` struct with a set of entries.
+/// Create a new `UtxoEntries` struct with a set of entries.
     #[wasm_bindgen(constructor)]
     pub fn js_ctor(js_value: JsValue) -> Result<UtxoEntries> {
         js_value.try_into()
@@ -353,9 +353,9 @@ impl UtxoEntries {
         self.0 = Arc::new(items);
     }
 
-    /// Sort the contained entries by amount. Please note that
-    /// this function is not intended for use with large UTXO sets
-    /// as it duplicates the whole contained UTXO set while sorting.
+/// Sort the contained entries by amount. Please note that
+/// this function is not intended for use with large UTXO sets
+/// as it duplicates the whole contained UTXO set while sorting.
     pub fn sort(&mut self) {
         let mut items = (*self.0).clone();
         items.sort_by_key(|e| e.amount());

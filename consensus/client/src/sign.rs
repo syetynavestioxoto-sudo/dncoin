@@ -23,7 +23,7 @@ pub enum Signed<'a> {
 }
 
 impl<'a> Signed<'a> {
-    /// Returns the transaction regardless of whether it is fully or partially signed
+/// Returns the transaction regardless of whether it is fully or partially signed
     pub fn unwrap(self) -> &'a Transaction {
         match self {
             Signed::Fully(tx) => tx,

@@ -23,7 +23,7 @@ impl<T> BinaryHeapExtensions<T> for BinaryHeap<T> {
 }
 
 /// Maintains the top `K` elements seen so far (by `Ord`), using a bounded min-heap.
-///
+/// 
 /// Internally keeps a `BinaryHeap<Reverse<T>>` so `peek()` returns the current minimum
 /// among the kept items.
 #[derive(Default, Clone)]
@@ -36,7 +36,7 @@ impl<T: Ord, const K: usize> TopK<T, K> {
         Self { heap: BinaryHeap::new() }
     }
 
-    /// Pushes an item, keeping only the top `K` items seen so far.
+/// Pushes an item, keeping only the top `K` items seen so far.
     pub fn push(&mut self, item: T) {
         if self.heap.len() < K {
             self.heap.push(Reverse(item));
@@ -48,9 +48,9 @@ impl<T: Ord, const K: usize> TopK<T, K> {
         }
     }
 
-    /// Consumes `self` and returns an iterator yielding items in ascending order.
-    ///
-    /// This uses `BinaryHeapExtensions::into_sorted_iter`, which pops from the underlying heap.
+/// Consumes `self` and returns an iterator yielding items in ascending order.
+/// ///
+/// This uses `BinaryHeapExtensions::into_sorted_iter`, which pops from the underlying heap.
     pub fn into_sorted_iter_ascending(self) -> impl Iterator<Item = T> {
         self.heap.into_sorted_iter().map(|Reverse(x)| x)
     }

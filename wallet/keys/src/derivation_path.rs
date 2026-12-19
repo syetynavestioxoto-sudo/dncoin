@@ -5,9 +5,9 @@
 use crate::imports::*;
 use workflow_wasm::prelude::*;
 
-///
+/// 
 /// Key derivation path
-///
+/// 
 /// @category Wallet SDK
 #[derive(Clone, CastFromJs)]
 #[wasm_bindgen]
@@ -23,26 +23,26 @@ impl DerivationPath {
         Ok(Self { inner })
     }
 
-    /// Is this derivation path empty? (i.e. the root)
+/// Is this derivation path empty? (i.e. the root)
     #[wasm_bindgen(js_name = isEmpty)]
     pub fn is_empty(&self) -> bool {
         self.inner.is_empty()
     }
 
-    /// Get the count of [`ChildNumber`] values in this derivation path.
+/// Get the count of [`ChildNumber`] values in this derivation path.
     #[wasm_bindgen(js_name = length)]
     pub fn len(&self) -> usize {
         self.inner.len()
     }
 
-    /// Get the parent [`DerivationPath`] for the current one.
-    ///
-    /// Returns `Undefined` if this is already the root path.
+/// Get the parent [`DerivationPath`] for the current one.
+/// ///
+/// Returns `Undefined` if this is already the root path.
     pub fn parent(&self) -> Option<DerivationPath> {
         self.inner.parent().map(|inner| Self { inner })
     }
 
-    /// Push a [`ChildNumber`] onto an existing derivation path.
+/// Push a [`ChildNumber`] onto an existing derivation path.
     pub fn push(&mut self, child_number: u32, hardened: Option<bool>) -> Result<()> {
         let child = ChildNumber::new(child_number, hardened.unwrap_or(false))?;
         self.inner.push(child);

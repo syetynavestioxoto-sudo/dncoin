@@ -88,33 +88,33 @@ extern "C" {
     pub type ResolverArrayT;
 }
 
-///
-/// Resolver is a client for obtaining public Kaspa wRPC URL.
-///
-/// Resolver queries a list of public Kaspa Resolver URLs using HTTP to fetch
+/// 
+/// Resolver is a client for obtaining public DNCoin wRPC URL.
+/// 
+/// Resolver queries a list of public DNCoin Resolver URLs using HTTP to fetch
 /// wRPC endpoints for the given encoding, network identifier and other
 /// parameters. It then provides this information to the {@link RpcClient}.
-///
+/// 
 /// Each time {@link RpcClient} disconnects, it will query the resolver
 /// to fetch a new wRPC URL.
-///
+/// 
 /// ```javascript
 /// // using integrated public URLs
 /// let rpc = RpcClient({
 ///     resolver: new Resolver(),
 ///     networkId : "mainnet"
 /// });
-///
+/// 
 /// // specifying custom resolver URLs
 /// let rpc = RpcClient({
 ///     resolver: new Resolver({urls: ["<resolver-url>",...]}),
 ///     networkId : "mainnet"
 /// });
 /// ```
-///
+/// 
 /// @see {@link IResolverConfig}, {@link IResolverConnect}, {@link RpcClient}
 /// @category Node RPC
-///
+/// 
 #[derive(Debug, Clone, CastFromJs)]
 #[wasm_bindgen(inspectable)]
 pub struct Resolver {
@@ -129,11 +129,11 @@ impl Resolver {
 
 #[wasm_bindgen]
 impl Resolver {
-    /// Creates a new Resolver client with the given
-    /// configuration supplied as {@link IResolverConfig}
-    /// interface. If not supplied, the default configuration
-    /// containing a list of community-operated resolvers
-    /// will be used.
+/// Creates a new Resolver client with the given
+/// configuration supplied as {@link IResolverConfig}
+/// interface. If not supplied, the default configuration
+/// containing a list of community-operated resolvers
+/// will be used.
     #[wasm_bindgen(constructor)]
     pub fn ctor(args: Option<IResolverConfig>) -> Result<Resolver> {
         if let Some(args) = args {
@@ -146,29 +146,29 @@ impl Resolver {
 
 #[wasm_bindgen]
 impl Resolver {
-    /// List of public Kaspa Resolver URLs.
+/// List of public DNCoin Resolver URLs.
     #[wasm_bindgen(getter)]
     pub fn urls(&self) -> Option<ResolverArrayT> {
         self.resolver.urls().map(|urls| Array::from_iter(urls.iter().map(|v| JsValue::from(v.as_str()))).unchecked_into())
     }
 
-    /// Fetches a public Kaspa wRPC endpoint for the given encoding and network identifier.
-    /// @see {@link Encoding}, {@link NetworkId}, {@link Node}
+/// Fetches a public DNCoin wRPC endpoint for the given encoding and network identifier.
+/// @see {@link Encoding}, {@link NetworkId}, {@link Node}
     #[wasm_bindgen(js_name = getNode)]
     pub async fn get_node(&self, encoding: Encoding, network_id: NetworkIdT) -> Result<NodeDescriptor> {
         self.resolver.get_node(encoding, *network_id.try_into_cast()?).await
     }
 
-    /// Fetches a public Kaspa wRPC endpoint URL for the given encoding and network identifier.
-    /// @see {@link Encoding}, {@link NetworkId}
+/// Fetches a public DNCoin wRPC endpoint URL for the given encoding and network identifier.
+/// @see {@link Encoding}, {@link NetworkId}
     #[wasm_bindgen(js_name = getUrl)]
     pub async fn get_url(&self, encoding: Encoding, network_id: NetworkIdT) -> Result<String> {
         self.resolver.get_url(encoding, *network_id.try_into_cast()?).await
     }
 
-    /// Connect to a public Kaspa wRPC endpoint for the given encoding and network identifier
-    /// supplied via {@link IResolverConnect} interface.
-    /// @see {@link IResolverConnect}, {@link RpcClient}
+/// Connect to a public DNCoin wRPC endpoint for the given encoding and network identifier
+/// supplied via {@link IResolverConnect} interface.
+/// @see {@link IResolverConnect}, {@link RpcClient}
     pub async fn connect(&self, options: IResolverConnect) -> Result<RpcClient> {
         let ResolverConnect { encoding, network_id } = options.try_into()?;
         let config = RpcConfig { resolver: Some(self.clone()), url: None, encoding, network_id: Some(network_id) };

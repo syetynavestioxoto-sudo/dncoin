@@ -20,7 +20,7 @@ pub struct RpcRawHeader {
     pub hash_merkle_root: Hash,
     pub accepted_id_merkle_root: Hash,
     pub utxo_commitment: Hash,
-    /// Timestamp is in milliseconds
+/// Timestamp is in milliseconds
     pub timestamp: u64,
     pub bits: u32,
     pub nonce: u64,
@@ -33,14 +33,14 @@ pub struct RpcRawHeader {
 #[derive(Clone, Debug, Serialize, Deserialize, BorshSerialize, BorshDeserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RpcHeader {
-    /// Cached hash
+/// Cached hash
     pub hash: Hash,
     pub version: u16,
     pub parents_by_level: Vec<Vec<Hash>>,
     pub hash_merkle_root: Hash,
     pub accepted_id_merkle_root: Hash,
     pub utxo_commitment: Hash,
-    /// Timestamp is in milliseconds
+/// Timestamp is in milliseconds
     pub timestamp: u64,
     pub bits: u32,
     pub nonce: u64,

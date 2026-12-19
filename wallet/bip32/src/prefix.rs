@@ -9,74 +9,74 @@ use core::{
 use kaspa_consensus_core::network::{NetworkId, NetworkType};
 
 /// BIP32 extended key prefixes a.k.a. "versions" (e.g. `xpub`, `xprv`)
-///
+/// 
 /// The BIP32 spec describes these as "versions" and gives examples for
 /// `xprv`/`xpub` (mainnet) and `tprv`/`tpub` (testnet), however in practice
 /// there are many more used (e.g. `ypub`, `zpub`).
 #[derive(Copy, Clone, Eq, PartialEq, PartialOrd, Ord, BorshSerialize, BorshDeserialize)]
 #[non_exhaustive]
 pub struct Prefix {
-    /// ASCII characters representing the prefix.
+/// ASCII characters representing the prefix.
     chars: [u8; Self::LENGTH],
 
-    /// Prefix after Base58 decoding, interpreted as a big endian integer.
+/// Prefix after Base58 decoding, interpreted as a big endian integer.
     version: Version,
 }
 
 impl Prefix {
-    /// Length of a prefix in ASCII characters.
+/// Length of a prefix in ASCII characters.
     pub const LENGTH: usize = 4;
 
-    /// `kprv` prefix
+/// `kprv` prefix
     pub const KPRV: Self = Self::from_parts_unchecked("kprv", 0x038f2ef4);
 
-    /// `kpub` prefix
+/// `kpub` prefix
     pub const KPUB: Self = Self::from_parts_unchecked("kpub", 0x038f332e);
 
-    /// `ktrv` prefix
+/// `ktrv` prefix
     pub const KTRV: Self = Self::from_parts_unchecked("ktrv", 0x03909e07);
 
-    /// `ktub` prefix
+/// `ktub` prefix
     pub const KTUB: Self = Self::from_parts_unchecked("ktub", 0x0390a241);
 
-    /// `tprv` prefix
+/// `tprv` prefix
     pub const TPRV: Self = Self::from_parts_unchecked("tprv", 0x04358394);
 
-    /// `tpub` prefix
+/// `tpub` prefix
     pub const TPUB: Self = Self::from_parts_unchecked("tpub", 0x043587cf);
 
-    /// `xprv` prefix
+/// `xprv` prefix
     pub const XPRV: Self = Self::from_parts_unchecked("xprv", 0x0488ade4);
 
-    /// `xpub` prefix
+/// `xpub` prefix
     pub const XPUB: Self = Self::from_parts_unchecked("xpub", 0x0488b21e);
 
-    /// `yprv` prefix
+/// `yprv` prefix
     pub const YPRV: Self = Self::from_parts_unchecked("yprv", 0x049d7878);
 
-    /// `ypub` prefix
+/// `ypub` prefix
     pub const YPUB: Self = Self::from_parts_unchecked("ypub", 0x049d7cb2);
 
-    /// `zprv` prefix
+/// `zprv` prefix
     pub const ZPRV: Self = Self::from_parts_unchecked("zprv", 0x04b2430c);
 
-    /// `zpub` prefix
+/// `zpub` prefix
     pub const ZPUB: Self = Self::from_parts_unchecked("zpub", 0x04b24746);
 
-    /// Create a new prefix from the given 4-character string and version number.
-    /// The main intended use case for this function is [`Prefix`] constants
-    /// such as [`Prefix::XPRV`].
-    ///
-    /// # Warning
-    ///
-    /// Use this function with care: No consistency check is performed! It is
-    /// up to the caller to ensure that the version number matches the prefix.
-    ///
-    /// # Panics
-    ///
-    /// Panics if `s` is not 4 chars long, or any of the chars lie outside of
-    /// the supported range: lower case (`a..=z`) or upper case (`A..=Z`)
-    /// letters.
+/// Create a new prefix from the given 4-character string and version number.
+/// The main intended use case for this function is [`Prefix`] constants
+/// such as [`Prefix::XPRV`].
+/// ///
+/// # Warning
+/// ///
+/// Use this function with care: No consistency check is performed! It is
+/// up to the caller to ensure that the version number matches the prefix.
+/// ///
+/// # Panics
+/// ///
+/// Panics if `s` is not 4 chars long, or any of the chars lie outside of
+/// the supported range: lower case (`a..=z`) or upper case (`A..=Z`)
+/// letters.
     pub const fn from_parts_unchecked(s: &str, version: Version) -> Self {
         assert!(Self::validate_str(s).is_ok(), "invalid prefix");
         let bytes = s.as_bytes();
@@ -84,17 +84,17 @@ impl Prefix {
         Self { chars, version }
     }
 
-    /// Create a new prefix from the given encoded bytes.
-    ///
-    /// These bytes represent the big endian serialization of a [`Version`] integer.
+/// Create a new prefix from the given encoded bytes.
+/// ///
+/// These bytes represent the big endian serialization of a [`Version`] integer.
     pub fn from_bytes(bytes: [u8; Self::LENGTH]) -> Result<Self> {
         Self::from_version(Version::from_be_bytes(bytes))
     }
 
-    /// Parse a [`Prefix`] from a 32-bit integer "version", e.g.:
-    ///
-    /// - 0x0488B21E => `xpub`
-    /// - 0x0488ADE4 => `xprv`
+/// Parse a [`Prefix`] from a 32-bit integer "version", e.g.:
+/// ///
+/// - 0x0488B21E => `xpub`
+/// - 0x0488ADE4 => `xprv`
     fn from_version(version: Version) -> Result<Self> {
         let mut bytes = [0u8; ExtendedKey::BYTE_SIZE];
         bytes[..4].copy_from_slice(&version.to_be_bytes());
@@ -107,32 +107,32 @@ impl Prefix {
         Ok(Self::from_parts_unchecked(s, version))
     }
 
-    /// Get the prefix as a string.
+/// Get the prefix as a string.
     pub fn as_str(&self) -> &str {
         str::from_utf8(&self.chars).expect("prefix encoding error")
     }
 
-    /// Is this a public key?
+/// Is this a public key?
     pub fn is_public(self) -> bool {
         &self.chars[1..] == b"pub" || &self.chars[1..] == b"tub"
     }
 
-    /// Is this a private key?
+/// Is this a private key?
     pub fn is_private(self) -> bool {
         &self.chars[1..] == b"prv" || &self.chars[1..] == b"trv"
     }
 
-    /// Get the [`Version`] number.
+/// Get the [`Version`] number.
     pub fn version(self) -> Version {
         self.version
     }
 
-    /// Serialize the [`Version`] number as big-endian bytes.
+/// Serialize the [`Version`] number as big-endian bytes.
     pub fn to_bytes(self) -> [u8; Self::LENGTH] {
         self.version.to_be_bytes()
     }
 
-    /// Validate that the given prefix string is well-formed.
+/// Validate that the given prefix string is well-formed.
     // TODO(tarcieri): validate the string ends with `prv` or `pub`?
     pub(crate) const fn validate_str(s: &str) -> crate::error::ResultConst<&str> {
         if s.len() != Self::LENGTH {

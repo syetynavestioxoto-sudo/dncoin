@@ -45,8 +45,8 @@ impl Manager {
         Self { connections: Default::default(), max_connections }
     }
 
-    /// Starts a loop for receiving central manager events from all connections. This mechanism is used for
-    /// managing a collection of active connections.
+/// Starts a loop for receiving central manager events from all connections. This mechanism is used for
+/// managing a collection of active connections.
     pub(crate) fn start_event_loop(self, mut manager_receiver: MpscReceiver<ManagerEvent>) {
         debug!("GRPC, Manager event loop starting");
         tokio::spawn(async move {
@@ -107,7 +107,7 @@ impl Manager {
         }
     }
 
-    /// Terminate all connections
+/// Terminate all connections
     pub async fn terminate_all_connections(&self) {
         let mut closed_connections = HashSet::with_capacity(self.connections.read().len());
         loop {
@@ -129,13 +129,13 @@ impl Manager {
         }
     }
 
-    /// Returns a list of all currently active connections (for unit tests only)
+/// Returns a list of all currently active connections (for unit tests only)
     #[cfg(test)]
     pub(crate) fn active_connections(&self) -> Vec<std::net::SocketAddr> {
         self.connections.read().values().map(|r| r.net_address()).collect()
     }
 
-    /// Returns whether there are currently active connections (for unit tests only)
+/// Returns whether there are currently active connections (for unit tests only)
     #[cfg(test)]
     pub(crate) fn has_connections(&self) -> bool {
         !self.connections.read().is_empty()

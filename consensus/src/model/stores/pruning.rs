@@ -30,15 +30,15 @@ impl PruningPointInfo {
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct PruningProofDescriptor {
-    /// The pruning point associated with this proof descriptor
+/// The pruning point associated with this proof descriptor
     pub(crate) pruning_point: Hash,
-    /// Indicates whether this descriptor was received from an external source (IBD) or was built locally
+/// Indicates whether this descriptor was received from an external source (IBD) or was built locally
     pub(crate) external: bool,
-    /// The per-level tips
+/// The per-level tips
     pub(crate) tips: Vec<Hash>,
-    /// The per-level roots
+/// The per-level roots
     pub(crate) roots: Vec<Hash>,
-    /// The per-level header counts (used to sanity check loading logic)
+/// The per-level header counts (used to sanity check loading logic)
     pub(crate) counts: Vec<u64>,
 }
 
@@ -63,14 +63,14 @@ pub trait PruningStoreReader {
     fn pruning_point(&self) -> StoreResult<Hash>;
     fn pruning_point_index(&self) -> StoreResult<u64>;
 
-    /// Returns the pruning point and its index
+/// Returns the pruning point and its index
     fn pruning_point_and_index(&self) -> StoreResult<(Hash, u64)>;
 
-    /// Represent the point after which data is fully held (i.e., history is consecutive from this point and up to virtual).
-    /// This is usually a pruning point that is at or below the retention period requirement (and for archival
-    /// nodes it will remain the initial syncing point or the last pruning point before turning to an archive).
-    /// At every pruning point movement, this is adjusted to the next pruning point sample that satisfies the required
-    /// retention period.
+/// Represent the point after which data is fully held (i.e., history is consecutive from this point and up to virtual).
+/// This is usually a pruning point that is at or below the retention period requirement (and for archival
+/// nodes it will remain the initial syncing point or the last pruning point before turning to an archive).
+/// At every pruning point movement, this is adjusted to the next pruning point sample that satisfies the required
+/// retention period.
     fn retention_period_root(&self) -> StoreResult<Hash>;
 
     // During pruning, this is a reference to the retention root before the pruning point move.
@@ -78,12 +78,12 @@ pub trait PruningStoreReader {
     // This checkpoint is used to determine if pruning has successfully completed.
     fn retention_checkpoint(&self) -> StoreResult<Hash>;
 
-    /// Returns a compact descriptor of the pruning proof.
-    ///
-    /// The descriptor contains succinct, per-level metadata sufficient to guide
-    /// reconstruction of the full proof from other consensus stores.
-    ///
-    /// The returned descriptor may lag behind the current pruning point.
+/// Returns a compact descriptor of the pruning proof.
+/// ///
+/// The descriptor contains succinct, per-level metadata sufficient to guide
+/// reconstruction of the full proof from other consensus stores.
+/// ///
+/// The returned descriptor may lag behind the current pruning point.
     fn pruning_proof_descriptor(&self) -> StoreResult<Arc<PruningProofDescriptor>>;
 }
 

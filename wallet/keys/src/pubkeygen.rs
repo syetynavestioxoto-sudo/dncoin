@@ -9,15 +9,15 @@ use kaspa_addresses::AddressArrayT;
 use kaspa_consensus_core::network::NetworkType;
 // use crate::xprv::XPrv;
 
-///
+/// 
 /// Helper class to generate public keys from an extended public key (XPub)
 /// that has been derived up to the co-signer index.
-///
-/// Please note that in Kaspa master public keys use `kpub` prefix.
-///
+/// 
+/// Please note that in DNCoin master public keys use `kpub` prefix.
+/// 
 /// @see {@link PrivateKeyGenerator}, {@link XPub}, {@link XPrv}, {@link Mnemonic}
 /// @category Wallet SDK
-///
+/// 
 #[wasm_bindgen]
 pub struct PublicKeyGenerator {
     hd_wallet: WalletDerivationManager,
@@ -48,7 +48,7 @@ impl PublicKeyGenerator {
 
     // ---
 
-    /// Generate Receive Public Key derivations for a given range.
+/// Generate Receive Public Key derivations for a given range.
     #[wasm_bindgen(js_name=receivePubkeys)]
     pub fn receive_pubkeys(&self, mut start: u32, mut end: u32) -> Result<PublicKeyArrayT> {
         if start > end {
@@ -58,13 +58,13 @@ impl PublicKeyGenerator {
         Ok(Array::from_iter(pubkeys.into_iter().map(|pk| JsValue::from(PublicKey::from(pk)))).unchecked_into())
     }
 
-    /// Generate a single Receive Public Key derivation at a given index.
+/// Generate a single Receive Public Key derivation at a given index.
     #[wasm_bindgen(js_name=receivePubkey)]
     pub fn receive_pubkey(&self, index: u32) -> Result<PublicKey> {
         Ok(self.hd_wallet.receive_pubkey_manager().derive_pubkey(index)?.into())
     }
 
-    /// Generate a range of Receive Public Key derivations and return them as strings.
+/// Generate a range of Receive Public Key derivations and return them as strings.
     #[wasm_bindgen(js_name=receivePubkeysAsStrings)]
     pub fn receive_pubkeys_as_strings(&self, mut start: u32, mut end: u32) -> Result<StringArray> {
         if start > end {
@@ -74,13 +74,13 @@ impl PublicKeyGenerator {
         Ok(Array::from_iter(pubkeys.into_iter().map(|pk| JsValue::from(PublicKey::from(pk).to_string()))).unchecked_into())
     }
 
-    /// Generate a single Receive Public Key derivation at a given index and return it as a string.
+/// Generate a single Receive Public Key derivation at a given index and return it as a string.
     #[wasm_bindgen(js_name=receivePubkeyAsString)]
     pub fn receive_pubkey_as_string(&self, index: u32) -> Result<String> {
         Ok(self.hd_wallet.receive_pubkey_manager().derive_pubkey(index)?.to_string())
     }
 
-    /// Generate Receive Address derivations for a given range.
+/// Generate Receive Address derivations for a given range.
     #[wasm_bindgen(js_name=receiveAddresses)]
     #[allow(non_snake_case)]
     pub fn receive_addresses(&self, networkType: &NetworkTypeT, mut start: u32, mut end: u32) -> Result<AddressArrayT> {
@@ -94,14 +94,14 @@ impl PublicKeyGenerator {
         Ok(Array::from_iter(addresses.into_iter().map(JsValue::from)).unchecked_into())
     }
 
-    /// Generate a single Receive Address derivation at a given index.
+/// Generate a single Receive Address derivation at a given index.
     #[wasm_bindgen(js_name=receiveAddress)]
     #[allow(non_snake_case)]
     pub fn receive_address(&self, networkType: &NetworkTypeT, index: u32) -> Result<Address> {
         PublicKey::from(self.hd_wallet.receive_pubkey_manager().derive_pubkey(index)?).to_address(networkType.try_into()?)
     }
 
-    /// Generate a range of Receive Address derivations and return them as strings.
+/// Generate a range of Receive Address derivations and return them as strings.
     #[wasm_bindgen(js_name=receiveAddressAsStrings)]
     #[allow(non_snake_case)]
     pub fn receive_addresses_as_strings(&self, networkType: &NetworkTypeT, mut start: u32, mut end: u32) -> Result<StringArray> {
@@ -115,7 +115,7 @@ impl PublicKeyGenerator {
         Ok(Array::from_iter(addresses.into_iter().map(String::from).map(JsValue::from)).unchecked_into())
     }
 
-    /// Generate a single Receive Address derivation at a given index and return it as a string.
+/// Generate a single Receive Address derivation at a given index and return it as a string.
     #[wasm_bindgen(js_name=receiveAddressAsString)]
     #[allow(non_snake_case)]
     pub fn receive_address_as_string(&self, networkType: &NetworkTypeT, index: u32) -> Result<String> {
@@ -126,7 +126,7 @@ impl PublicKeyGenerator {
 
     // ---
 
-    /// Generate Change Public Key derivations for a given range.
+/// Generate Change Public Key derivations for a given range.
     #[wasm_bindgen(js_name=changePubkeys)]
     pub fn change_pubkeys(&self, mut start: u32, mut end: u32) -> Result<PublicKeyArrayT> {
         if start > end {
@@ -136,13 +136,13 @@ impl PublicKeyGenerator {
         Ok(Array::from_iter(pubkeys.into_iter().map(|pk| JsValue::from(PublicKey::from(pk)))).unchecked_into())
     }
 
-    /// Generate a single Change Public Key derivation at a given index.
+/// Generate a single Change Public Key derivation at a given index.
     #[wasm_bindgen(js_name=changePubkey)]
     pub fn change_pubkey(&self, index: u32) -> Result<PublicKey> {
         Ok(self.hd_wallet.change_pubkey_manager().derive_pubkey(index)?.into())
     }
 
-    /// Generate a range of Change Public Key derivations and return them as strings.
+/// Generate a range of Change Public Key derivations and return them as strings.
     #[wasm_bindgen(js_name=changePubkeysAsStrings)]
     pub fn change_pubkeys_as_strings(&self, mut start: u32, mut end: u32) -> Result<StringArray> {
         if start > end {
@@ -152,13 +152,13 @@ impl PublicKeyGenerator {
         Ok(Array::from_iter(pubkeys.into_iter().map(|pk| JsValue::from(PublicKey::from(pk).to_string()))).unchecked_into())
     }
 
-    /// Generate a single Change Public Key derivation at a given index and return it as a string.
+/// Generate a single Change Public Key derivation at a given index and return it as a string.
     #[wasm_bindgen(js_name=changePubkeyAsString)]
     pub fn change_pubkey_as_string(&self, index: u32) -> Result<String> {
         Ok(self.hd_wallet.change_pubkey_manager().derive_pubkey(index)?.to_string())
     }
 
-    /// Generate Change Address derivations for a given range.
+/// Generate Change Address derivations for a given range.
     #[wasm_bindgen(js_name=changeAddresses)]
     #[allow(non_snake_case)]
     pub fn change_addresses(&self, networkType: &NetworkTypeT, mut start: u32, mut end: u32) -> Result<AddressArrayT> {
@@ -172,14 +172,14 @@ impl PublicKeyGenerator {
         Ok(Array::from_iter(addresses.into_iter().map(JsValue::from)).unchecked_into())
     }
 
-    /// Generate a single Change Address derivation at a given index.
+/// Generate a single Change Address derivation at a given index.
     #[wasm_bindgen(js_name=changeAddress)]
     #[allow(non_snake_case)]
     pub fn change_address(&self, networkType: &NetworkTypeT, index: u32) -> Result<Address> {
         PublicKey::from(self.hd_wallet.change_pubkey_manager().derive_pubkey(index)?).to_address(networkType.try_into()?)
     }
 
-    /// Generate a range of Change Address derivations and return them as strings.
+/// Generate a range of Change Address derivations and return them as strings.
     #[wasm_bindgen(js_name=changeAddressAsStrings)]
     #[allow(non_snake_case)]
     pub fn change_addresses_as_strings(&self, networkType: &NetworkTypeT, mut start: u32, mut end: u32) -> Result<StringArray> {
@@ -193,7 +193,7 @@ impl PublicKeyGenerator {
         Ok(Array::from_iter(addresses.into_iter().map(String::from).map(JsValue::from)).unchecked_into())
     }
 
-    /// Generate a single Change Address derivation at a given index and return it as a string.
+/// Generate a single Change Address derivation at a given index and return it as a string.
     #[wasm_bindgen(js_name=changeAddressAsString)]
     #[allow(non_snake_case)]
     pub fn change_address_as_string(&self, networkType: &NetworkTypeT, index: u32) -> Result<String> {

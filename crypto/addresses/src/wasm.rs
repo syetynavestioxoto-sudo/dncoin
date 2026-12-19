@@ -29,7 +29,7 @@ impl Address {
         Self::try_from(address).is_ok()
     }
 
-    /// Convert an address to a string.
+/// Convert an address to a string.
     #[wasm_bindgen(js_name = toString)]
     pub fn address_to_string(&self) -> String {
         self.into()
@@ -79,24 +79,24 @@ impl TryCastFromJs for Address {
 
 #[wasm_bindgen]
 extern "C" {
-    /// WASM (TypeScript) type representing an Address-like object: `Address | string`.
-    ///
-    /// @category Address
+/// WASM (TypeScript) type representing an Address-like object: `Address | string`.
+/// ///
+/// @category Address
     #[wasm_bindgen(extends = js_sys::Array, typescript_type = "Address | string")]
     pub type AddressT;
-    /// WASM (TypeScript) type representing an array of Address-like objects: `(Address | string)[]`.
-    ///
-    /// @category Address
+/// WASM (TypeScript) type representing an array of Address-like objects: `(Address | string)[]`.
+/// ///
+/// @category Address
     #[wasm_bindgen(extends = js_sys::Array, typescript_type = "(Address | string)[]")]
     pub type AddressOrStringArrayT;
-    /// WASM (TypeScript) type representing an array of [`Address`] objects: `Address[]`.
-    ///
-    /// @category Address
+/// WASM (TypeScript) type representing an array of [`Address`] objects: `Address[]`.
+/// ///
+/// @category Address
     #[wasm_bindgen(extends = js_sys::Array, typescript_type = "Address[]")]
     pub type AddressArrayT;
-    /// WASM (TypeScript) type representing an [`Address`] or an undefined value: `Address | undefined`.
-    ///
-    /// @category Address
+/// WASM (TypeScript) type representing an [`Address`] or an undefined value: `Address | undefined`.
+/// ///
+/// @category Address
     #[wasm_bindgen(typescript_type = "Address | undefined")]
     pub type AddressOrUndefinedT;
 }
@@ -125,7 +125,7 @@ mod tests {
 
     #[wasm_bindgen_test]
     fn test_wasm_serde_constructor() {
-        let str = "kaspa:qpauqsvk7yf9unexwmxsnmg547mhyga37csh0kj53q6xxgl24ydxjsgzthw5j";
+        let str = "dnc:qpauqsvk7yf9unexwmxsnmg547mhyga37csh0kj53q6xxgl24ydxjsgzthw5j";
         let a = Address::constructor(str);
         let value = to_value(&a).unwrap();
 
@@ -136,7 +136,7 @@ mod tests {
 
     #[wasm_bindgen_test]
     fn test_wasm_js_serde_object() {
-        let expected = Address::constructor("kaspa:qpauqsvk7yf9unexwmxsnmg547mhyga37csh0kj53q6xxgl24ydxjsgzthw5j");
+        let expected = Address::constructor("dnc:qpauqsvk7yf9unexwmxsnmg547mhyga37csh0kj53q6xxgl24ydxjsgzthw5j");
 
         let obj = Object::new();
         obj.set("version", &JsValue::from_str("PubKey")).unwrap();
@@ -152,7 +152,7 @@ mod tests {
 
     #[wasm_bindgen_test]
     fn test_wasm_serde_object() {
-        let expected = Address::constructor("kaspa:qpauqsvk7yf9unexwmxsnmg547mhyga37csh0kj53q6xxgl24ydxjsgzthw5j");
+        let expected = Address::constructor("dnc:qpauqsvk7yf9unexwmxsnmg547mhyga37csh0kj53q6xxgl24ydxjsgzthw5j");
         let wasm_js_value: JsValue = to_value(&expected).unwrap();
 
         let actual = from_value(wasm_js_value).unwrap();

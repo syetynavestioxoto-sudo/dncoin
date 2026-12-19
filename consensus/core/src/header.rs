@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 /// An efficient run-length encoding for the parent-by-level vector in the block header.
 /// The i-th run `(cum_count, parents)` indicates that for all levels in the range `prev_cum_count..cum_count`,
 /// the parents are `parents`.
-///
+/// 
 /// Example: `[(3, [A]), (5, [B])]` means levels 0-2 have parents `[A]`,
 /// and levels 3-4 have parents `[B]`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, BorshSerialize, BorshDeserialize)]
@@ -48,8 +48,8 @@ impl CompressedParents {
         self.0.iter().map(|(cum, v)| (*cum as usize, v.as_slice())).expand_rle()
     }
 
-    /// Adds a new level of parents. This extends the last run if parents_at_level
-    /// is identical to the last level, otherwise it starts a new run
+/// Adds a new level of parents. This extends the last run if parents_at_level
+/// is identical to the last level, otherwise it starts a new run
     pub fn push(&mut self, parents_at_level: Vec<Hash>) {
         match self.0.last_mut() {
             Some((count, last_parents)) if *last_parents == parents_at_level => {
@@ -65,9 +65,9 @@ impl CompressedParents {
         }
     }
 
-    /// Sets the direct parents (level 0) to the given value, preserving all other levels.
-    ///
-    /// NOTE: inefficient implementation, should be used for testing purposes only.
+/// Sets the direct parents (level 0) to the given value, preserving all other levels.
+/// ///
+/// NOTE: inefficient implementation, should be used for testing purposes only.
     pub fn set_direct_parents(&mut self, direct_parents: Vec<Hash>) {
         if self.0.is_empty() {
             self.0.push((1, direct_parents));
@@ -78,7 +78,7 @@ impl CompressedParents {
         *self = parents.try_into().unwrap();
     }
 
-    /// Returns the internal cumulative-sum run-length encoded representation.
+/// Returns the internal cumulative-sum run-length encoded representation.
     pub fn raw(&self) -> &[(u8, Vec<Hash>)] {
         &self.0
     }
@@ -156,14 +156,14 @@ impl From<&CompressedParents> for Vec<Vec<Hash>> {
 #[derive(Clone, Debug, Serialize, Deserialize, BorshSerialize, BorshDeserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Header {
-    /// Cached hash
+/// Cached hash
     pub hash: Hash,
     pub version: u16,
     pub parents_by_level: CompressedParents,
     pub hash_merkle_root: Hash,
     pub accepted_id_merkle_root: Hash,
     pub utxo_commitment: Hash,
-    /// Timestamp is in milliseconds
+/// Timestamp is in milliseconds
     pub timestamp: u64,
     pub bits: u32,
     pub nonce: u64,
@@ -208,7 +208,7 @@ impl Header {
         header
     }
 
-    /// Finalizes the header and recomputes the header hash
+/// Finalizes the header and recomputes the header hash
     pub fn finalize(&mut self) {
         self.hash = hashing::header::hash(self);
     }
@@ -220,15 +220,15 @@ impl Header {
         }
     }
 
-    /// Returns the selected parent of this header, relying on the post-Toccata
-    /// rule that the first direct parent of a virtual selected chain block is
-    /// its selected parent. Callers must verify the header is a post-Toccata
-    /// chain block before using this.
+/// Returns the selected parent of this header, relying on the post-Toccata
+/// rule that the first direct parent of a virtual selected chain block is
+/// its selected parent. Callers must verify the header is a post-Toccata
+/// chain block before using this.
     pub fn post_toccata_chainblock_selected_parent(&self) -> Hash {
         self.direct_parents()[0]
     }
 
-    /// WARNING: To be used for test purposes only
+/// WARNING: To be used for test purposes only
     pub fn from_precomputed_hash(hash: Hash, parents: Vec<Hash>) -> Header {
         Header {
             version: crate::constants::BLOCK_VERSION,

@@ -268,7 +268,7 @@ impl ConnectionManager {
         join_all(futures).await;
     }
 
-    /// Queries DNS seeders in random order, one after the other, until obtaining `min_addresses_to_fetch` addresses
+/// Queries DNS seeders in random order, one after the other, until obtaining `min_addresses_to_fetch` addresses
     async fn dns_seed_with_address_target(self: &Arc<Self>, min_addresses_to_fetch: usize) {
         let cmgr = self.clone();
         tokio::task::spawn_blocking(move || cmgr.dns_seed_with_address_target_blocking(min_addresses_to_fetch)).await.unwrap();
@@ -289,7 +289,7 @@ impl ConnectionManager {
         }
     }
 
-    /// Queries `num_seeders_to_query` random DNS seeders in parallel
+/// Queries `num_seeders_to_query` random DNS seeders in parallel
     async fn dns_seed_many(self: &Arc<Self>, num_seeders_to_query: usize) -> usize {
         info!("Querying {} DNS seeders", num_seeders_to_query);
         let shuffled_dns_seeders = self.dns_seeders.choose_multiple(&mut thread_rng(), num_seeders_to_query);
@@ -300,10 +300,10 @@ impl ConnectionManager {
         try_join_all(jobs).await.unwrap().into_iter().sum()
     }
 
-    /// Query a single DNS seeder and add the obtained addresses to the address manager.
-    ///
-    /// DNS lookup is a blocking i/o operation so this function is assumed to be called
-    /// from a blocking execution context.
+/// Query a single DNS seeder and add the obtained addresses to the address manager.
+/// ///
+/// DNS lookup is a blocking i/o operation so this function is assumed to be called
+/// from a blocking execution context.
     fn dns_seed_single(self: &Arc<Self>, seeder: &str) -> usize {
         info!("Querying DNS seeder {}", seeder);
         // Since the DNS lookup protocol doesn't come with a port, we must assume that the default port is used.
@@ -325,9 +325,9 @@ impl ConnectionManager {
         addrs_len
     }
 
-    /// Bans the given IP and disconnects from all the peers with that IP.
-    ///
-    /// _GO-KASPAD: BanByIP_
+/// Bans the given IP and disconnects from all the peers with that IP.
+/// ///
+/// _GO-KASPAD: BanByIP_
     pub async fn ban(&self, ip: IpAddr) {
         if self.ip_has_permanent_connection(ip).await {
             return;
@@ -340,17 +340,17 @@ impl ConnectionManager {
         self.address_manager.lock().ban(ip.into());
     }
 
-    /// Returns whether the given address is banned.
+/// Returns whether the given address is banned.
     pub async fn is_banned(&self, address: &SocketAddr) -> bool {
         !self.is_permanent(address).await && self.address_manager.lock().is_banned(address.ip().into())
     }
 
-    /// Returns whether the given address is a permanent request.
+/// Returns whether the given address is a permanent request.
     pub async fn is_permanent(&self, address: &SocketAddr) -> bool {
         self.connection_requests.lock().await.contains_key(address)
     }
 
-    /// Returns whether the given IP has some permanent request.
+/// Returns whether the given IP has some permanent request.
     pub async fn ip_has_permanent_connection(&self, ip: IpAddr) -> bool {
         self.connection_requests.lock().await.iter().any(|(address, request)| request.is_permanent && address.ip() == ip)
     }

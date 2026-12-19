@@ -68,10 +68,10 @@ impl SubnetworkId {
         SubnetworkId(bytes)
     }
 
-    /// Construct a user-lane subnetwork ID with shape `[namespace, 0×16]`.
-    /// The 4-byte namespace must have at least one non-zero byte — an all-zero
-    /// namespace yields the native reserved ID. Validation enforces the shape
-    /// at the consensus layer (see `check_transaction_subnetwork`).
+/// Construct a user-lane subnetwork ID with shape `[namespace, 0×16]`.
+/// The 4-byte namespace must have at least one non-zero byte — an all-zero
+/// namespace yields the native reserved ID. Validation enforces the shape
+/// at the consensus layer (see `check_transaction_subnetwork`).
     pub const fn from_namespace(namespace: [u8; SUBNETWORK_NAMESPACE_LEN]) -> SubnetworkId {
         let mut bytes = [0u8; SUBNETWORK_ID_SIZE];
         let mut i = 0;
@@ -94,21 +94,21 @@ impl SubnetworkId {
         &self.0
     }
 
-    /// Returns true if the subnetwork is a built-in subnetwork, which
-    /// means all nodes, including partial nodes, must validate it, and its transactions
-    /// always use 0 gas.
+/// Returns true if the subnetwork is a built-in subnetwork, which
+/// means all nodes, including partial nodes, must validate it, and its transactions
+/// always use 0 gas.
     #[inline]
     pub fn is_builtin(&self) -> bool {
         *self == SUBNETWORK_ID_COINBASE || *self == SUBNETWORK_ID_REGISTRY
     }
 
-    /// Returns true if the subnetwork is the native subnetwork
+/// Returns true if the subnetwork is the native subnetwork
     #[inline]
     pub fn is_native(&self) -> bool {
         *self == SUBNETWORK_ID_NATIVE
     }
 
-    /// Returns true if the subnetwork is the native or a built-in subnetwork
+/// Returns true if the subnetwork is the native or a built-in subnetwork
     #[inline]
     pub fn is_builtin_or_native(&self) -> bool {
         self.is_native() || self.is_builtin()

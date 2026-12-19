@@ -20,13 +20,13 @@ pub enum Error {
 #[borsh(use_discriminant = true)]
 #[repr(u8)]
 pub enum ScriptClass {
-    /// None of the recognized forms
+/// None of the recognized forms
     NonStandard = 0,
-    /// Pay to pubkey
+/// Pay to pubkey
     PubKey,
-    /// Pay to pubkey ECDSA
+/// Pay to pubkey ECDSA
     PubKeyECDSA,
-    /// Pay to script hash
+/// Pay to script hash
     ScriptHash,
 }
 
@@ -63,7 +63,7 @@ impl ScriptClass {
     }
 
     // Returns returns true if the script passed is an ECDSA pay-to-pubkey
-    /// transaction, false otherwise.
+/// transaction, false otherwise.
     #[inline(always)]
     pub fn is_pay_to_pubkey_ecdsa(script_public_key: &[u8]) -> bool {
         (script_public_key.len() == 35) && // 2 opcodes number + 33 data
@@ -71,8 +71,8 @@ impl ScriptClass {
         (script_public_key[34] == opcodes::codes::OpCheckSigECDSA)
     }
 
-    /// Returns true if the script is in the standard
-    /// pay-to-script-hash (P2SH) format, false otherwise.
+/// Returns true if the script is in the standard
+/// pay-to-script-hash (P2SH) format, false otherwise.
     #[inline(always)]
     pub fn is_pay_to_script_hash(script_public_key: &[u8]) -> bool {
         (script_public_key.len() == 35) && // 3 opcodes number + 32 data

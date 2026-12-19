@@ -2,19 +2,19 @@
 
 use crate::imports::*;
 
-///
+/// 
 /// Data structure representing a Node connection endpoint
 /// as provided by the {@link Resolver}.
-///
+/// 
 /// @category Node RPC
-///
+/// 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[wasm_bindgen(inspectable)]
 pub struct NodeDescriptor {
-    /// The unique identifier of the node.
+/// The unique identifier of the node.
     #[wasm_bindgen(getter_with_clone)]
     pub uid: String,
-    /// The URL of the node WebSocket (wRPC URL).
+/// The URL of the node WebSocket (wRPC URL).
     #[wasm_bindgen(getter_with_clone)]
     pub url: String,
 }

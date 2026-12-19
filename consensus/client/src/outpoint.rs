@@ -24,8 +24,8 @@ export interface ITransactionOutpoint {
 
 #[wasm_bindgen]
 extern "C" {
-    /// WASM (TypeScript) type representing `ITransactionOutpoint | TransactionOutpoint`
-    /// @category Consensus
+/// WASM (TypeScript) type representing `ITransactionOutpoint | TransactionOutpoint`
+/// @category Consensus
     #[wasm_bindgen(typescript_type = "ITransactionOutpoint | TransactionOutpoint")]
     pub type TransactionOutpointT;
 }
@@ -84,7 +84,7 @@ impl TryFrom<&JsValue> for TransactionOutpointInner {
     }
 }
 
-/// Represents a Kaspa transaction outpoint.
+/// Represents a DNCoin transaction outpoint.
 /// NOTE: This struct is immutable - to create a custom outpoint
 /// use the `TransactionOutpoint::new` constructor. (in JavaScript
 /// use `new TransactionOutpoint(transactionId, index)`).

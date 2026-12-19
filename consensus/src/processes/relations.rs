@@ -24,7 +24,7 @@ pub fn init<S: RelationsStore + ChildrenStore + ?Sized>(relations: &mut S) {
 /// kept topologically continuous. If any child of this `hash` will remain with no parent, we make
 /// sure to connect it to `origin`. Note that apart from the special case of `origin`, these relations
 /// are always a subset of the original header relations for this level.
-///
+/// 
 /// NOTE: this algorithm does not support a batch writer bcs it might write to the same entry multiple times
 /// (and writes will not accumulate if the entry gets out of the cache in between the calls)
 pub fn delete_level_relations<W, S>(mut writer: W, relations: &mut S, hash: Hash) -> Result<(), StoreError>
@@ -47,7 +47,7 @@ where
 /// relations. In this case we preserve all topological info by connecting parents of `hash` as parents
 /// of its children if necessary. This means that these relations do not correlate with header data and
 /// can contain links which didn't appear in the original DAG (but yet follow from it).
-///
+/// 
 /// NOTE: this algorithm does not support a batch writer bcs it might write to the same entry multiple times
 /// (and writes will not accumulate if the entry gets out of the cache in between the calls)
 pub fn delete_reachability_relations<W, S, U>(mut writer: W, relations: &mut S, reachability: &U, hash: Hash) -> BlockHashSet
@@ -78,7 +78,7 @@ where
 }
 
 pub trait RelationsStoreExtensions: RelationsStore + ChildrenStore {
-    /// Inserts `parents` into a new store entry for `hash`, and for each `parent ∈ parents` adds `hash` to `parent.children`
+/// Inserts `parents` into a new store entry for `hash`, and for each `parent ∈ parents` adds `hash` to `parent.children`
     fn insert(&mut self, hash: Hash, parents: BlockHashes) -> Result<(), StoreError> {
         self.insert_with_writer(self.default_writer(), hash, parents)
     }

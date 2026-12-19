@@ -62,7 +62,7 @@ where
         self.connection.clone()
     }
 
-    /// Apply a mutation to the subscriptions
+/// Apply a mutation to the subscriptions
     pub fn mutate(
         &mut self,
         mutation: Mutation,

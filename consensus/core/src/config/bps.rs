@@ -6,7 +6,7 @@ use crate::config::constants::consensus::*;
 /// `x` is expected to be 2Dλ where D is the maximal network delay and λ is the block mining rate.
 /// `delta` is an upper bound for the probability of anticones larger than k.
 /// Returns the minimal k such that the above conditions hold.
-///
+/// 
 /// Relies on floating-point transcendental math from the standard library.
 #[cfg(feature = "std")]
 pub fn calculate_ghostdag_k(x: f64, delta: f64) -> u64 {
@@ -35,8 +35,8 @@ impl<const BPS: u64> Bps<BPS> {
         BPS
     }
 
-    /// Returns the GHOSTDAG K value which was pre-computed for this BPS
-    /// (see [`calculate_ghostdag_k`] and `gen_ghostdag_table` for the full calculation)
+/// Returns the GHOSTDAG K value which was pre-computed for this BPS
+/// (see [`calculate_ghostdag_k`] and `gen_ghostdag_table` for the full calculation)
     #[rustfmt::skip]
     pub const fn ghostdag_k() -> KType {
         match BPS {
@@ -48,7 +48,7 @@ impl<const BPS: u64> Bps<BPS> {
         }
     }
 
-    /// Returns the target time per block in milliseconds
+/// Returns the target time per block in milliseconds
     pub const fn target_time_per_block() -> u64 {
         if 1000 % BPS != 0 {
             panic!("target_time_per_block is in milliseconds hence BPS must divide 1000 with no remainder")
@@ -56,7 +56,7 @@ impl<const BPS: u64> Bps<BPS> {
         1000 / BPS
     }
 
-    /// Returns the max number of direct parents a block can have
+/// Returns the max number of direct parents a block can have
     pub const fn max_block_parents() -> u8 {
         let val = (Self::ghostdag_k() / 2) as u8;
         if val < 10 {
@@ -109,12 +109,12 @@ impl<const BPS: u64> Bps<BPS> {
         if lower_bound > BPS * PRUNING_DURATION { lower_bound } else { BPS * PRUNING_DURATION }
     }
 
-    /// Sample rate for sampling blocks to the median time window (in block units, hence dependent on BPS)
+/// Sample rate for sampling blocks to the median time window (in block units, hence dependent on BPS)
     pub const fn past_median_time_sample_rate() -> u64 {
         BPS * PAST_MEDIAN_TIME_SAMPLE_INTERVAL
     }
 
-    /// Sample rate for sampling blocks to the DA window (in block units, hence dependent on BPS)
+/// Sample rate for sampling blocks to the DA window (in block units, hence dependent on BPS)
     pub const fn difficulty_adjustment_sample_rate() -> u64 {
         BPS * DIFFICULTY_WINDOW_SAMPLE_INTERVAL
     }
@@ -123,14 +123,14 @@ impl<const BPS: u64> Bps<BPS> {
         BPS * COINBASE_MATURITY_SECONDS
     }
 
-    /// DAA score after which the pre-deflationary period switches to the deflationary period.
-    ///
-    /// This number is calculated as follows:
-    ///
-    /// - We define a year as 365.25 days
-    /// - Half a year in seconds = 365.25 / 2 * 24 * 60 * 60 = 15778800
-    /// - The network was down for three days shortly after launch
-    /// - Three days in seconds = 3 * 24 * 60 * 60 = 259200
+/// DAA score after which the pre-deflationary period switches to the deflationary period.
+/// ///
+/// This number is calculated as follows:
+/// ///
+/// - We define a year as 365.25 days
+/// - Half a year in seconds = 365.25 / 2 * 24 * 60 * 60 = 15778800
+/// - The network was down for three days shortly after launch
+/// - Three days in seconds = 3 * 24 * 60 * 60 = 259200
     pub const fn deflationary_phase_daa_score() -> u64 {
         BPS * (15778800 - 259200)
     }

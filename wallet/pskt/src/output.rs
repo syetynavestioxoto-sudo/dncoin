@@ -11,23 +11,23 @@ use std::{collections::BTreeMap, ops::Add};
 #[serde(rename_all = "camelCase")]
 #[builder(default)]
 pub struct Output {
-    /// The output's amount (serialized as sompi).
+/// The output's amount (serialized as sompi).
     pub amount: u64,
-    /// The script for this output, also known as the scriptPubKey.
+/// The script for this output, also known as the scriptPubKey.
     pub script_public_key: ScriptPublicKey,
     #[builder(setter(strip_option))]
     #[serde(with = "kaspa_utils::serde_bytes_optional")]
-    /// The redeem script for this output.
+/// The redeem script for this output.
     pub redeem_script: Option<Vec<u8>>,
-    /// A map from public keys needed to spend this output to their
-    /// corresponding master key fingerprints and derivation paths.
+/// A map from public keys needed to spend this output to their
+/// corresponding master key fingerprints and derivation paths.
     pub bip32_derivations: BTreeMap<secp256k1::PublicKey, Option<KeySource>>,
-    /// The covenant for this output.
+/// The covenant for this output.
     pub covenant: Option<CovenantBinding>,
-    /// Proprietary key-value pairs for this output.
+/// Proprietary key-value pairs for this output.
     pub proprietaries: BTreeMap<String, serde_value::Value>,
     #[serde(flatten)]
-    /// Unknown key-value pairs for this output.
+/// Unknown key-value pairs for this output.
     pub unknowns: BTreeMap<String, serde_value::Value>,
 }
 
@@ -73,16 +73,16 @@ impl Add for Output {
 pub enum CombineError {
     #[error("The amounts are not the same")]
     AmountMismatch {
-        /// Attempted to combine a PSKT with `this` previous txid.
+///     /// Attempted to combine a PSKT with `this` previous txid.
         this: u64,
-        /// Into a PSKT with `that` previous txid.
+///     /// Into a PSKT with `that` previous txid.
         that: u64,
     },
     #[error("The script_pubkeys are not the same")]
     ScriptPubkeyMismatch {
-        /// Attempted to combine a PSKT with `this` script_pubkey.
+///     /// Attempted to combine a PSKT with `this` script_pubkey.
         this: ScriptPublicKey,
-        /// Into a PSKT with `that` script_pubkey.
+///     /// Into a PSKT with `that` script_pubkey.
         that: ScriptPublicKey,
     },
     #[error("Two different redeem scripts detected")]

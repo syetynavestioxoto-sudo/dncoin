@@ -45,12 +45,12 @@ impl Response {
 pub struct RelayTransactionsFlow {
     ctx: FlowContext,
     router: Arc<Router>,
-    /// A route specific for invs messages
+/// A route specific for invs messages
     invs_route: IncomingRoute,
-    /// A route for other messages such as Transaction and TransactionNotFound
+/// A route for other messages such as Transaction and TransactionNotFound
     msg_route: IncomingRoute,
 
-    /// Track the number of spam txs coming from this peer
+/// Track the number of spam txs coming from this peer
     spam_counter: u64,
 }
 
@@ -180,8 +180,8 @@ impl RelayTransactionsFlow {
         Ok(requests)
     }
 
-    /// Returns the next Transaction or TransactionNotFound message in msg_route,
-    /// returning only one of the message types at a time.
+/// Returns the next Transaction or TransactionNotFound message in msg_route,
+/// returning only one of the message types at a time.
     async fn read_response(&mut self) -> Result<Response, ProtocolError> {
         match timeout(DEFAULT_TIMEOUT, self.msg_route.recv()).await {
             Ok(op) => {

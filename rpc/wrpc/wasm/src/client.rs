@@ -164,28 +164,28 @@ impl Inner {
     }
 }
 
-///
-///
-/// Kaspa RPC client uses ([wRPC](https://github.com/workflow-rs/workflow-rs/tree/master/rpc))
-/// interface to connect directly with Kaspa Node. wRPC supports
+/// 
+/// 
+/// DNCoin RPC client uses ([wRPC](https://github.com/workflow-rs/workflow-rs/tree/master/rpc))
+/// interface to connect directly with DNCoin Node. wRPC supports
 /// two types of encodings: `borsh` (binary, default) and `json`.
-///
-/// There are two ways to connect: Directly to any Kaspa Node or to a
+/// 
+/// There are two ways to connect: Directly to any DNCoin Node or to a
 /// community-maintained public node infrastructure using the {@link Resolver} class.
-///
+/// 
 /// **Connecting to a public node using a resolver**
-///
+/// 
 /// ```javascript
 /// let rpc = new RpcClient({
 ///    resolver : new Resolver(),
 ///    networkId : "mainnet",
 /// });
-///
+/// 
 /// await rpc.connect();
 /// ```
-///
-/// **Connecting to a Kaspa Node directly**
-///
+/// 
+/// **Connecting to a DNCoin Node directly**
+/// 
 /// ```javascript
 /// let rpc = new RpcClient({
 ///    // if port is not provided it will default
@@ -194,45 +194,45 @@ impl Inner {
 ///    networkId : "mainnet",
 /// });
 /// ```
-///
+/// 
 /// **Example usage**
-///
+/// 
 /// ```javascript
-///
+/// 
 /// // Create a new RPC client with a URL
 /// let rpc = new RpcClient({ url : "wss://<node-wrpc-address>" });
-///
+/// 
 /// // Create a new RPC client with a resolver
 /// // (networkId is required when using a resolver)
 /// let rpc = new RpcClient({
 ///     resolver : new Resolver(),
 ///     networkId : "mainnet",
 /// });
-///
+/// 
 /// rpc.addEventListener("connect", async (event) => {
 ///     console.log("Connected to", rpc.url);
 ///     await rpc.subscribeDaaScore();
 /// });
-///
+/// 
 /// rpc.addEventListener("disconnect", (event) => {
 ///     console.log("Disconnected from", rpc.url);
 /// });
-///
+/// 
 /// try {
 ///     await rpc.connect();
 /// } catch(err) {
 ///     console.log("Error connecting:", err);
 /// }
-///
+/// 
 /// ```
-///
+/// 
 /// You can register event listeners to receive notifications from the RPC client
 /// using {@link RpcClient.addEventListener} and {@link RpcClient.removeEventListener} functions.
-///
+/// 
 /// **IMPORTANT:** If RPC is disconnected, upon reconnection you do not need
-/// to re-register event listeners, but your have to re-subscribe for Kaspa node
+/// to re-register event listeners, but your have to re-subscribe for DNCoin node
 /// notifications:
-///
+/// 
 /// ```typescript
 /// rpc.addEventListener("connect", async (event) => {
 ///     console.log("Connected to", rpc.url);
@@ -240,15 +240,15 @@ impl Inner {
 ///     await rpc.subscribeDaaScore();
 ///     // ... perform wallet address subscriptions
 /// });
-///
+/// 
 /// ```
-///
+/// 
 /// If using NodeJS, it is important that {@link RpcClient.disconnect} is called before
 /// the process exits to ensure that the WebSocket connection is properly closed.
 /// Failure to do this will prevent the process from exiting.
-///
+/// 
 /// @category Node RPC
-///
+/// 
 #[wasm_bindgen(inspectable)]
 #[derive(Clone, CastFromJs)]
 pub struct RpcClient {
@@ -314,73 +314,73 @@ impl RpcClient {
 
 #[wasm_bindgen]
 impl RpcClient {
-    ///
-    /// Create a new RPC client with optional {@link Encoding} and a `url`.
-    ///
-    /// @see {@link IRpcConfig} interface for more details.
-    ///
+/// ///
+/// Create a new RPC client with optional {@link Encoding} and a `url`.
+/// ///
+/// @see {@link IRpcConfig} interface for more details.
+/// ///
     #[wasm_bindgen(constructor)]
     pub fn ctor(config: Option<IRpcConfig>) -> Result<RpcClient> {
         Self::new(config.map(RpcConfig::try_from).transpose()?)
     }
 
-    /// The current URL of the RPC client.
+/// The current URL of the RPC client.
     #[wasm_bindgen(getter)]
     pub fn url(&self) -> Option<String> {
         self.inner.client.url()
     }
 
-    /// Current rpc resolver
+/// Current rpc resolver
     #[wasm_bindgen(getter)]
     pub fn resolver(&self) -> Option<Resolver> {
         self.inner.resolver.clone()
     }
 
-    /// Current nerwork id
+/// Current nerwork id
     #[wasm_bindgen(getter, js_name = networkId)]
     pub fn network_id(&self) -> Option<NetworkId> {
         self.inner.client.network_id()
     }
 
-    /// Set the resolver for the RPC client.
-    /// This setting will take effect on the next connection.
+/// Set the resolver for the RPC client.
+/// This setting will take effect on the next connection.
     #[wasm_bindgen(js_name = setResolver)]
     pub fn set_resolver(&self, resolver: Resolver) -> Result<()> {
         self.inner.client.set_resolver(resolver.into())?;
         Ok(())
     }
 
-    /// Set the network id for the RPC client.
-    /// This setting will take effect on the next connection.
+/// Set the network id for the RPC client.
+/// This setting will take effect on the next connection.
     #[wasm_bindgen(js_name = setNetworkId)]
     pub fn set_network_id(&self, network_id: &NetworkIdT) -> Result<()> {
         self.inner.client.set_network_id(&network_id.try_into_owned()?)?;
         Ok(())
     }
 
-    /// The current connection status of the RPC client.
+/// The current connection status of the RPC client.
     #[wasm_bindgen(getter, js_name = "isConnected")]
     pub fn is_connected(&self) -> bool {
         self.inner.client.is_connected()
     }
 
-    /// The current protocol encoding.
+/// The current protocol encoding.
     #[wasm_bindgen(getter, js_name = "encoding")]
     pub fn encoding(&self) -> String {
         self.inner.client.encoding().to_string()
     }
 
-    /// Optional: Resolver node id.
+/// Optional: Resolver node id.
     #[wasm_bindgen(getter, js_name = "nodeId")]
     pub fn resolver_node_id(&self) -> Option<String> {
         self.inner.client.node_descriptor().map(|node| node.uid.clone())
     }
 
-    /// Connect to the Kaspa RPC server. This function starts a background
-    /// task that connects and reconnects to the server if the connection
-    /// is terminated.  Use [`disconnect()`](Self::disconnect()) to
-    /// terminate the connection.
-    /// @see {@link IConnectOptions} interface for more details.
+/// Connect to the DNCoin RPC server. This function starts a background
+/// task that connects and reconnects to the server if the connection
+/// is terminated.  Use [`disconnect()`](Self::disconnect()) to
+/// terminate the connection.
+/// @see {@link IConnectOptions} interface for more details.
     pub async fn connect(&self, args: Option<IConnectOptions>) -> Result<()> {
         let options = args.map(ConnectOptions::try_from).transpose()?;
 
@@ -390,7 +390,7 @@ impl RpcClient {
         Ok(())
     }
 
-    /// Disconnect from the Kaspa RPC server.
+/// Disconnect from the DNCoin RPC server.
     pub async fn disconnect(&self) -> Result<()> {
         // disconnect the client first to receive the 'close' event
         self.inner.client.disconnect().await?;
@@ -398,139 +398,139 @@ impl RpcClient {
         Ok(())
     }
 
-    /// Start background RPC services (automatically started when invoking {@link RpcClient.connect}).
+/// Start background RPC services (automatically started when invoking {@link RpcClient.connect}).
     pub async fn start(&self) -> Result<()> {
         self.start_notification_task()?;
         self.inner.client.start().await?;
         Ok(())
     }
 
-    /// Stop background RPC services (automatically stopped when invoking {@link RpcClient.disconnect}).
+/// Stop background RPC services (automatically stopped when invoking {@link RpcClient.disconnect}).
     pub async fn stop(&self) -> Result<()> {
         self.inner.client.stop().await?;
         self.stop_notification_task().await?;
         Ok(())
     }
 
-    /// Triggers a disconnection on the underlying WebSocket
-    /// if the WebSocket is in connected state.
-    /// This is intended for debug purposes only.
-    /// Can be used to test application reconnection logic.
+/// Triggers a disconnection on the underlying WebSocket
+/// if the WebSocket is in connected state.
+/// This is intended for debug purposes only.
+/// Can be used to test application reconnection logic.
     #[wasm_bindgen(js_name = "triggerAbort")]
     pub fn trigger_abort(&self) {
         self.inner.client.trigger_abort().ok();
     }
 
-    ///
-    /// Register an event listener callback.
-    ///
-    /// Registers a callback function to be executed when a specific event occurs.
-    /// The callback function will receive an {@link RpcEvent} object with the event `type` and `data`.
-    ///
-    /// **RPC Subscriptions vs Event Listeners**
-    ///
-    /// Subscriptions are used to receive notifications from the RPC client.
-    /// Event listeners are client-side application registrations that are
-    /// triggered when notifications are received.
-    ///
-    /// If node is disconnected, upon reconnection you do not need to re-register event listeners,
-    /// however, you have to re-subscribe for Kaspa node notifications. As such, it is recommended
-    /// to register event listeners when the RPC `open` event is received.
-    ///
-    /// ```javascript
-    /// rpc.addEventListener("connect", async (event) => {
-    ///     console.log("Connected to", rpc.url);
-    ///     await rpc.subscribeDaaScore();
-    ///     // ... perform wallet address subscriptions
-    /// });
-    /// ```
-    ///
-    /// **Multiple events and listeners**
-    ///
-    /// `addEventListener` can be used to register multiple event listeners for the same event
-    /// as well as the same event listener for multiple events.
-    ///
-    /// ```javascript
-    /// // Registering a single event listener for multiple events:
-    /// rpc.addEventListener(["connect", "disconnect"], (event) => {
-    ///     console.log(event);
-    /// });
-    ///
-    /// // Registering event listener for all events:
-    /// // (by omitting the event type)
-    /// rpc.addEventListener((event) => {
-    ///     console.log(event);
-    /// });
-    ///
-    /// // Registering multiple event listeners for the same event:
-    /// rpc.addEventListener("connect", (event) => { // first listener
-    ///     console.log(event);
-    /// });
-    /// rpc.addEventListener("connect", (event) => { // second listener
-    ///     console.log(event);
-    /// });
-    /// ```
-    ///
-    /// **Use of context objects**
-    ///
-    /// You can also register an event with a `context` object. When the event is triggered,
-    /// the `handleEvent` method of the `context` object will be called while `this` value
-    /// will be set to the `context` object.
-    /// ```javascript
-    /// // Registering events with a context object:
-    ///
-    /// const context = {
-    ///     someProperty: "someValue",
-    ///     handleEvent: (event) => {
-    ///         // the following will log "someValue"
-    ///         console.log(this.someProperty);
-    ///         console.log(event);
-    ///     }
-    /// };
-    /// rpc.addEventListener(["connect","disconnect"], context);
-    ///
-    /// ```
-    ///
-    /// **General use examples**
-    ///
-    /// In TypeScript you can use {@link RpcEventType} enum (such as `RpcEventType.Connect`)
-    /// or `string` (such as "connect") to register event listeners.
-    /// In JavaScript you can only use `string`.
-    ///
-    /// ```typescript
-    /// // Example usage (TypeScript):
-    ///
-    /// rpc.addEventListener(RpcEventType.Connect, (event) => {
-    ///     console.log("Connected to", rpc.url);
-    /// });
-    ///
-    /// rpc.addEventListener(RpcEventType.VirtualDaaScoreChanged, (event) => {
-    ///     console.log(event.type,event.data);
-    /// });
-    /// await rpc.subscribeDaaScore();
-    ///
-    /// rpc.addEventListener(RpcEventType.BlockAdded, (event) => {
-    ///     console.log(event.type,event.data);
-    /// });
-    /// await rpc.subscribeBlockAdded();
-    ///
-    /// // Example usage (JavaScript):
-    ///
-    /// rpc.addEventListener("virtual-daa-score-changed", (event) => {
-    ///     console.log(event.type,event.data);
-    /// });
-    ///
-    /// await rpc.subscribeDaaScore();
-    /// rpc.addEventListener("block-added", (event) => {
-    ///     console.log(event.type,event.data);
-    /// });
-    /// await rpc.subscribeBlockAdded();
-    /// ```
-    ///
-    /// @see {@link RpcEventType} for a list of supported events.
-    /// @see {@link RpcEventData} for the event data interface specification.
-    /// @see {@link RpcClient.removeEventListener}, {@link RpcClient.removeAllEventListeners}
-    ///
+/// ///
+/// Register an event listener callback.
+/// ///
+/// Registers a callback function to be executed when a specific event occurs.
+/// The callback function will receive an {@link RpcEvent} object with the event `type` and `data`.
+/// ///
+/// **RPC Subscriptions vs Event Listeners**
+/// ///
+/// Subscriptions are used to receive notifications from the RPC client.
+/// Event listeners are client-side application registrations that are
+/// triggered when notifications are received.
+/// ///
+/// If node is disconnected, upon reconnection you do not need to re-register event listeners,
+/// however, you have to re-subscribe for DNCoin node notifications. As such, it is recommended
+/// to register event listeners when the RPC `open` event is received.
+/// ///
+/// ```javascript
+/// rpc.addEventListener("connect", async (event) => {
+///     console.log("Connected to", rpc.url);
+///     await rpc.subscribeDaaScore();
+///     // ... perform wallet address subscriptions
+/// });
+/// ```
+/// ///
+/// **Multiple events and listeners**
+/// ///
+/// `addEventListener` can be used to register multiple event listeners for the same event
+/// as well as the same event listener for multiple events.
+/// ///
+/// ```javascript
+/// // Registering a single event listener for multiple events:
+/// rpc.addEventListener(["connect", "disconnect"], (event) => {
+///     console.log(event);
+/// });
+/// ///
+/// // Registering event listener for all events:
+/// // (by omitting the event type)
+/// rpc.addEventListener((event) => {
+///     console.log(event);
+/// });
+/// ///
+/// // Registering multiple event listeners for the same event:
+/// rpc.addEventListener("connect", (event) => { // first listener
+///     console.log(event);
+/// });
+/// rpc.addEventListener("connect", (event) => { // second listener
+///     console.log(event);
+/// });
+/// ```
+/// ///
+/// **Use of context objects**
+/// ///
+/// You can also register an event with a `context` object. When the event is triggered,
+/// the `handleEvent` method of the `context` object will be called while `this` value
+/// will be set to the `context` object.
+/// ```javascript
+/// // Registering events with a context object:
+/// ///
+/// const context = {
+///     someProperty: "someValue",
+///     handleEvent: (event) => {
+///         // the following will log "someValue"
+///         console.log(this.someProperty);
+///         console.log(event);
+///     }
+/// };
+/// rpc.addEventListener(["connect","disconnect"], context);
+/// ///
+/// ```
+/// ///
+/// **General use examples**
+/// ///
+/// In TypeScript you can use {@link RpcEventType} enum (such as `RpcEventType.Connect`)
+/// or `string` (such as "connect") to register event listeners.
+/// In JavaScript you can only use `string`.
+/// ///
+/// ```typescript
+/// // Example usage (TypeScript):
+/// ///
+/// rpc.addEventListener(RpcEventType.Connect, (event) => {
+///     console.log("Connected to", rpc.url);
+/// });
+/// ///
+/// rpc.addEventListener(RpcEventType.VirtualDaaScoreChanged, (event) => {
+///     console.log(event.type,event.data);
+/// });
+/// await rpc.subscribeDaaScore();
+/// ///
+/// rpc.addEventListener(RpcEventType.BlockAdded, (event) => {
+///     console.log(event.type,event.data);
+/// });
+/// await rpc.subscribeBlockAdded();
+/// ///
+/// // Example usage (JavaScript):
+/// ///
+/// rpc.addEventListener("virtual-daa-score-changed", (event) => {
+///     console.log(event.type,event.data);
+/// });
+/// ///
+/// await rpc.subscribeDaaScore();
+/// rpc.addEventListener("block-added", (event) => {
+///     console.log(event.type,event.data);
+/// });
+/// await rpc.subscribeBlockAdded();
+/// ```
+/// ///
+/// @see {@link RpcEventType} for a list of supported events.
+/// @see {@link RpcEventData} for the event data interface specification.
+/// @see {@link RpcClient.removeEventListener}, {@link RpcClient.removeAllEventListeners}
+/// ///
     #[wasm_bindgen(js_name = "addEventListener", skip_typescript)]
     pub fn add_event_listener(&self, event: RpcEventTypeOrCallback, callback: Option<RpcEventCallback>) -> Result<()> {
         if let Ok(sink) = Sink::try_from(&event) {
@@ -548,13 +548,13 @@ impl RpcClient {
         }
     }
 
-    ///
-    /// Unregister an event listener.
-    /// This function will remove the callback for the specified event.
-    /// If the `callback` is not supplied, all callbacks will be
-    /// removed for the specified event.
-    ///
-    /// @see {@link RpcClient.addEventListener}
+/// ///
+/// Unregister an event listener.
+/// This function will remove the callback for the specified event.
+/// If the `callback` is not supplied, all callbacks will be
+/// removed for the specified event.
+/// ///
+/// @see {@link RpcClient.addEventListener}
     #[wasm_bindgen(js_name = "removeEventListener")]
     pub fn remove_event_listener(&self, event: RpcEventType, callback: Option<RpcEventCallback>) -> Result<()> {
         let mut callbacks = self.inner.callbacks.lock().unwrap();
@@ -581,11 +581,11 @@ impl RpcClient {
         Ok(())
     }
 
-    ///
-    /// Unregister a single event listener callback from all events.
-    ///
-    ///
-    ///
+/// ///
+/// Unregister a single event listener callback from all events.
+/// ///
+/// ///
+/// ///
     #[wasm_bindgen(js_name = "clearEventListener")]
     pub fn clear_event_listener(&self, callback: RpcEventCallback) -> Result<()> {
         let sink = Sink::new(callback);
@@ -596,9 +596,9 @@ impl RpcClient {
         Ok(())
     }
 
-    ///
-    /// Unregister all notification callbacks for all events.
-    ///
+/// ///
+/// Unregister all notification callbacks for all events.
+/// ///
     #[wasm_bindgen(js_name = "removeAllEventListeners")]
     pub fn remove_all_event_listeners(&self) -> Result<()> {
         *self.inner.callbacks.lock().unwrap() = Default::default();
@@ -638,8 +638,8 @@ impl RpcClient {
         Ok(())
     }
 
-    /// Notification task receives notifications and executes them on the
-    /// user-supplied callback function.
+/// Notification task receives notifications and executes them on the
+/// user-supplied callback function.
     fn start_notification_task(&self) -> Result<()> {
         if self.inner.notification_task.load(Ordering::SeqCst) {
             return Ok(());
@@ -768,15 +768,15 @@ impl RpcClient {
         }
     }
 
-    /// Constructs an WebSocket RPC URL given the partial URL or an IP, RPC encoding
-    /// and a network type.
-    ///
-    /// # Arguments
-    ///
-    /// * `url` - Partial URL or an IP address
-    /// * `encoding` - RPC encoding
-    /// * `network_type` - Network type
-    ///
+/// Constructs an WebSocket RPC URL given the partial URL or an IP, RPC encoding
+/// and a network type.
+/// ///
+/// # Arguments
+/// ///
+/// * `url` - Partial URL or an IP address
+/// * `encoding` - RPC encoding
+/// * `network_type` - Network type
+/// ///
     #[wasm_bindgen(js_name = parseUrl)]
     pub fn parse_url(url: &str, encoding: Encoding, network: NetworkId) -> Result<String> {
         let url_ = KaspaRpcClient::parse_url(url.to_string(), encoding, network.into())?;
@@ -786,9 +786,9 @@ impl RpcClient {
 
 #[wasm_bindgen]
 impl RpcClient {
-    /// Manage subscription for a virtual DAA score changed notification event.
-    /// Virtual DAA score changed notification event is produced when the virtual
-    /// Difficulty Adjustment Algorithm (DAA) score changes in the Kaspa BlockDAG.
+/// Manage subscription for a virtual DAA score changed notification event.
+/// Virtual DAA score changed notification event is produced when the virtual
+/// Difficulty Adjustment Algorithm (DAA) score changes in the DNCoin BlockDAG.
     #[wasm_bindgen(js_name = subscribeVirtualDaaScoreChanged)]
     pub async fn subscribe_daa_score(&self) -> Result<()> {
         if let Some(listener_id) = self.listener_id() {
@@ -799,9 +799,9 @@ impl RpcClient {
         Ok(())
     }
 
-    /// Manage subscription for a virtual DAA score changed notification event.
-    /// Virtual DAA score changed notification event is produced when the virtual
-    /// Difficulty Adjustment Algorithm (DAA) score changes in the Kaspa BlockDAG.
+/// Manage subscription for a virtual DAA score changed notification event.
+/// Virtual DAA score changed notification event is produced when the virtual
+/// Difficulty Adjustment Algorithm (DAA) score changes in the DNCoin BlockDAG.
     #[wasm_bindgen(js_name = unsubscribeVirtualDaaScoreChanged)]
     pub async fn unsubscribe_daa_score(&self) -> Result<()> {
         if let Some(listener_id) = self.listener_id() {
@@ -812,11 +812,11 @@ impl RpcClient {
         Ok(())
     }
 
-    /// Subscribe for a UTXOs changed notification event.
-    /// UTXOs changed notification event is produced when the set
-    /// of unspent transaction outputs (UTXOs) changes in the
-    /// Kaspa BlockDAG. The event notification will be scoped to the
-    /// provided list of addresses.
+/// Subscribe for a UTXOs changed notification event.
+/// UTXOs changed notification event is produced when the set
+/// of unspent transaction outputs (UTXOs) changes in the
+/// DNCoin BlockDAG. The event notification will be scoped to the
+/// provided list of addresses.
     #[wasm_bindgen(js_name = subscribeUtxosChanged)]
     pub async fn subscribe_utxos_changed(&self, addresses: AddressOrStringArrayT) -> Result<()> {
         if let Some(listener_id) = self.listener_id() {
@@ -829,8 +829,8 @@ impl RpcClient {
         Ok(())
     }
 
-    /// Unsubscribe from UTXOs changed notification event
-    /// for a specific set of addresses.
+/// Unsubscribe from UTXOs changed notification event
+/// for a specific set of addresses.
     #[wasm_bindgen(js_name = unsubscribeUtxosChanged)]
     pub async fn unsubscribe_utxos_changed(&self, addresses: AddressOrStringArrayT) -> Result<()> {
         if let Some(listener_id) = self.listener_id() {
@@ -844,9 +844,9 @@ impl RpcClient {
 
     // TODO: scope variant with field functions
 
-    /// Manage subscription for a virtual chain changed notification event.
-    /// Virtual chain changed notification event is produced when the virtual
-    /// chain changes in the Kaspa BlockDAG.
+/// Manage subscription for a virtual chain changed notification event.
+/// Virtual chain changed notification event is produced when the virtual
+/// chain changes in the DNCoin BlockDAG.
     #[wasm_bindgen(js_name = subscribeVirtualChainChanged)]
     pub async fn subscribe_virtual_chain_changed(&self, include_accepted_transaction_ids: bool) -> Result<()> {
         if let Some(listener_id) = self.listener_id() {
@@ -860,9 +860,9 @@ impl RpcClient {
         Ok(())
     }
 
-    /// Manage subscription for a virtual chain changed notification event.
-    /// Virtual chain changed notification event is produced when the virtual
-    /// chain changes in the Kaspa BlockDAG.
+/// Manage subscription for a virtual chain changed notification event.
+/// Virtual chain changed notification event is produced when the virtual
+/// chain changes in the DNCoin BlockDAG.
     #[wasm_bindgen(js_name = unsubscribeVirtualChainChanged)]
     pub async fn unsubscribe_virtual_chain_changed(&self, include_accepted_transaction_ids: bool) -> Result<()> {
         if let Some(listener_id) = self.listener_id() {
@@ -883,30 +883,30 @@ build_wrpc_wasm_bindgen_subscriptions!([
     // - VirtualChainChanged, // can't used this here due to non-C-style enum variant
     // - UtxosChanged, // can't used this here due to non-C-style enum variant
     // - VirtualDaaScoreChanged,
-    /// Manage subscription for a block added notification event.
-    /// Block added notification event is produced when a new
-    /// block is added to the Kaspa BlockDAG.
+/// Manage subscription for a block added notification event.
+/// Block added notification event is produced when a new
+/// block is added to the DNCoin BlockDAG.
     BlockAdded,
-    /// Manage subscription for a finality conflict notification event.
-    /// Finality conflict notification event is produced when a finality
-    /// conflict occurs in the Kaspa BlockDAG.
+/// Manage subscription for a finality conflict notification event.
+/// Finality conflict notification event is produced when a finality
+/// conflict occurs in the DNCoin BlockDAG.
     FinalityConflict,
     // TODO provide better description
-    /// Manage subscription for a finality conflict resolved notification event.
-    /// Finality conflict resolved notification event is produced when a finality
-    /// conflict in the Kaspa BlockDAG is resolved.
+/// Manage subscription for a finality conflict resolved notification event.
+/// Finality conflict resolved notification event is produced when a finality
+/// conflict in the DNCoin BlockDAG is resolved.
     FinalityConflictResolved,
-    /// Manage subscription for a sink blue score changed notification event.
-    /// Sink blue score changed notification event is produced when the blue
-    /// score of the sink block changes in the Kaspa BlockDAG.
+/// Manage subscription for a sink blue score changed notification event.
+/// Sink blue score changed notification event is produced when the blue
+/// score of the sink block changes in the DNCoin BlockDAG.
     SinkBlueScoreChanged,
-    /// Manage subscription for a pruning point UTXO set override notification event.
-    /// Pruning point UTXO set override notification event is produced when the
-    /// UTXO set override for the pruning point changes in the Kaspa BlockDAG.
+/// Manage subscription for a pruning point UTXO set override notification event.
+/// Pruning point UTXO set override notification event is produced when the
+/// UTXO set override for the pruning point changes in the DNCoin BlockDAG.
     PruningPointUtxoSetOverride,
-    /// Manage subscription for a new block template notification event.
-    /// New block template notification event is produced when a new block
-    /// template is generated for mining in the Kaspa BlockDAG.
+/// Manage subscription for a new block template notification event.
+/// New block template notification event is produced when a new block
+/// template is generated for mining in the DNCoin BlockDAG.
     NewBlockTemplate,
 ]);
 
@@ -920,167 +920,167 @@ build_wrpc_wasm_bindgen_interface!(
         // functions with optional arguments
         // they are specified as Option<IXxxRequest>
         // which map as `request? : IXxxRequest` in typescript
-        /// Retrieves the current number of blocks in the Kaspa BlockDAG.
-        /// This is not a block count, not a "block height" and can not be
-        /// used for transaction validation.
-        /// Returned information: Current block count.
+///     /// Retrieves the current number of blocks in the DNCoin BlockDAG.
+///     /// This is not a block count, not a "block height" and can not be
+///     /// used for transaction validation.
+///     /// Returned information: Current block count.
         GetBlockCount,
-        /// Provides information about the Directed Acyclic Graph (DAG)
-        /// structure of the Kaspa BlockDAG.
-        /// Returned information: Number of blocks in the DAG,
-        /// number of tips in the DAG, hash of the selected parent block,
-        /// difficulty of the selected parent block, selected parent block
-        /// blue score, selected parent block time.
+///     /// Provides information about the Directed Acyclic Graph (DAG)
+///     /// structure of the DNCoin BlockDAG.
+///     /// Returned information: Number of blocks in the DAG,
+///     /// number of tips in the DAG, hash of the selected parent block,
+///     /// difficulty of the selected parent block, selected parent block
+///     /// blue score, selected parent block time.
         GetBlockDagInfo,
-        /// Returns the total current coin supply of Kaspa network.
-        /// Returned information: Total coin supply.
+///     /// Returns the total current coin supply of DNCoin network.
+///     /// Returned information: Total coin supply.
         GetCoinSupply,
-        /// Retrieves information about the peers connected to the Kaspa node.
-        /// Returned information: Peer ID, IP address and port, connection
-        /// status, protocol version.
+///     /// Retrieves information about the peers connected to the DNCoin node.
+///     /// Returned information: Peer ID, IP address and port, connection
+///     /// status, protocol version.
         GetConnectedPeerInfo,
-        /// Retrieves general information about the Kaspa node.
-        /// Returned information: Version of the Kaspa node, protocol
-        /// version, network identifier.
-        /// This call is primarily used by gRPC clients.
-        /// For wRPC clients, use {@link RpcClient.getServerInfo}.
+///     /// Retrieves general information about the DNCoin node.
+///     /// Returned information: Version of the DNCoin node, protocol
+///     /// version, network identifier.
+///     /// This call is primarily used by gRPC clients.
+///     /// For wRPC clients, use {@link RpcClient.getServerInfo}.
         GetInfo,
-        /// Provides a list of addresses of known peers in the Kaspa
-        /// network that the node can potentially connect to.
-        /// Returned information: List of peer addresses.
+///     /// Provides a list of addresses of known peers in the DNCoin
+///     /// network that the node can potentially connect to.
+///     /// Returned information: List of peer addresses.
         GetPeerAddresses,
-        /// Retrieves various metrics and statistics related to the
-        /// performance and status of the Kaspa node.
-        /// Returned information: Memory usage, CPU usage, network activity.
+///     /// Retrieves various metrics and statistics related to the
+///     /// performance and status of the DNCoin node.
+///     /// Returned information: Memory usage, CPU usage, network activity.
         GetMetrics,
-        /// Retrieves current number of network connections
+///     /// Retrieves current number of network connections
         GetConnections,
-        /// Retrieves the current sink block, which is the block with
-        /// the highest cumulative difficulty in the Kaspa BlockDAG.
-        /// Returned information: Sink block hash, sink block height.
+///     /// Retrieves the current sink block, which is the block with
+///     /// the highest cumulative difficulty in the DNCoin BlockDAG.
+///     /// Returned information: Sink block hash, sink block height.
         GetSink,
-        /// Returns the blue score of the current sink block, indicating
-        /// the total amount of work that has been done on the main chain
-        /// leading up to that block.
-        /// Returned information: Blue score of the sink block.
+///     /// Returns the blue score of the current sink block, indicating
+///     /// the total amount of work that has been done on the main chain
+///     /// leading up to that block.
+///     /// Returned information: Blue score of the sink block.
         GetSinkBlueScore,
-        /// Tests the connection and responsiveness of a Kaspa node.
-        /// Returned information: None.
+///     /// Tests the connection and responsiveness of a DNCoin node.
+///     /// Returned information: None.
         Ping,
-        /// Gracefully shuts down the Kaspa node.
-        /// Returned information: None.
+///     /// Gracefully shuts down the DNCoin node.
+///     /// Returned information: None.
         Shutdown,
-        /// Retrieves information about the Kaspa server.
-        /// Returned information: Version of the Kaspa server, protocol
-        /// version, network identifier.
+///     /// Retrieves information about the DNCoin server.
+///     /// Returned information: Version of the DNCoin server, protocol
+///     /// version, network identifier.
         GetServerInfo,
-        /// Obtains basic information about the synchronization status of the Kaspa node.
-        /// Returned information: Syncing status.
+///     /// Obtains basic information about the synchronization status of the DNCoin node.
+///     /// Returned information: Syncing status.
         GetSyncStatus,
-        /// Feerate estimates
+///     /// Feerate estimates
         GetFeeEstimate,
-        /// Retrieves the current network configuration.
-        /// Returned information: Current network configuration.
+///     /// Retrieves the current network configuration.
+///     /// Returned information: Current network configuration.
         GetCurrentNetwork,
     ],
     [
         // functions with `request` argument
-        /// Adds a peer to the Kaspa node's list of known peers.
-        /// Returned information: None.
+///     /// Adds a peer to the DNCoin node's list of known peers.
+///     /// Returned information: None.
         AddPeer,
-        /// Bans a peer from connecting to the Kaspa node for a specified duration.
-        /// Returned information: None.
+///     /// Bans a peer from connecting to the DNCoin node for a specified duration.
+///     /// Returned information: None.
         Ban,
-        /// Estimates the network's current hash rate in hashes per second.
-        /// Returned information: Estimated network hashes per second.
+///     /// Estimates the network's current hash rate in hashes per second.
+///     /// Returned information: Estimated network hashes per second.
         EstimateNetworkHashesPerSecond,
-        /// Retrieves the balance of a specific address in the Kaspa BlockDAG.
-        /// Returned information: Balance of the address.
+///     /// Retrieves the balance of a specific address in the DNCoin BlockDAG.
+///     /// Returned information: Balance of the address.
         GetBalanceByAddress,
-        /// Retrieves balances for multiple addresses in the Kaspa BlockDAG.
-        /// Returned information: Balances of the addresses.
+///     /// Retrieves balances for multiple addresses in the DNCoin BlockDAG.
+///     /// Returned information: Balances of the addresses.
         GetBalancesByAddresses,
-        /// Retrieves a specific block from the Kaspa BlockDAG.
-        /// Returned information: Block information.
+///     /// Retrieves a specific block from the DNCoin BlockDAG.
+///     /// Returned information: Block information.
         GetBlock,
-        /// Retrieves multiple blocks from the Kaspa BlockDAG.
-        /// Returned information: List of block information.
+///     /// Retrieves multiple blocks from the DNCoin BlockDAG.
+///     /// Returned information: List of block information.
         GetBlocks,
-        /// Generates a new block template for mining.
-        /// Returned information: Block template information.
+///     /// Generates a new block template for mining.
+///     /// Returned information: Block template information.
         GetBlockTemplate,
-        /// Checks if block is blue or not.
-        /// Returned information: Block blueness.
+///     /// Checks if block is blue or not.
+///     /// Returned information: Block blueness.
         GetCurrentBlockColor,
-        /// Retrieves reward information for a block.
-        /// Returned information: block color, confirmation count, reward, merging chain block, and header.
+///     /// Retrieves reward information for a block.
+///     /// Returned information: block color, confirmation count, reward, merging chain block, and header.
         GetBlockRewardInfo,
-        /// Retrieves the estimated DAA (Difficulty Adjustment Algorithm)
-        /// score timestamp estimate.
-        /// Returned information: DAA score timestamp estimate.
+///     /// Retrieves the estimated DAA (Difficulty Adjustment Algorithm)
+///     /// score timestamp estimate.
+///     /// Returned information: DAA score timestamp estimate.
         GetDaaScoreTimestampEstimate,
-        /// Feerate estimates (experimental)
+///     /// Feerate estimates (experimental)
         GetFeeEstimateExperimental,
-        /// Retrieves block headers from the Kaspa BlockDAG.
-        /// Returned information: List of block headers.
+///     /// Retrieves block headers from the DNCoin BlockDAG.
+///     /// Returned information: List of block headers.
         GetHeaders,
-        /// Retrieves mempool entries from the Kaspa node's mempool.
-        /// Returned information: List of mempool entries.
+///     /// Retrieves mempool entries from the DNCoin node's mempool.
+///     /// Returned information: List of mempool entries.
         GetMempoolEntries,
-        /// Retrieves mempool entries associated with specific addresses.
-        /// Returned information: List of mempool entries.
+///     /// Retrieves mempool entries associated with specific addresses.
+///     /// Returned information: List of mempool entries.
         GetMempoolEntriesByAddresses,
-        /// Retrieves a specific mempool entry by transaction ID.
-        /// Returned information: Mempool entry information.
+///     /// Retrieves a specific mempool entry by transaction ID.
+///     /// Returned information: Mempool entry information.
         GetMempoolEntry,
-        /// Retrieves information about a subnetwork in the Kaspa BlockDAG.
-        /// Returned information: Subnetwork information.
+///     /// Retrieves information about a subnetwork in the DNCoin BlockDAG.
+///     /// Returned information: Subnetwork information.
         GetSubnetwork,
-        /// Retrieves unspent transaction outputs (UTXOs) associated with
-        /// specific addresses.
-        /// Returned information: List of UTXOs.
+///     /// Retrieves unspent transaction outputs (UTXOs) associated with
+///     /// specific addresses.
+///     /// Returned information: List of UTXOs.
         GetUtxosByAddresses,
-        /// Retrieves unspent transaction outputs (UTXOs) for multiple addresses
-        /// with optional inclusive DAA-score range bounds.
-        /// Returned information: A list of UTXOs.
+///     /// Retrieves unspent transaction outputs (UTXOs) for multiple addresses
+///     /// with optional inclusive DAA-score range bounds.
+///     /// Returned information: A list of UTXOs.
         GetUtxosByAddressesV2,
-        /// Retrieves UTXOs matching current covenant IDs with optional inclusive
-        /// DAA-score bounds and script public key filters.
-        /// Requires `--utxoindex --covenant-index` on the node.
-        /// Returned information: UTXOs and a continuation cursor, which can be
-        /// present even when the page contains no entries.
+///     /// Retrieves UTXOs matching current covenant IDs with optional inclusive
+///     /// DAA-score bounds and script public key filters.
+///     /// Requires `--utxoindex --covenant-index` on the node.
+///     /// Returned information: UTXOs and a continuation cursor, which can be
+///     /// present even when the page contains no entries.
         GetUtxosByCovenantIds,
-        /// Retrieves the virtual chain corresponding to a specified block hash.
-        /// Returned information: Virtual chain information.
+///     /// Retrieves the virtual chain corresponding to a specified block hash.
+///     /// Returned information: Virtual chain information.
         GetVirtualChainFromBlock,
-        /// Resolves a finality conflict in the Kaspa BlockDAG.
-        /// Returned information: None.
+///     /// Resolves a finality conflict in the DNCoin BlockDAG.
+///     /// Returned information: None.
         ResolveFinalityConflict,
-        /// Submits a block to the Kaspa network.
-        /// Returned information: None.
+///     /// Submits a block to the DNCoin network.
+///     /// Returned information: None.
         SubmitBlock,
-        /// Submits a transaction to the Kaspa network.
-        /// Returned information: Submitted Transaction Id.
+///     /// Submits a transaction to the DNCoin network.
+///     /// Returned information: Submitted Transaction Id.
         SubmitTransaction,
-        /// Submits an RBF transaction to the Kaspa network.
-        /// Returned information: Submitted Transaction Id, Transaction that was replaced.
+///     /// Submits an RBF transaction to the DNCoin network.
+///     /// Returned information: Submitted Transaction Id, Transaction that was replaced.
         SubmitTransactionReplacement,
-        /// Unbans a previously banned peer, allowing it to connect
-        /// to the Kaspa node again.
-        /// Returned information: None.
+///     /// Unbans a previously banned peer, allowing it to connect
+///     /// to the DNCoin node again.
+///     /// Returned information: None.
         Unban,
-        /// Get UTXO Return Addresses.
+///     /// Get UTXO Return Addresses.
         GetUtxoReturnAddress,
-        /// Retrieves the virtual chain corresponding to a specified block hash.
-        /// Returned information: Virtual chain information. (Version 2)
-        /// May be used to get fully populated transactions
+///     /// Retrieves the virtual chain corresponding to a specified block hash.
+///     /// Returned information: Virtual chain information. (Version 2)
+///     /// May be used to get fully populated transactions
         GetVirtualChainFromBlockV2,
-        /// Returns fully populated transactions accepted by a block identified by hash or DAA score.
-        /// Accepts 1-8192 unique transaction IDs; split larger batches across calls using the same selector.
-        /// Use a UTXO's outpoint transaction ID and entry blockDaaScore while its transaction is retained.
-        /// The score must identify the accepting block in the current virtual selected-parent chain.
-        /// For newly observed UTXOs, consider waiting 1-2 seconds or refreshing their data before
-        /// retrying lookup failures caused by small reorgs. The delay does not guarantee finality.
+///     /// Returns fully populated transactions accepted by a block identified by hash or DAA score.
+///     /// Accepts 1-8192 unique transaction IDs; split larger batches across calls using the same selector.
+///     /// Use a UTXO's outpoint transaction ID and entry blockDaaScore while its transaction is retained.
+///     /// The score must identify the accepting block in the current virtual selected-parent chain.
+///     /// For newly observed UTXOs, consider waiting 1-2 seconds or refreshing their data before
+///     /// retrying lookup failures caused by small reorgs. The delay does not guarantee finality.
         GetTransactionsByAcceptingBlock
     ]
 );

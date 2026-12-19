@@ -6,17 +6,17 @@ use kaspa_bip32::{ChainCode, KeyFingerprint};
 
 use crate::imports::*;
 
-///
+/// 
 /// Extended private key (XPrv).
-///
+/// 
 /// This class allows accepts a master seed and provides
 /// functions for derivation of dependent child private keys.
-///
-/// Please note that Kaspa extended private keys use `kprv` prefix.
-///
+/// 
+/// Please note that DNCoin extended private keys use `kprv` prefix.
+/// 
 /// @see {@link PrivateKeyGenerator}, {@link PublicKeyGenerator}, {@link XPub}, {@link Mnemonic}
 /// @category Wallet SDK
-///
+/// 
 
 #[derive(Clone, CastFromJs)]
 #[wasm_bindgen(inspectable)]
@@ -40,7 +40,7 @@ impl XPrv {
         Ok(Self { inner })
     }
 
-    /// Create {@link XPrv} from `xprvxxxx..` string
+/// Create {@link XPrv} from `xprvxxxx..` string
     #[wasm_bindgen(js_name=fromXPrv)]
     pub fn from_xprv_str(xprv: String) -> Result<XPrv> {
         Ok(Self { inner: ExtendedPrivateKey::<SecretKey>::from_str(&xprv)? })

@@ -76,11 +76,11 @@ cfg_if! {
     }
 }
 
-///
+/// 
 /// UtxoProcessor class is the main coordinator that manages UTXO processing
 /// between multiple UtxoContext instances. It acts as a bridge between the
-/// Kaspa node RPC connection, address subscriptions and UtxoContext instances.
-///
+/// DNCoin node RPC connection, address subscriptions and UtxoContext instances.
+/// 
 /// @see {@link IUtxoProcessorArgs},
 /// {@link UtxoContext},
 /// {@link RpcClient},
@@ -88,7 +88,7 @@ cfg_if! {
 /// {@link IConnectEvent}
 /// {@link IDisconnectEvent}
 /// @category Wallet SDK
-///
+/// 
 #[derive(Clone, CastFromJs)]
 #[wasm_bindgen(inspectable)]
 pub struct UtxoProcessor {
@@ -97,11 +97,11 @@ pub struct UtxoProcessor {
 
 #[wasm_bindgen]
 impl UtxoProcessor {
-    /// UtxoProcessor constructor.
-    ///
-    ///
-    ///
-    /// @see {@link IUtxoProcessorArgs}
+/// UtxoProcessor constructor.
+/// ///
+/// ///
+/// ///
+/// @see {@link IUtxoProcessorArgs}
     #[wasm_bindgen(constructor)]
     pub fn ctor(js_value: IUtxoProcessorArgs) -> Result<UtxoProcessor> {
         let UtxoProcessorCreateArgs { rpc, network_id } = js_value.try_into()?;
@@ -123,14 +123,14 @@ impl UtxoProcessor {
         Ok(this)
     }
 
-    /// Starts the UtxoProcessor and begins processing UTXO and other notifications.
+/// Starts the UtxoProcessor and begins processing UTXO and other notifications.
     pub async fn start(&self) -> Result<()> {
         self.start_notification_task(self.inner.processor.multiplexer()).await?;
         self.inner.processor.start().await?;
         Ok(())
     }
 
-    /// Stops the UtxoProcessor and ends processing UTXO and other notifications.
+/// Stops the UtxoProcessor and ends processing UTXO and other notifications.
     pub async fn stop(&self) -> Result<()> {
         self.inner.processor.stop().await?;
         self.stop_notification_task().await?;
@@ -160,16 +160,16 @@ impl UtxoProcessor {
         processor.try_rpc_ctl().map(|ctl| ctl.is_connected()).unwrap_or(false) && processor.is_connected() && processor.is_running()
     }
 
-    ///
-    /// Set the coinbase transaction maturity period DAA score for a given network.
-    /// This controls the DAA period after which the user transactions are considered mature
-    /// and the wallet subsystem emits the transaction maturity event.
-    ///
-    /// @see {@link TransactionRecord}
-    /// @see {@link IUtxoProcessorEvent}
-    ///
-    /// @category Wallet SDK
-    ///
+/// ///
+/// Set the coinbase transaction maturity period DAA score for a given network.
+/// This controls the DAA period after which the user transactions are considered mature
+/// and the wallet subsystem emits the transaction maturity event.
+/// ///
+/// @see {@link TransactionRecord}
+/// @see {@link IUtxoProcessorEvent}
+/// ///
+/// @category Wallet SDK
+/// ///
     #[wasm_bindgen(js_name = "setCoinbaseTransactionMaturityDAA")]
     pub fn set_coinbase_transaction_maturity_period_daa_js(network_id: &NetworkIdT, value: u64) -> Result<()> {
         let network_id = NetworkId::try_cast_from(network_id)?.into_owned();
@@ -177,16 +177,16 @@ impl UtxoProcessor {
         Ok(())
     }
 
-    ///
-    /// Set the user transaction maturity period DAA score for a given network.
-    /// This controls the DAA period after which the user transactions are considered mature
-    /// and the wallet subsystem emits the transaction maturity event.
-    ///
-    /// @see {@link TransactionRecord}
-    /// @see {@link IUtxoProcessorEvent}
-    ///
-    /// @category Wallet SDK
-    ///
+/// ///
+/// Set the user transaction maturity period DAA score for a given network.
+/// This controls the DAA period after which the user transactions are considered mature
+/// and the wallet subsystem emits the transaction maturity event.
+/// ///
+/// @see {@link TransactionRecord}
+/// @see {@link IUtxoProcessorEvent}
+/// ///
+/// @category Wallet SDK
+/// ///
     #[wasm_bindgen(js_name = "setUserTransactionMaturityDAA")]
     pub fn set_user_transaction_maturity_period_daa_js(network_id: &NetworkIdT, value: u64) -> Result<()> {
         let network_id = NetworkId::try_cast_from(network_id)?.into_owned();

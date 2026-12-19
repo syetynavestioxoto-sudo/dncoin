@@ -40,7 +40,7 @@ use kaspa_hashes::{Hash, Hasher};
 pub const DEPTH: usize = 256;
 
 /// Compute the hash of an internal node from its left and right children.
-///
+/// 
 /// Uses the provided hasher `H` for domain-separated hashing:
 /// `H(left_bytes || right_bytes)`.
 #[inline]
@@ -51,10 +51,10 @@ pub fn hash_node<H: Hasher>(left: Hash, right: Hash) -> Hash {
 }
 
 /// Extract bit `d` of a key using big-endian bit ordering.
-///
+/// 
 /// - Bit 0 = MSB of byte 0 (used at the root-level split)
 /// - Bit 255 = LSB of byte 31 (used at the leaf-level split)
-///
+/// 
 /// Returns `true` if the bit is set (right branch), `false` if clear (left branch).
 #[inline]
 pub fn bit_at(key: &Hash, d: usize) -> bool {
@@ -62,7 +62,7 @@ pub fn bit_at(key: &Hash, d: usize) -> bool {
 }
 
 /// Precompute empty subtree hashes at runtime for every level of the tree.
-///
+/// 
 /// This exists **only** to validate `build.rs`-generated [`SmtHasher::EMPTY_HASHES`]
 /// in tests. Production code should use `H::EMPTY_HASHES` or `H::empty_root()` instead.
 #[cfg(test)]
@@ -76,28 +76,28 @@ fn compute_empty_hashes<H: Hasher>() -> alloc::boxed::Box<[Hash; DEPTH + 1]> {
 }
 
 /// Trait for hashers that can be used with [`tree::SparseMerkleTree`].
-///
+/// 
 /// Provides precomputed empty subtree hashes for efficient tree operations.
 /// Implementations for all BLAKE3-based hashers in `kaspa-hashes` are
 /// generated at build time via `build.rs`.
 pub trait SmtHasher: Hasher {
-    /// Hasher used for collapsed (single-leaf subtree) nodes.
-    ///
-    /// Domain-separated from the internal branch hasher to prevent
-    /// second-preimage attacks between branch and collapsed nodes.
+/// Hasher used for collapsed (single-leaf subtree) nodes.
+/// ///
+/// Domain-separated from the internal branch hasher to prevent
+/// second-preimage attacks between branch and collapsed nodes.
     type CollapsedHasher: Hasher;
 
-    /// Indexed by level (height from leaf):
-    /// - `[0]` = `ZERO_HASH` (canonical empty leaf)
-    /// - `[i]` = `hash_node(empty[i-1], empty[i-1])`
-    /// - `[DEPTH]` = root of a completely empty tree
-    ///
-    /// These are precomputed at build-time (via `build.rs`) to eliminate the
-    /// runtime cost of hashing empty subtrees. This is particularly important
-    /// for ZK guest programs where hashing is expensive and every cycle counts.
+/// Indexed by level (height from leaf):
+/// - `[0]` = `ZERO_HASH` (canonical empty leaf)
+/// - `[i]` = `hash_node(empty[i-1], empty[i-1])`
+/// - `[DEPTH]` = root of a completely empty tree
+/// ///
+/// These are precomputed at build-time (via `build.rs`) to eliminate the
+/// runtime cost of hashing empty subtrees. This is particularly important
+/// for ZK guest programs where hashing is expensive and every cycle counts.
     const EMPTY_HASHES: [Hash; DEPTH + 1];
 
-    /// Root hash of a completely empty tree — `EMPTY_HASHES[DEPTH]`.
+/// Root hash of a completely empty tree — `EMPTY_HASHES[DEPTH]`.
     #[inline]
     fn empty_root() -> Hash {
         Self::EMPTY_HASHES[DEPTH]
@@ -196,7 +196,7 @@ mod tests {
         assert_eq!(core::mem::size_of_val(&table), core::mem::size_of::<usize>());
     }
 
-    /// Validates that the build.rs-generated const matches runtime computation.
+/// Validates that the build.rs-generated const matches runtime computation.
     #[test]
     fn test_smt_hasher_matches_runtime_computation() {
         let computed = compute_empty_hashes::<H>();

@@ -202,21 +202,21 @@ mod fast_zk_tests {
                 |fields| {
                     fields.inputs[0].pop();
                 },
-                ExpectedZkError::StartsWith("Kaspa txscript error: ZK Integrity: Invalid Fr length:"),
+                ExpectedZkError::StartsWith("DNCoin txscript error: ZK Integrity: Invalid Fr length:"),
             ),
             (
                 "long public input",
                 |fields| {
                     fields.inputs[0].push(0);
                 },
-                ExpectedZkError::StartsWith("Kaspa txscript error: ZK Integrity: Invalid Fr length:"),
+                ExpectedZkError::StartsWith("DNCoin txscript error: ZK Integrity: Invalid Fr length:"),
             ),
             (
                 "out of field public input",
                 |fields| {
                     fields.inputs[0] = vec![0xff; 32];
                 },
-                ExpectedZkError::StartsWith("Kaspa txscript error: ZK Integrity: ARK serialization error:"),
+                ExpectedZkError::StartsWith("DNCoin txscript error: ZK Integrity: ARK serialization error:"),
             ),
             (
                 "truncated vk",

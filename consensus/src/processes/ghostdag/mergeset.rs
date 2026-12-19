@@ -44,9 +44,9 @@ pub fn unordered_mergeset_without_selected_parent<S: RelationsStoreReader + ?Siz
 /// Why a checked merge-set walk rejected a block's declared parents.
 #[derive(Debug)]
 pub(crate) enum CheckedMergesetError {
-    /// Duplicate hashes, or the edge that exposes a relation between declared parents.
+/// Duplicate hashes, or the edge that exposes a relation between declared parents.
     RelatedParents(Hash, Hash),
-    /// A reachability query failed. The walk handles untrusted parents, so it reports this rather than panicking.
+/// A reachability query failed. The walk handles untrusted parents, so it reports this rather than panicking.
     Reachability(ReachabilityError),
 }
 

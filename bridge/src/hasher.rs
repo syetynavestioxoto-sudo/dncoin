@@ -19,7 +19,7 @@ fn min_hash() -> f64 {
 /// Big gig (1e9)
 const BIG_GIG: f64 = 1_000_000_000.0;
 
-/// Kaspa difficulty representation
+/// DNCoin difficulty representation
 #[derive(Debug, Clone)]
 pub struct KaspaDiff {
     pub hash_value: f64,
@@ -44,8 +44,8 @@ impl KaspaDiff {
         self.hash_value = diff_to_hash(diff);
     }
 
-    /// Set difficulty value
-    /// Always uses standard calculation for all miners
+/// Set difficulty value
+/// Always uses standard calculation for all miners
     pub fn set_diff_value_for_miner(&mut self, diff: f64, _remote_app: &str) {
         // Always use standard calculation for all miners
         self.diff_value = diff;
@@ -287,8 +287,8 @@ pub fn generate_job_header(header_data: &[u8]) -> Vec<u64> {
 /// This matches what Ghostpool and other working implementations use
 /// Format: hash (64 hex chars) + timestamp_le (16 hex chars) = 80 hex chars total
 /// Uses Hash::to_string() to match the working stratum implementation exactly
-///
-/// NOTE: Timestamp is in MILLISECONDS (as per Kaspa block header format)
+/// 
+/// NOTE: Timestamp is in MILLISECONDS (as per DNCoin block header format)
 /// Pool uses: timestampLE.writeBigUInt64LE(timestamp) which writes u64 in LE
 pub fn generate_iceriver_job_params(pre_pow_hash: &kaspa_hashes::Hash, timestamp: u64) -> String {
     // Use Hash::to_string() to match working stratum code exactly
@@ -409,7 +409,7 @@ pub fn generate_large_job_params(header_data: &[u8], timestamp: u64) -> String {
 /// Calculate target from bits (compact format)
 /// Bits format: [exponent (1 byte)][mantissa (3 bytes)]
 /// Target = mantissa << (8 * (exponent - 3))
-/// This matches Kaspa's compact difficulty format
+/// This matches DNCoin's compact difficulty format
 pub fn calculate_target(bits: u64) -> BigUint {
     let exponent = bits >> 24; // First byte is exponent
     let mantissa = bits & 0xFFFFFF; // Last 3 bytes are mantissa

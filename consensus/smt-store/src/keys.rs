@@ -5,7 +5,7 @@ use zerocopy::{FromBytes, Immutable, IntoBytes, KnownLayout, TryFromBytes, Unali
 use crate::reverse_blue_score::ReverseBlueScore;
 
 /// Branch version key.
-///
+/// 
 /// Layout: `prefix(1) | depth(1) | node_key(32) | rev_blue_score(8) | block_hash(32)` = 74 bytes.
 /// Uses [`ReverseBlueScore`] so forward iteration yields latest versions first.
 #[derive(FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned, Clone, Copy)]
@@ -23,8 +23,8 @@ impl BranchVersionKey {
         Self { prefix, depth, node_key, rev_blue_score: ReverseBlueScore::new(blue_score), block_hash }
     }
 
-    /// Build a seek key for finding versions at or before `target_blue_score`.
-    /// block_hash is zeroed so the seek lands at the start of that score.
+/// Build a seek key for finding versions at or before `target_blue_score`.
+/// block_hash is zeroed so the seek lands at the start of that score.
     pub fn seek_key(prefix: u8, depth: u8, node_key: Hash, target_blue_score: u64) -> Self {
         Self {
             prefix,
@@ -35,7 +35,7 @@ impl BranchVersionKey {
         }
     }
 
-    /// Entity prefix: `prefix(1) | depth(1) | node_key(32)` = 34 bytes.
+/// Entity prefix: `prefix(1) | depth(1) | node_key(32)` = 34 bytes.
     pub const ENTITY_PREFIX_LEN: usize = 1 + 1 + 32;
 }
 
@@ -46,7 +46,7 @@ impl AsRef<[u8]> for BranchVersionKey {
 }
 
 /// Lane version key.
-///
+/// 
 /// Layout: `prefix(1) | lane_key(32) | rev_blue_score(8) | block_hash(32)` = 73 bytes.
 #[derive(FromBytes, IntoBytes, KnownLayout, Immutable, Unaligned, Clone, Copy)]
 #[repr(C)]
@@ -66,7 +66,7 @@ impl LaneVersionKey {
         Self { prefix, lane_key, rev_blue_score: ReverseBlueScore::new(target_blue_score), block_hash: Hash::from_bytes([0; 32]) }
     }
 
-    /// Entity prefix: `prefix(1) | lane_key(32)` = 33 bytes.
+/// Entity prefix: `prefix(1) | lane_key(32)` = 33 bytes.
     pub const ENTITY_PREFIX_LEN: usize = 1 + 32;
 }
 
@@ -77,7 +77,7 @@ impl AsRef<[u8]> for LaneVersionKey {
 }
 
 /// Distinguishes score index entry kinds.
-///
+/// 
 /// - `LeafUpdate` (0): a lane was inserted or updated at this score. Keyed by
 ///   the lane's own blue_score. Used by expiration logic to find stale lanes,
 ///   and by pruning to delete lane_version + branch_version entries
@@ -90,17 +90,17 @@ impl AsRef<[u8]> for LaneVersionKey {
 #[derive(TryFromBytes, IntoBytes, KnownLayout, Immutable, Unaligned, Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
 pub enum ScoreIndexKind {
-    /// Lane inserted or updated. Score = lane's blue_score.
+/// Lane inserted or updated. Score = lane's blue_score.
     LeafUpdate = 0,
     Structural = 1,
 }
 
 /// Score index key.
-///
+/// 
 /// Layout: `prefix(1) | rev_blue_score(8) | kind(1) | block_hash(32)` = 42 bytes.
 /// Value: concatenated lane keys (`N * 32` bytes).
 /// Uses [`ReverseBlueScore`] so forward iteration yields most recent touches first.
-///
+/// 
 /// `kind` sorts before `block_hash`, so all `LeafUpdate` entries for a given score
 /// are grouped together and sort before all `Structural` entries at that score.
 /// This lets `get_leaf_updates` seek past the `Structural` group efficiently.
@@ -118,7 +118,7 @@ impl ScoreIndexKey {
         Self { prefix, rev_blue_score: ReverseBlueScore::new(blue_score), kind, block_hash }
     }
 
-    /// Build a seek key for LeafUpdate entries at or before `target_blue_score`.
+/// Build a seek key for LeafUpdate entries at or before `target_blue_score`.
     pub fn seek_key(prefix: u8, target_blue_score: u64) -> Self {
         Self {
             prefix,
@@ -128,7 +128,7 @@ impl ScoreIndexKey {
         }
     }
 
-    /// Seek key for Structural entries at a specific score.
+/// Seek key for Structural entries at a specific score.
     pub fn seek_structural(prefix: u8, blue_score: u64) -> Self {
         Self {
             prefix,
@@ -138,13 +138,13 @@ impl ScoreIndexKey {
         }
     }
 
-    /// Score prefix: `prefix(1)` = 1 byte.
+/// Score prefix: `prefix(1)` = 1 byte.
     pub const SCORE_PREFIX_LEN: usize = 1;
 
-    /// Parse a `ScoreIndexKey` from a byte slice that may have a trailing batch_id suffix.
-    ///
-    /// Keys are 42 bytes (normal) or 46 bytes (IBD with `u32` batch_id suffix).
-    /// Returns a reference to the 42-byte prefix interpreted as `ScoreIndexKey`.
+/// Parse a `ScoreIndexKey` from a byte slice that may have a trailing batch_id suffix.
+/// ///
+/// Keys are 42 bytes (normal) or 46 bytes (IBD with `u32` batch_id suffix).
+/// Returns a reference to the 42-byte prefix interpreted as `ScoreIndexKey`.
     pub fn try_ref_from_key_bytes(bytes: &[u8]) -> Result<&Self, zerocopy::error::TryCastError<&[u8], Self>> {
         let (key, _suffix) = Self::try_ref_from_prefix(bytes)?;
         Ok(key)
@@ -152,7 +152,7 @@ impl ScoreIndexKey {
 }
 
 /// Score index key with batch_id suffix for IBD.
-///
+/// 
 /// Layout: `prefix(1) | rev_blue_score(8) | kind(1) | block_hash(32) | batch_id(4)` = 46 bytes.
 /// The batch_id prevents key collisions when multiple IBD chunks produce entries
 /// with the same `(blue_score, kind, block_hash)`.
@@ -182,9 +182,9 @@ impl AsRef<[u8]> for ScoreIndexKey {
 }
 
 /// Score index value.
-///
+/// 
 /// Layout: `max_depth(1) | lane_keys(N * 32)` — total `1 + N * 32` bytes.
-///
+/// 
 /// `max_depth` is the deepest branch depth touched by the block whose
 /// `(blue_score, kind, block_hash)` keys this entry. Pruning uses it to bound
 /// the depth range when issuing branch-version deletes (`0..=max_depth`)
@@ -197,8 +197,8 @@ pub struct ScoreIndexValue {
 }
 
 impl ScoreIndexValue {
-    /// Build the on-disk bytes for `(max_depth, lane_keys)` in the same
-    /// layout `Self::ref_from_bytes` reads back.
+/// Build the on-disk bytes for `(max_depth, lane_keys)` in the same
+/// layout `Self::ref_from_bytes` reads back.
     pub fn to_value_bytes(max_depth: u8, lane_keys: &[Hash]) -> Vec<u8> {
         let mut v = Vec::with_capacity(1 + lane_keys.len() * 32);
         v.push(max_depth);

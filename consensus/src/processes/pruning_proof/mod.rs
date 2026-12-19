@@ -254,10 +254,10 @@ impl PruningProofManager {
         proof.iter().map(|l| l.len()).sum::<usize>().min((approx_unique_full_levels + 1) * self.pruning_proof_m as usize)
     }
 
-    /// Returns the k + 1 chain blocks below this hash (inclusive). If data is missing
-    /// the search is halted and a partial chain is returned.
-    ///
-    /// The returned hashes are guaranteed to have GHOSTDAG data
+/// Returns the k + 1 chain blocks below this hash (inclusive). If data is missing
+/// the search is halted and a partial chain is returned.
+/// ///
+/// The returned hashes are guaranteed to have GHOSTDAG data
     pub(crate) fn get_ghostdag_chain_k_depth(&self, hash: Hash, ghostdag_k: KType) -> Vec<Hash> {
         let mut hashes = Vec::with_capacity(ghostdag_k as usize + 1);
         let mut current = hash;
@@ -446,7 +446,7 @@ trait GhostdagReaderExt
 where
     Self: GhostdagStoreReader,
 {
-    /// Extension method to get the block at blue depth `depth` from `high` via this store reader. Used by build and validate.
+/// Extension method to get the block at blue depth `depth` from `high` via this store reader. Used by build and validate.
     fn block_at_depth(&self, high: Hash, depth: u64) -> Result<Hash, ProofInternalError> {
         let high_gd = self
             .get_compact_data(high)

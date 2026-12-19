@@ -5,15 +5,15 @@ use borsh::{BorshDeserialize, BorshSerialize};
 /// fingerprints, child numbers, and chain codes.
 #[derive(Clone, Debug, Eq, PartialEq, PartialOrd, Ord, BorshSerialize, BorshDeserialize)]
 pub struct ExtendedKeyAttrs {
-    /// Depth in the key derivation hierarchy.
+/// Depth in the key derivation hierarchy.
     pub depth: Depth,
 
-    /// Parent fingerprint.
+/// Parent fingerprint.
     pub parent_fingerprint: KeyFingerprint,
 
-    /// Child number.
+/// Child number.
     pub child_number: ChildNumber,
 
-    /// Chain code.
+/// Chain code.
     pub chain_code: ChainCode,
 }

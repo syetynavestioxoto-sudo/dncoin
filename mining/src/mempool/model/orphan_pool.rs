@@ -17,16 +17,16 @@ use kaspa_utils::iter::IterExtensions;
 use std::sync::Arc;
 
 /// Pool of orphan transactions depending on some missing utxo entries
-///
+/// 
 /// ### Rust rewrite notes
-///
+/// 
 /// The 2 main design decisions are that [TransactionPool] and [OrphanPool] are
 /// both storing [MempoolTransaction]s instead of having distinct structures
 /// and these object are owned respectively by all_transactions and all_orphans
 /// fields without any other external reference so no smart pointer is needed.
-///
+/// 
 /// This has following consequences:
-///
+/// 
 /// - orphansByPreviousOutpoint maps an id instead of a transaction reference
 ///   introducing a indirection stage when the matching object is required.
 /// - "un-orphaning" a transaction induces a move of the object from orphan
@@ -34,7 +34,7 @@ use std::sync::Arc;
 pub(crate) struct OrphanPool {
     config: Arc<Config>,
     all_orphans: MempoolTransactionCollection,
-    /// Transactions dependencies formed by outputs present in pool - successor relations.
+/// Transactions dependencies formed by outputs present in pool - successor relations.
     chained_orphans: TransactionsEdges,
     outpoint_owner_id: OutpointIndex,
     last_expire_scan: u64,
@@ -79,9 +79,9 @@ impl OrphanPool {
         Ok(())
     }
 
-    /// Make room in the pool for at least `free_slots` new transactions.
-    ///
-    /// An error is returned if the pool is filled with high priority transactions.
+/// Make room in the pool for at least `free_slots` new transactions.
+/// ///
+/// An error is returned if the pool is filled with high priority transactions.
     fn limit_orphan_pool_size(&mut self) -> RuleResult<()> {
         const FREE_SLOTS: usize = 1;
 

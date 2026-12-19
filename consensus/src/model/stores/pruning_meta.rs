@@ -31,9 +31,9 @@ impl PruningMetaStores {
         }
     }
 
-    /// Represents the exact point of the current pruning point utxoset. Used in order to safely
-    /// progress the pruning point utxoset in batches and to allow recovery if the process crashes
-    /// during the pruning point utxoset movement
+/// Represents the exact point of the current pruning point utxoset. Used in order to safely
+/// progress the pruning point utxoset in batches and to allow recovery if the process crashes
+/// during the pruning point utxoset movement
     pub fn utxoset_position(&self) -> StoreResult<Hash> {
         self.utxoset_position_access.read()
     }
@@ -42,26 +42,26 @@ impl PruningMetaStores {
         self.utxoset_position_access.write(BatchDbWriter::new(batch), &pruning_utxoset_position)
     }
 
-    /// Flip the sync flag in the same batch as your other writes
+/// Flip the sync flag in the same batch as your other writes
     pub fn set_pruning_utxoset_stable_flag(&mut self, batch: &mut WriteBatch, stable: bool) -> StoreResult<()> {
         self.utxoset_stable_flag_access.write(BatchDbWriter::new(batch), &stable)
     }
 
-    /// Read the flag; default to true if missing - this is important because a node upgrading should have this value true
-    /// as all non staging consensuses had a stable utxoset previously
+/// Read the flag; default to true if missing - this is important because a node upgrading should have this value true
+/// as all non staging consensuses had a stable utxoset previously
     pub fn pruning_utxoset_stable_flag(&self) -> bool {
         self.utxoset_stable_flag_access.read().optional().unwrap().unwrap_or(true)
     }
 
-    /// Represents blocks in the anticone of the current pruning point which may lack a block body
-    /// These blocks need to be kept track of as they require trusted validation,
-    /// so that downloading of further blocks on top of them could resume
+/// Represents blocks in the anticone of the current pruning point which may lack a block body
+/// These blocks need to be kept track of as they require trusted validation,
+/// so that downloading of further blocks on top of them could resume
     pub fn set_body_missing_anticone(&mut self, batch: &mut WriteBatch, body_missing_anticone: Vec<Hash>) -> StoreResult<()> {
         self.body_missing_anticone_blocks.write(BatchDbWriter::new(batch), &body_missing_anticone)
     }
 
-    /// Default to empty if missing - this is important because a node upgrading should have this value empty
-    /// since all non staging consensuses had no missing body anticone previously
+/// Default to empty if missing - this is important because a node upgrading should have this value empty
+/// since all non staging consensuses had no missing body anticone previously
     pub fn get_body_missing_anticone(&self) -> Vec<Hash> {
         self.body_missing_anticone_blocks.read().optional().unwrap().unwrap_or(vec![])
     }
@@ -75,7 +75,7 @@ impl PruningMetaStores {
         self.smt_stable_flag_access.write(BatchDbWriter::new(batch), &stable)
     }
 
-    /// Default to true if missing — upgrading nodes had no SMT state to sync.
+/// Default to true if missing — upgrading nodes had no SMT state to sync.
     pub fn pruning_smt_stable_flag(&self) -> bool {
         self.smt_stable_flag_access.read().optional().unwrap().unwrap_or(true)
     }

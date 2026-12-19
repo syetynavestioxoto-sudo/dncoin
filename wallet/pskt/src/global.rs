@@ -16,27 +16,27 @@ type Xpub = kaspa_bip32::ExtendedPublicKey<secp256k1::PublicKey>;
 #[serde(rename_all = "camelCase")]
 #[builder(default)]
 pub struct Global {
-    /// The version number of this PSKT.
+/// The version number of this PSKT.
     pub version: Version,
-    /// The version number of the transaction being built.
+/// The version number of the transaction being built.
     pub tx_version: u16,
     #[builder(setter(strip_option))]
-    /// The transaction locktime to use if no inputs specify a required locktime.
+/// The transaction locktime to use if no inputs specify a required locktime.
     pub fallback_lock_time: Option<u64>,
 
     pub inputs_modifiable: bool,
     pub outputs_modifiable: bool,
 
-    /// The number of inputs in this PSKT.
+/// The number of inputs in this PSKT.
     pub input_count: usize,
-    /// The number of outputs in this PSKT.
+/// The number of outputs in this PSKT.
     pub output_count: usize,
-    /// A map from xpub to the used key fingerprint and derivation path as defined by BIP 32.
+/// A map from xpub to the used key fingerprint and derivation path as defined by BIP 32.
     pub xpubs: BTreeMap<Xpub, KeySource>,
     pub id: Option<TransactionId>,
-    /// Proprietary key-value pairs for this output.
+/// Proprietary key-value pairs for this output.
     pub proprietaries: BTreeMap<String, serde_value::Value>,
-    /// Unknown key-value pairs for this output.
+/// Unknown key-value pairs for this output.
     #[serde(flatten)]
     pub unknowns: BTreeMap<String, serde_value::Value>,
     #[serde(with = "kaspa_utils::serde_bytes_optional")]
@@ -150,37 +150,37 @@ impl Default for Global {
 #[derive(thiserror::Error, Debug, Clone, PartialEq, Eq)]
 pub enum CombineError {
     #[error("The version numbers are not the same")]
-    /// The version numbers are not the same.
+/// The version numbers are not the same.
     VersionMismatch {
-        /// Attempted to combine a PSKT with `this` version.
+///     /// Attempted to combine a PSKT with `this` version.
         this: Version,
-        /// Into a PSKT with `that` version.
+///     /// Into a PSKT with `that` version.
         that: Version,
     },
     #[error("The transaction version numbers are not the same")]
     TxVersionMismatch {
-        /// Attempted to combine a PSKT with `this` tx version.
+///     /// Attempted to combine a PSKT with `this` tx version.
         this: u16,
-        /// Into a PSKT with `that` tx version.
+///     /// Into a PSKT with `that` tx version.
         that: u16,
     },
     #[error("The transaction lock times are not the same")]
     LockTimeMismatch {
-        /// Attempted to combine a PSKT with `this` lock times.
+///     /// Attempted to combine a PSKT with `this` lock times.
         this: u64,
-        /// Into a PSKT with `that` lock times.
+///     /// Into a PSKT with `that` lock times.
         that: u64,
     },
     #[error("The transaction ids are not the same")]
     TransactionIdMismatch {
-        /// Attempted to combine a PSKT with `this` tx id.
+///     /// Attempted to combine a PSKT with `this` tx id.
         this: TransactionId,
-        /// Into a PSKT with `that` tx id.
+///     /// Into a PSKT with `that` tx id.
         that: TransactionId,
     },
 
     #[error("combining PSKT, key-source conflict for xpub {0}")]
-    /// Xpubs have inconsistent key sources.
+/// Xpubs have inconsistent key sources.
     InconsistentKeySources(Xpub),
 
     #[error("Two different unknown field values")]
@@ -189,14 +189,14 @@ pub enum CombineError {
     NotCompatibleProprietary(crate::utils::Error<String, serde_value::Value>),
     #[error("The transaction payloads are not compatible")]
     PayloadMismatch {
-        /// lhs
+///     /// lhs
         this: Option<Vec<u8>>,
-        /// rhs
+///     /// rhs
         that: Option<Vec<u8>>,
     },
     #[error("Payload requires PSKT version 1 or higher, but current version is {version}")]
     PayloadRequiresHigherVersion {
-        /// Current PSKT version
+///     /// Current PSKT version
         version: Version,
     },
 }

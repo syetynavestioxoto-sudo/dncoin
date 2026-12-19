@@ -51,8 +51,8 @@ impl Error for OverflowError {}
 
 impl MuHash {
     #[inline]
-    /// return an empty initialized set.
-    /// when finalized it should be equal to a finalized set with all elements removed.
+/// return an empty initialized set.
+/// when finalized it should be equal to a finalized set with all elements removed.
     pub fn new() -> Self {
         Self { numerator: U3072::one(), denominator: U3072::one() }
     }

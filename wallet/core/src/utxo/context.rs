@@ -81,21 +81,21 @@ pub enum UtxoEntryVariant {
 }
 
 pub struct Context {
-    /// Mature (Confirmed) UTXOs
+/// Mature (Confirmed) UTXOs
     pub(crate) mature: Vec<UtxoEntryReference>,
-    /// UTXOs that are pending confirmation
+/// UTXOs that are pending confirmation
     pub(crate) pending: AHashMap<UtxoEntryId, UtxoEntryReference>,
-    /// UTXOs that are in stasis (freshly minted coinbase transactions only)
+/// UTXOs that are in stasis (freshly minted coinbase transactions only)
     pub(crate) stasis: AHashMap<UtxoEntryId, UtxoEntryReference>,
-    /// All UTXOs in possession of this context instance
+/// All UTXOs in possession of this context instance
     pub(crate) map: AHashMap<UtxoEntryId, UtxoEntryReference>,
-    /// Outgoing transactions that have not yet been confirmed.
-    /// Confirmation occurs when the transaction UTXOs are
-    /// removed from the context by the UTXO change notification.
+/// Outgoing transactions that have not yet been confirmed.
+/// Confirmation occurs when the transaction UTXOs are
+/// removed from the context by the UTXO change notification.
     pub(crate) outgoing: AHashMap<TransactionId, OutgoingTransaction>,
-    /// Total balance of all UTXOs in this context (mature, pending)
+/// Total balance of all UTXOs in this context (mature, pending)
     balance: Option<Balance>,
-    /// Addresses monitored by this UTXO context
+/// Addresses monitored by this UTXO context
     addresses: Arc<DashSet<Arc<Address>>>,
 }
 
@@ -147,20 +147,20 @@ impl Inner {
     }
 }
 
-///
+/// 
 ///  UtxoContext is a data structure responsible for monitoring multiple addresses
 /// for transactions.  It scans the address set for existing UtxoEntry records, then
 /// monitors for transaction-related events in order to maintain a consistent view
 /// on that UtxoEntry set throughout its connection lifetime.
-///
+/// 
 /// UtxoContext typically represents a single wallet account, but can monitor any set
 /// of addresses. When receiving transaction events, UtxoContext detects types of these
 /// events and emits corresponding notifications on the UtxoProcessor event multiplexer.
-///
+/// 
 /// In addition to standard monitoring, UtxoContext works in conjunction with the
 /// TransactionGenerator to track outgoing transactions in an effort to segregate
 /// different types of UtxoEntry updates (regular incoming vs. change).
-///
+/// 
 #[derive(Clone)]
 pub struct UtxoContext {
     inner: Arc<Inner>,
@@ -242,8 +242,8 @@ impl UtxoContext {
         Ok(balance)
     }
 
-    /// Process pending transaction. Remove mature UTXO entries and add them to the consumed set.
-    /// Produces a notification on the even multiplexer.
+/// Process pending transaction. Remove mature UTXO entries and add them to the consumed set.
+/// Produces a notification on the even multiplexer.
     pub(crate) async fn register_outgoing_transaction(&self, pending_tx: &PendingTransaction) -> Result<()> {
         {
             let current_daa_score =
@@ -275,8 +275,8 @@ impl UtxoContext {
         Ok(())
     }
 
-    /// Cancel outgoing transaction in case of a submission error. Removes [`OutgoingTransaction`] from the
-    /// [`UtxoProcessor`] and returns UtxoEntries from the outgoing transaction back to the mature pool.
+/// Cancel outgoing transaction in case of a submission error. Removes [`OutgoingTransaction`] from the
+/// [`UtxoProcessor`] and returns UtxoEntries from the outgoing transaction back to the mature pool.
     pub(crate) async fn cancel_outgoing_transaction(&self, pending_tx: &PendingTransaction) -> Result<()> {
         self.processor().cancel_outgoing_transaction(pending_tx.id());
 
@@ -290,8 +290,8 @@ impl UtxoContext {
         Ok(())
     }
 
-    /// Insert `utxo_entry` into the `UtxoSet`.
-    /// NOTE: The insert will be ignored if already present in the inner map.
+/// Insert `utxo_entry` into the `UtxoSet`.
+/// NOTE: The insert will be ignored if already present in the inner map.
     pub async fn insert(&self, utxo_entry: UtxoEntryReference, current_daa_score: u64, force_maturity: bool) -> Result<()> {
         let mut context = self.context();
         if let std::collections::hash_map::Entry::Vacant(e) = context.map.entry(utxo_entry.id().clone()) {
@@ -391,7 +391,7 @@ impl UtxoContext {
         Ok(removed)
     }
 
-    /// This function handles `Pending` to `Mature` transformation.
+/// This function handles `Pending` to `Mature` transformation.
     pub async fn promote(&self, utxos: Vec<UtxoEntryReference>) -> Result<()> {
         let transactions = HashMap::group_from(utxos.iter().map(|utxo| (utxo.transaction_id(), utxo.clone())));
 
@@ -417,7 +417,7 @@ impl UtxoContext {
         Ok(())
     }
 
-    /// This function handles `Stasis` to `Pending` transformation.
+/// This function handles `Stasis` to `Pending` transformation.
     pub async fn revive(&self, utxos: Vec<UtxoEntryReference>) -> Result<()> {
         let transactions = HashMap::group_from(utxos.into_iter().map(|utxo| (utxo.transaction_id(), utxo)));
 

@@ -109,13 +109,13 @@ struct Inner {
     account_guard: Arc<AsyncMutex<()>>,
 }
 
-///
+/// 
 /// `Wallet` represents a single wallet instance.
 /// It is the main data structure responsible for
 /// managing a runtime wallet.
-///
+/// 
 /// @category Wallet API
-///
+/// 
 #[derive(Clone)]
 pub struct Wallet {
     inner: Arc<Inner>,
@@ -183,7 +183,7 @@ impl Wallet {
         Arc::new(self)
     }
 
-    /// Helper fn for creating the wallet using a builder pattern.
+/// Helper fn for creating the wallet using a builder pattern.
     pub fn with_network_id(self, network_id: NetworkId) -> Self {
         self.set_network_id(&network_id).expect("Unable to set network id");
         self
@@ -303,9 +303,9 @@ impl Wallet {
                 self.active_accounts().first()
             }
 
-            /// For end-user wallets only - selects an account only if there
-            /// is only a single account currently active in the wallet.
-            /// Can be used to automatically select the default account.
+///         /// For end-user wallets only - selects an account only if there
+///         /// is only a single account currently active in the wallet.
+///         /// Can be used to automatically select the default account.
             pub async fn autoselect_default_account_if_single(self: &Arc<Wallet>) -> Result<()> {
                 if self.active_accounts().len() == 1 {
                     self.select(self.default_active_account().as_ref()).await?;
@@ -313,7 +313,7 @@ impl Wallet {
                 Ok(())
             }
 
-            /// Select an account as 'active'. Supply `None` to remove active selection.
+///         /// Select an account as 'active'. Supply `None` to remove active selection.
             pub async fn select(self: &Arc<Self>, account: Option<&Arc<dyn Account>>) -> Result<()> {
                 *self.inner.selected_account.lock().unwrap() = account.cloned();
                 if let Some(account) = account {
@@ -326,7 +326,7 @@ impl Wallet {
                 Ok(())
             }
 
-            /// Get currently selected account
+///         /// Get currently selected account
             pub fn account(&self) -> Result<Arc<dyn Account>> {
                 self.inner.selected_account.lock().unwrap().clone().ok_or_else(|| Error::AccountSelection)
             }
@@ -336,7 +336,7 @@ impl Wallet {
         }
     }
 
-    /// Loads a wallet from storage. Accounts are not activated by this call.
+/// Loads a wallet from storage. Accounts are not activated by this call.
     async fn open_impl(
         self: &Arc<Wallet>,
         wallet_secret: &Secret,
@@ -404,7 +404,7 @@ impl Wallet {
         Ok(account_descriptors)
     }
 
-    /// Loads a wallet from storage. Accounts are not activated by this call.
+/// Loads a wallet from storage. Accounts are not activated by this call.
     pub async fn open(
         self: &Arc<Wallet>,
         wallet_secret: &Secret,
@@ -454,7 +454,7 @@ impl Wallet {
         Ok(ids)
     }
 
-    /// Activates accounts (performs account address space counts, initializes balance tracking, etc.)
+/// Activates accounts (performs account address space counts, initializes balance tracking, etc.)
     pub async fn activate_accounts(self: &Arc<Wallet>, account_ids: Option<&[AccountId]>, _guard: &WalletGuard<'_>) -> Result<()> {
         // This is a wrapper of activate_accounts_impl() that catches errors and notifies the UI
         if let Err(err) = self.activate_accounts_impl(account_ids).await {
@@ -1603,11 +1603,11 @@ impl Wallet {
         Ok(account)
     }
 
-    /// Perform a "2d" scan of account derivations while scanning addresses
-    /// in each account (UTXOs up to `address_scan_extent` address derivation).
-    /// Report back the last account index that has UTXOs. The scan is performed
-    /// until we have encountered at least `account_scan_extent` of empty
-    /// accounts.
+/// Perform a "2d" scan of account derivations while scanning addresses
+/// in each account (UTXOs up to `address_scan_extent` address derivation).
+/// Report back the last account index that has UTXOs. The scan is performed
+/// until we have encountered at least `account_scan_extent` of empty
+/// accounts.
     pub async fn scan_bip44_accounts(
         self: &Arc<Self>,
         bip39_mnemonic: Secret,
@@ -1837,7 +1837,7 @@ mod test {
         let result = wallet.get_info().await;
         println!("wallet.get_info(): {result:#?}");
 
-        let address = Address::try_from("kaspatest:qz7ulu4c25dh7fzec9zjyrmlhnkzrg4wmf89q7gzr3gfrsj3uz6xjceef60sd")?;
+        let address = Address::try_from("dnctest:qz7ulu4c25dh7fzec9zjyrmlhnkzrg4wmf89q7gzr3gfrsj3uz6xjceef60sd")?;
 
         let utxo_context =
             self::create_utxos_context_with_addresses(rpc_api.clone(), vec![address.clone()], current_daa_score, utxo_processor)
@@ -1846,7 +1846,7 @@ mod test {
         let utxo_set_balance = utxo_context.calculate_balance().await;
         println!("get_utxos_by_addresses: {utxo_set_balance:?}");
 
-        let to_address = Address::try_from("kaspatest:qpakxqlesqywgkq7rg4wyhjd93kmw7trkl3gpa3vd5flyt59a43yyn8vu0w8c")?;
+        let to_address = Address::try_from("dnctest:qpakxqlesqywgkq7rg4wyhjd93kmw7trkl3gpa3vd5flyt59a43yyn8vu0w8c")?;
         let mut iter = UtxoIterator::new(&utxo_context);
         let utxo = iter.next().unwrap();
         let utxo = (*utxo.utxo).clone();

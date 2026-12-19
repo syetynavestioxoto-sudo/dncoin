@@ -12,7 +12,7 @@ use kaspa_wallet_pskt::{
 use std::collections::HashSet;
 
 #[derive(Default, Handler)]
-#[help("Send a Kaspa transaction to a public address")]
+#[help("Send a DNCoin transaction to a public address")]
 pub struct Pskb;
 
 impl Pskb {

@@ -29,7 +29,7 @@ impl TestBlockBuilder {
         Self { processor }
     }
 
-    /// Test-only helper method for building a block template with specific parents
+/// Test-only helper method for building a block template with specific parents
     pub(crate) fn build_block_template_with_parents(
         &self,
         parents: Vec<Hash>,

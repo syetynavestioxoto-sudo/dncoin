@@ -37,8 +37,8 @@ export interface IComputeCommit {
 
 #[wasm_bindgen]
 extern "C" {
-    /// WASM (TypeScript) type representing `IComputeCommit | ComputeCommit`.
-    /// @category Consensus
+/// WASM (TypeScript) type representing `IComputeCommit | ComputeCommit`.
+/// @category Consensus
     #[wasm_bindgen(typescript_type = "IComputeCommit | ComputeCommit")]
     pub type ComputeCommitT;
 }

@@ -146,9 +146,9 @@ export interface IGenesisCovenantGroup {
 
 #[wasm_bindgen]
 extern "C" {
-    /// WASM (TypeScript) type representing an array of [`GenesisCovenantGroup`] objects.
-    ///
-    /// @category Consensus
+/// WASM (TypeScript) type representing an array of [`GenesisCovenantGroup`] objects.
+/// ///
+/// @category Consensus
     #[wasm_bindgen(extends = js_sys::Array, typescript_type = "(IGenesisCovenantGroup | GenesisCovenantGroup)[]")]
     pub type GenesisCovenantGroupArrayT;
 }
@@ -165,7 +165,7 @@ impl TryFrom<&GenesisCovenantGroupArrayT> for Vec<CoreGenesisCovenantGroup> {
 }
 
 /// A genesis covenant group for bulk covenant binding population.
-///
+/// 
 /// All listed outputs are bound to the same covenant id, derived from the
 /// authorizing input outpoint and this exact ordered output list.
 /// @category Consensus

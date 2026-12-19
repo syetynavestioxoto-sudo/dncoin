@@ -52,7 +52,7 @@ pub fn activity_leaf(tx_id: &Hash, version: u16, merge_idx: u32) -> Hash {
 }
 
 /// Compute the activity digest for a lane's transactions in a mergeset block.
-///
+/// 
 /// Merkle root over the activity leaves using `H_seq` (SeqCommitMerkleBranch).
 /// Standard convention: a single-leaf tree returns the leaf itself.
 #[inline]
@@ -61,7 +61,7 @@ pub fn activity_digest_lane(leaves: impl ExactSizeIterator<Item = Hash>) -> Hash
 }
 
 /// Streaming activity digest builder for no-heap environments (ZK guests).
-///
+/// 
 /// Produces the same root as [`activity_digest_lane`] but processes leaves
 /// one at a time without heap allocation.
 pub type ActivityDigestBuilder = StreamingMerkleBuilder<SeqCommitMerkleBranch>;
@@ -103,7 +103,7 @@ pub fn miner_payload_hash(payload: &[u8]) -> Hash {
 /// `kaspa_consensus_core::hashing::HasherExtensions::write_blue_work`:
 /// strip leading zeros from the big-endian bytes, then write
 /// `le_u64(len) || stripped_bytes`.
-///
+/// 
 /// Inlined here (rather than reusing the trait method) because
 /// `kaspa-consensus-core` pulls in a std-only dependency tree and
 /// `kaspa-seq-commit` must stay `no_std`-compatible. The
@@ -128,7 +128,7 @@ pub fn miner_payload_leaf(input: MinerPayloadLeafInput<'_>) -> Hash {
 }
 
 /// Compute the miner payload root from payload leaves.
-///
+/// 
 /// Merkle root using `H_seq` (SeqCommitMerkleBranch).
 /// Standard convention: a single-leaf tree returns the leaf itself.
 #[inline]
@@ -146,7 +146,7 @@ pub fn smt_leaf_hash(input: &SmtLeafInput<'_>) -> Hash {
 }
 
 /// Compute the payload digest: `H_seq(context_hash, payload_root)`.
-///
+/// 
 /// Combines the mergeset context and miner payload into a single hash
 /// that can be stored and reused without access to block transactions.
 #[inline]
@@ -306,8 +306,8 @@ mod tests {
         assert_ne!(base, activity_root_hash(&h(9), &h(7)));
     }
 
-    /// The activity-root domain separates `(inactivity_shortcut, lanes_root)` from
-    /// the raw active-lanes SMT root.
+/// The activity-root domain separates `(inactivity_shortcut, lanes_root)` from
+/// the raw active-lanes SMT root.
     #[test]
     fn activity_root_identity_vs_wrap_diverges() {
         let lanes_root = h(42);
@@ -340,10 +340,10 @@ mod tests {
         assert_eq!(miner_payload_leaf(input), expected);
     }
 
-    /// Preimage parity: captures the raw bytes fed into a hasher by
-    /// `write_blue_work_be` and `HasherExtensions::write_blue_work` and
-    /// compares them directly. If either encoding ever drifts, this test
-    /// breaks before any hash collision could mask the change.
+/// Preimage parity: captures the raw bytes fed into a hasher by
+/// `write_blue_work_be` and `HasherExtensions::write_blue_work` and
+/// compares them directly. If either encoding ever drifts, this test
+/// breaks before any hash collision could mask the change.
     #[test]
     fn write_blue_work_be_preimage_matches_consensus_core() {
         use alloc::vec::Vec;

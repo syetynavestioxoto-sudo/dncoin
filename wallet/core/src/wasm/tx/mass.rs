@@ -11,7 +11,7 @@ use workflow_wasm::convert::*;
 
 /// `maximumStandardTransactionMass()` returns the maximum transaction
 /// size allowed by the network.
-///
+/// 
 /// @category Wallet SDK
 /// @see {@link calculateTransactionMass}
 /// @see {@link updateTransactionMass}
@@ -24,13 +24,13 @@ pub fn maximum_standard_transaction_mass() -> u64 {
 /// `calculateTransactionMass()` returns the mass of the passed transaction.
 /// If the transaction is invalid, or the mass can not be calculated
 /// the function throws an error.
-///
+/// 
 /// The mass value must not exceed the maximum standard transaction mass
 /// that can be obtained using `maximumStandardTransactionMass()`.
-///
+/// 
 /// @category Wallet SDK
 /// @see {@link maximumStandardTransactionMass}
-///
+/// 
 #[wasm_bindgen(js_name = calculateTransactionMass)]
 pub fn calculate_unsigned_transaction_mass(network_id: NetworkIdT, tx: &TransactionT, minimum_signatures: Option<u16>) -> Result<u64> {
     let tx = Transaction::try_cast_from(tx)?;
@@ -45,18 +45,18 @@ pub fn calculate_unsigned_transaction_mass(network_id: NetworkIdT, tx: &Transact
 
 /// `updateTransactionMass()` updates the storage mass property of the passed transaction.
 /// If the transaction is invalid, the function throws an error.
-///
+/// 
 /// The function returns `true` if the mass is within the maximum standard transaction mass and
 /// the transaction mass is updated. Otherwise, the function returns `false`.
-///
+/// 
 /// This is similar to `calculateTransactionMass()` but modifies the supplied
 /// `Transaction` object.
-///
+/// 
 /// @category Wallet SDK
 /// @see {@link maximumStandardTransactionMass}
 /// @see {@link calculateTransactionMass}
 /// @see {@link calculateTransactionFee}
-///
+/// 
 #[wasm_bindgen(js_name = updateTransactionMass)]
 pub fn update_unsigned_transaction_mass(network_id: NetworkIdT, tx: &Transaction, minimum_signatures: Option<u16>) -> Result<bool> {
     let network_id = NetworkId::try_owned_from(network_id)?;
@@ -78,12 +78,12 @@ pub fn update_unsigned_transaction_mass(network_id: NetworkIdT, tx: &Transaction
 /// accepted by the network. If the transaction is invalid or the mass can not be calculated,
 /// the function throws an error. If the mass exceeds the maximum standard transaction mass,
 /// the function returns `undefined`.
-///
+/// 
 /// @category Wallet SDK
 /// @see {@link maximumStandardTransactionMass}
 /// @see {@link calculateTransactionMass}
 /// @see {@link updateTransactionMass}
-///
+/// 
 #[wasm_bindgen(js_name = calculateTransactionFee)]
 pub fn calculate_unsigned_transaction_fee(
     network_id: NetworkIdT,
@@ -106,11 +106,11 @@ pub fn calculate_unsigned_transaction_fee(
 /// meant to use this function by itself and should use `calculateTransactionMass()` instead.
 /// This function purely exists for diagnostic purposes and to help with complex algorithms that
 /// may require a manual UTXO selection for identifying UTXOs and outputs needed for low storage mass.
-///
+/// 
 /// @category Wallet SDK
 /// @see {@link maximumStandardTransactionMass}
 /// @see {@link calculateTransactionMass}
-///
+/// 
 #[wasm_bindgen(js_name = calculateStorageMass)]
 pub fn calculate_storage_mass(network_id: NetworkIdT, input_values: &NumberArray, output_values: &NumberArray) -> Result<Option<u64>> {
     let network_id = NetworkId::try_owned_from(network_id)?;

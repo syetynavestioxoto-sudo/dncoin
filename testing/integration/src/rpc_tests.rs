@@ -1021,7 +1021,7 @@ async fn transactions_by_accepting_block_test() {
 }
 
 /// End-to-end test for `get_seq_commit_lane_proof` over both gRPC and wRPC.
-///
+/// 
 /// `cargo test --release --package kaspa-testing-integration --lib -- rpc_tests::seq_commit_lane_proof_test`
 #[tokio::test]
 async fn seq_commit_lane_proof_test() {

@@ -64,8 +64,8 @@ struct ProofLevelContext<'a> {
 }
 
 impl ProofLevelContext<'_> {
-    /// Returns an option of the hash of the challenger and defender's common ancestor at this level.
-    /// If no such ancestor exists, returns None.
+/// Returns an option of the hash of the challenger and defender's common ancestor at this level.
+/// If no such ancestor exists, returns None.
     fn find_common_ancestor(challenger: &Self, defender: &Self) -> Option<Hash> {
         let mut current = challenger.selected_tip;
         let mut challenger_gd_of_current = challenger.ghostdag_store.get_compact_data(current).unwrap();
@@ -82,7 +82,7 @@ impl ProofLevelContext<'_> {
         }
     }
 
-    /// Returns the blue work difference between the level selected tip and `ancestor`
+/// Returns the blue work difference between the level selected tip and `ancestor`
     fn blue_work_diff(&self, ancestor: Hash) -> BlueWorkType {
         self.ghostdag_store
             .get_blue_work(self.selected_tip)
@@ -90,14 +90,14 @@ impl ProofLevelContext<'_> {
             .saturating_sub(self.ghostdag_store.get_blue_work(ancestor).unwrap())
     }
 
-    /// Returns the overall blue score for this level (essentially the level selected tip blue score)
+/// Returns the overall blue score for this level (essentially the level selected tip blue score)
     fn blue_score(&self) -> u64 {
         self.ghostdag_store.get_blue_score(self.selected_tip).unwrap()
     }
 }
 
 impl ProofContext {
-    /// Build the full context from the proof
+/// Build the full context from the proof
     fn from_proof(
         ppm: &PruningProofManager,
         proof: &PruningPointProof,
@@ -320,7 +320,7 @@ impl ProofContext {
         Ok(ControlFlow::Continue(ctx))
     }
 
-    /// Returns a per-level context
+/// Returns a per-level context
     fn level(&self, level: BlockLevel) -> ProofLevelContext<'_> {
         ProofLevelContext {
             ghostdag_store: &self.ghostdag_stores[level as usize],
@@ -330,14 +330,14 @@ impl ProofContext {
 }
 
 impl PruningProofManager {
-    /// Validates an incoming pruning point proof against the current consensus.
-    ///
-    /// The function reconstructs temporary stores for both the
-    /// challenger proof and the current (defender) consensus, validates all
-    /// selected tips, and compares blue work including pruning-period work.
-    ///
-    /// Returns `Ok(())` if the proof is valid and superior, or an appropriate
-    /// `PruningImportError` otherwise.
+/// Validates an incoming pruning point proof against the current consensus.
+/// ///
+/// The function reconstructs temporary stores for both the
+/// challenger proof and the current (defender) consensus, validates all
+/// selected tips, and compares blue work including pruning-period work.
+/// ///
+/// Returns `Ok(())` if the proof is valid and superior, or an appropriate
+/// `PruningImportError` otherwise.
     pub fn validate_pruning_point_proof(
         &self,
         proof: &PruningPointProof,
@@ -367,18 +367,18 @@ impl PruningProofManager {
         )?)
     }
 
-    /// Compares two MLS pruning proofs and determines whether the challenger supersedes the defender.
-    ///
-    /// The comparison is performed level-by-level, considering only levels that satisfy the
-    /// ≥2M threshold. When a common ancestor exists at a given level, the proofs are
-    /// compared by their accumulated blue work from that ancestor onward, including the
-    /// respective pruning-period work; otherwise, if no common ancestor is found, the
-    /// challenger is considered better only if it possesses a qualifying level where the
-    /// defender does not.
-    ///
-    /// The challenger is considered better only if it is *strictly* superior according to
-    /// these criteria. In case of equality, or when no strict advantage can be established,
-    /// the defender is favored to preserve stability.
+/// Compares two MLS pruning proofs and determines whether the challenger supersedes the defender.
+/// ///
+/// The comparison is performed level-by-level, considering only levels that satisfy the
+/// ≥2M threshold. When a common ancestor exists at a given level, the proofs are
+/// compared by their accumulated blue work from that ancestor onward, including the
+/// respective pruning-period work; otherwise, if no common ancestor is found, the
+/// challenger is considered better only if it possesses a qualifying level where the
+/// defender does not.
+/// ///
+/// The challenger is considered better only if it is *strictly* superior according to
+/// these criteria. In case of equality, or when no strict advantage can be established,
+/// the defender is favored to preserve stability.
     fn compare_proofs_inner(
         &self,
         defender: ProofContext,
@@ -445,11 +445,11 @@ impl PruningProofManager {
         Err(ProofWeakness::NotEnoughHeaders)
     }
 
-    /// Compares two MLS pruning proofs and determines whether the challenger supersedes the defender.
-    ///
-    /// See [`PruningProofManager::compare_proofs_inner`] for more details.
-    ///
-    /// Exposed here for local revalidation needs.
+/// Compares two MLS pruning proofs and determines whether the challenger supersedes the defender.
+/// ///
+/// See [`PruningProofManager::compare_proofs_inner`] for more details.
+/// ///
+/// Exposed here for local revalidation needs.
     pub(crate) fn _compare_proofs(
         &self,
         defender: &PruningPointProof,

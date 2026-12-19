@@ -88,8 +88,8 @@ impl Config {
         }
     }
 
-    /// Build a default config.
-    /// The mass limits should be obtained from [`kaspa_consensus_core::config::params::Params::block_mass_limits`].
+/// Build a default config.
+/// The mass limits should be obtained from [`kaspa_consensus_core::config::params::Params::block_mass_limits`].
     #[allow(
         clippy::arithmetic_side_effects,
         reason = "If there's an overflow, the program will panic on startup, which is acceptable since it indicates a misconfiguration."
@@ -134,7 +134,7 @@ impl Config {
         self
     }
 
-    /// Returns the minimum standard fee/mass ratio currently required by the mempool
+/// Returns the minimum standard fee/mass ratio currently required by the mempool
     pub(crate) fn minimum_feerate(&self) -> f64 {
         // The parameter minimum_relay_transaction_fee is in sompi/kg units so divide by 1000 to get sompi/gram
         self.minimum_relay_transaction_fee as f64 / 1000.0

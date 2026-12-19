@@ -36,12 +36,12 @@ declare! {
     "#,
 }
 
-///
+/// 
 /// UtxoContext is a class that provides a way to track addresses activity
-/// on the Kaspa network.  When an address is registered with UtxoContext
+/// on the DNCoin network.  When an address is registered with UtxoContext
 /// it aggregates all UTXO entries for that address and emits events when
 /// any activity against these addresses occurs.
-///
+/// 
 /// UtxoContext constructor accepts {@link IUtxoContextArgs} interface that
 /// can contain an optional id parameter.  If supplied, this `id` parameter
 /// will be included in all notifications emitted by the UtxoContext as
@@ -49,32 +49,32 @@ declare! {
 /// transactions occur. If not provided, a random id will be generated. This id
 /// typically represents an account id in the context of a wallet application.
 /// The integrated Wallet API uses UtxoContext to represent wallet accounts.
-///
+/// 
 /// **Exchanges:** if you are building an exchange wallet, it is recommended
 /// to use UtxoContext for each user account.  This way you can track and isolate
 /// each user activity (use address set, balances, transaction records).
-///
+/// 
 /// UtxoContext maintains a real-time cumulative balance of all addresses
 /// registered against it and provides balance update notification events
 /// when the balance changes.
-///
+/// 
 /// The UtxoContext balance is comprised of 3 values:
 /// - `mature`: amount of funds available for spending.
 /// - `pending`: amount of funds that are being received.
 /// - `outgoing`: amount of funds that are being sent but are not yet accepted by the network.
-///
+/// 
 /// Please see {@link IBalance} interface for more details.
-///
+/// 
 /// UtxoContext can be supplied as a UTXO source to the transaction {@link Generator}
 /// allowing the {@link Generator} to create transactions using the
 /// UTXO entries it manages.
-///
+/// 
 /// **IMPORTANT:** UtxoContext is meant to represent a single account.  It is not
 /// designed to be used as a global UTXO manager for all addresses in a very large
 /// wallet (such as an exchange wallet). For such use cases, it is recommended to
 /// perform manual UTXO management by subscribing to UTXO notifications using
 /// {@link RpcClient.subscribeUtxosChanged} and {@link RpcClient.getUtxosByAddresses}.
-///
+/// 
 /// @see {@link IUtxoContextArgs},
 /// {@link UtxoProcessor},
 /// {@link Generator},
@@ -88,9 +88,9 @@ declare! {
 /// {@link IDiscoveryEvent},
 /// {@link IBalanceEvent},
 /// {@link ITransactionRecord}
-///
+/// 
 /// @category Wallet SDK
-///
+/// 
 #[derive(Clone, CastFromJs)]
 #[wasm_bindgen(inspectable)]
 pub struct UtxoContext {
@@ -120,7 +120,7 @@ impl UtxoContext {
         Ok(UtxoContext { inner })
     }
 
-    /// Performs a scan of the given addresses and registers them in the context for event notifications.
+/// Performs a scan of the given addresses and registers them in the context for event notifications.
     #[wasm_bindgen(js_name = "trackAddresses")]
     pub async fn track_addresses(&self, addresses: AddressOrStringArrayT, optional_current_daa_score: Option<BigInt>) -> Result<()> {
         let current_daa_score = if let Some(big_int) = optional_current_daa_score {
@@ -133,16 +133,16 @@ impl UtxoContext {
         Ok(())
     }
 
-    /// Unregister a list of addresses from the context. This will stop tracking of these addresses.
+/// Unregister a list of addresses from the context. This will stop tracking of these addresses.
     #[wasm_bindgen(js_name = "unregisterAddresses")]
     pub async fn unregister_addresses(&self, addresses: AddressOrStringArrayT) -> Result<()> {
         let addresses: Vec<Address> = addresses.try_into()?;
         self.inner().unregister_addresses(addresses).await
     }
 
-    /// Clear the UtxoContext.  Unregister all addresses and clear all UTXO entries.
-    /// IMPORTANT: This function must be manually called when disconnecting or re-connecting to the node
-    /// (followed by address re-registration).  
+/// Clear the UtxoContext.  Unregister all addresses and clear all UTXO entries.
+/// IMPORTANT: This function must be manually called when disconnecting or re-connecting to the node
+/// (followed by address re-registration).  
     pub async fn clear(&self) -> Result<()> {
         self.inner().clear().await
     }
@@ -164,20 +164,20 @@ impl UtxoContext {
     //     Ok(array.unchecked_into())
     // }
 
-    ///
-    /// Returns a range of mature UTXO entries that are currently
-    /// managed by the UtxoContext and are available for spending.
-    ///
-    /// NOTE: This function is provided for informational purposes only.
-    /// **You should not manage UTXO entries manually if they are owned by UtxoContext.**
-    ///
-    /// The resulting range may be less than requested if UTXO entries
-    /// have been spent asynchronously by UtxoContext or by other means
-    /// (i.e. UtxoContext has received notification from the network that
-    /// UtxoEntries have been spent externally).
-    ///
-    /// UtxoEntries are kept in in the ascending sorted order by their amount.
-    ///
+/// ///
+/// Returns a range of mature UTXO entries that are currently
+/// managed by the UtxoContext and are available for spending.
+/// ///
+/// NOTE: This function is provided for informational purposes only.
+/// **You should not manage UTXO entries manually if they are owned by UtxoContext.**
+/// ///
+/// The resulting range may be less than requested if UTXO entries
+/// have been spent asynchronously by UtxoContext or by other means
+/// (i.e. UtxoContext has received notification from the network that
+/// UtxoEntries have been spent externally).
+/// ///
+/// UtxoEntries are kept in in the ascending sorted order by their amount.
+/// ///
     #[wasm_bindgen(js_name = "getMatureRange")]
     pub fn mature_range(&self, mut from: usize, mut to: usize) -> Result<UtxoEntryReferenceArrayT> {
         let context = self.context();
@@ -201,14 +201,14 @@ impl UtxoContext {
         Ok(array.unchecked_into())
     }
 
-    /// Obtain the length of the mature UTXO entries that are currently
-    /// managed by the UtxoContext.
+/// Obtain the length of the mature UTXO entries that are currently
+/// managed by the UtxoContext.
     #[wasm_bindgen(getter, js_name = "matureLength")]
     pub fn mature_length(&self) -> usize {
         self.context().mature.len()
     }
 
-    /// Returns pending UTXO entries that are currently managed by the UtxoContext.
+/// Returns pending UTXO entries that are currently managed by the UtxoContext.
     #[wasm_bindgen(js_name = "getPending")]
     pub fn pending(&self) -> Result<UtxoEntryReferenceArrayT> {
         let context = self.context();
@@ -219,13 +219,13 @@ impl UtxoContext {
         Ok(array.unchecked_into())
     }
 
-    /// Current {@link Balance} of the UtxoContext.
+/// Current {@link Balance} of the UtxoContext.
     #[wasm_bindgen(getter, js_name = "balance")]
     pub fn balance(&self) -> Option<Balance> {
         self.inner().balance().map(Balance::from)
     }
 
-    /// Current {@link BalanceStrings} of the UtxoContext.
+/// Current {@link BalanceStrings} of the UtxoContext.
     #[wasm_bindgen(getter, js_name = "balanceStrings")]
     pub fn balance_strings(&self) -> Result<Option<BalanceStrings>> {
         let network_id = self.inner.processor().network_id().ok();

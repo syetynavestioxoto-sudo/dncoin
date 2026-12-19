@@ -96,11 +96,11 @@ pub struct JobSender<T> {
 }
 
 impl<T> JobSender<T> {
-    /// Attempts to send a message into the job channel. If the channel already contains a message, `selector`
-    /// is applied to choose which one of them remains. Parallel senders might result in undefined message
-    /// selection, the failing sender will receive `TrySendError::Full`.
-    ///
-    /// If the channel is closed, this method returns an error.
+/// Attempts to send a message into the job channel. If the channel already contains a message, `selector`
+/// is applied to choose which one of them remains. Parallel senders might result in undefined message
+/// selection, the failing sender will receive `TrySendError::Full`.
+/// ///
+/// If the channel is closed, this method returns an error.
     pub fn try_send<F>(&self, mut msg: T, mut selector: F) -> Result<(), JobTrySendError<T>>
     where
         F: FnMut(T, T) -> T,

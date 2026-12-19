@@ -74,8 +74,8 @@ pub struct ConsensusStorage {
     pub smt_metadata_store: Arc<DbSmtMetadataStore>,
 
     // "Last Known Good" caches
-    /// The "last known good" virtual state. To be used by any logic which does not want to wait
-    /// for a possible virtual state write to complete but can rather settle with the last known state
+/// The "last known good" virtual state. To be used by any logic which does not want to wait
+/// for a possible virtual state write to complete but can rather settle with the last known state
     pub lkg_virtual_state: LkgVirtualState,
 }
 

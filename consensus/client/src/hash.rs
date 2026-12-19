@@ -27,9 +27,9 @@ export interface ICovenantAuthorizedOutput {
 
 #[wasm_bindgen]
 extern "C" {
-    /// WASM (TypeScript) type representing an array of covenant authorized outputs.
-    ///
-    /// @category Consensus
+/// WASM (TypeScript) type representing an array of covenant authorized outputs.
+/// ///
+/// @category Consensus
     #[wasm_bindgen(extends = js_sys::Array, typescript_type = "ICovenantAuthorizedOutput[]")]
     pub type CovenantAuthorizedOutputArrayT;
 }
@@ -85,14 +85,14 @@ impl TransactionSigningHashECDSA {
 }
 
 /// Computes the covenant ID from the genesis outpoint and its authorized outputs.
-///
+/// 
 /// `genesis_outpoint` may be a [`TransactionOutpoint`] instance or a
 /// compatible plain object: `{ transactionId: HexString, index: number }`.
-///
+/// 
 /// `auth_outputs` is a JS array of objects, each with:
 /// - `index: number` — position of this output in the transaction's output array
 /// - `output: TransactionOutput | ITransactionOutput` — the authorized output
-///
+/// 
 /// @category Consensus
 #[wasm_bindgen(js_name = covenantId)]
 pub fn js_covenant_id(genesis_outpoint: &TransactionOutpointT, auth_outputs: &CovenantAuthorizedOutputArrayT) -> Result<native::Hash> {

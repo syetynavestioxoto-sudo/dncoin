@@ -272,7 +272,7 @@ impl Account {
 
     async fn derivation_scan(
         self: &Arc<Self>,
-        ctx: &Arc<KaspaCli>,
+        ctx: &Arc<DNCoinCli>,
         start: usize,
         count: usize,
         window: usize,

@@ -212,19 +212,19 @@ impl MiningManager {
         }
     }
 
-    /// Dynamically builds a transaction selector based on the specific state of the ready transactions frontier
+/// Dynamically builds a transaction selector based on the specific state of the ready transactions frontier
     pub(crate) fn build_selector(&self) -> Box<dyn TemplateTransactionSelector> {
         self.mempool.read().build_selector()
     }
 
-    /// Returns realtime feerate estimations based on internal mempool state
+/// Returns realtime feerate estimations based on internal mempool state
     pub(crate) fn get_realtime_feerate_estimations(&self) -> FeerateEstimations {
         let args = FeerateEstimatorArgs::new(self.config.network_blocks_per_second, self.config.mempool_mass_cofactors.reference);
         let estimator = self.mempool.read().build_feerate_estimator(args);
         estimator.calc_estimations(self.config.minimum_feerate())
     }
 
-    /// Returns realtime feerate estimations based on internal mempool state with additional verbose data
+/// Returns realtime feerate estimations based on internal mempool state with additional verbose data
     pub(crate) fn get_realtime_feerate_estimations_verbose(
         &self,
         consensus: &dyn ConsensusApi,
@@ -270,7 +270,7 @@ impl MiningManager {
         Ok(resp)
     }
 
-    /// Clears the block template cache, forcing the next call to get_block_template to build a new block template.
+/// Clears the block template cache, forcing the next call to get_block_template to build a new block template.
     #[cfg(test)]
     pub(crate) fn clear_block_template(&self) {
         self.block_template_cache.clear();
@@ -281,17 +281,17 @@ impl MiningManager {
         BlockTemplateBuilder::new()
     }
 
-    /// validate_and_insert_transaction validates the given transaction, and
-    /// adds it to the set of known transactions that have not yet been
-    /// added to any block.
-    ///
-    /// The validation is constrained by a Replace by fee policy applied
-    /// to double spends in the mempool. For more information, see [`RbfPolicy`].
-    ///
-    /// On success, returns transactions that where unorphaned following the insertion
-    /// of the provided transaction.
-    ///
-    /// The returned transactions are references of objects owned by the mempool.
+/// validate_and_insert_transaction validates the given transaction, and
+/// adds it to the set of known transactions that have not yet been
+/// added to any block.
+/// ///
+/// The validation is constrained by a Replace by fee policy applied
+/// to double spends in the mempool. For more information, see [`RbfPolicy`].
+/// ///
+/// On success, returns transactions that where unorphaned following the insertion
+/// of the provided transaction.
+/// ///
+/// The returned transactions are references of objects owned by the mempool.
     pub fn validate_and_insert_transaction(
         &self,
         consensus: &dyn ConsensusApi,
@@ -303,9 +303,9 @@ impl MiningManager {
         self.validate_and_insert_mutable_transaction(consensus, MutableTransaction::from_tx(transaction), priority, orphan, rbf_policy)
     }
 
-    /// Exposed for tests only
-    ///
-    /// See `validate_and_insert_transaction`
+/// Exposed for tests only
+/// ///
+/// See `validate_and_insert_transaction`
     pub(crate) fn validate_and_insert_mutable_transaction(
         &self,
         consensus: &dyn ConsensusApi,
@@ -409,14 +409,14 @@ impl MiningManager {
         accepted_transactions
     }
 
-    /// Validates a batch of transactions, handling iteratively only the independent ones, and
-    /// adds those to the set of known transactions that have not yet been added to any block.
-    ///
-    /// The validation is constrained by a Replace by fee policy applied
-    /// to double spends in the mempool. For more information, see [`RbfPolicy`].
-    ///
-    /// Returns transactions that where unorphaned following the insertion of the provided
-    /// transactions. The returned transactions are references of objects owned by the mempool.
+/// Validates a batch of transactions, handling iteratively only the independent ones, and
+/// adds those to the set of known transactions that have not yet been added to any block.
+/// ///
+/// The validation is constrained by a Replace by fee policy applied
+/// to double spends in the mempool. For more information, see [`RbfPolicy`].
+/// ///
+/// Returns transactions that where unorphaned following the insertion of the provided
+/// transactions. The returned transactions are references of objects owned by the mempool.
     pub fn validate_and_insert_transaction_batch(
         &self,
         consensus: &dyn ConsensusApi,
@@ -549,14 +549,14 @@ impl MiningManager {
             .or(Some(transactions.len()))
     }
 
-    /// Try to return a mempool transaction by its id.
-    ///
-    /// Note: the transaction is an orphan if tx.is_fully_populated() returns false.
+/// Try to return a mempool transaction by its id.
+/// ///
+/// Note: the transaction is an orphan if tx.is_fully_populated() returns false.
     pub fn get_transaction(&self, transaction_id: &TransactionId, query: TransactionQuery) -> Option<MutableTransaction> {
         self.mempool.read().get_transaction(transaction_id, query)
     }
 
-    /// Returns whether the mempool holds this transaction in any form.
+/// Returns whether the mempool holds this transaction in any form.
     pub fn has_transaction(&self, transaction_id: &TransactionId, query: TransactionQuery) -> bool {
         self.mempool.read().has_transaction(transaction_id, query)
     }
@@ -584,10 +584,10 @@ impl MiningManager {
         (transactions, orphans)
     }
 
-    /// get_transactions_by_addresses returns the sending and receiving transactions for
-    /// a set of addresses.
-    ///
-    /// Note: a transaction is an orphan if tx.is_fully_populated() returns false.
+/// get_transactions_by_addresses returns the sending and receiving transactions for
+/// a set of addresses.
+/// ///
+/// Note: a transaction is an orphan if tx.is_fully_populated() returns false.
     pub fn get_transactions_by_addresses(
         &self,
         script_public_keys: &ScriptPublicKeySet,
@@ -898,12 +898,12 @@ impl MiningManagerProxy {
         consensus.clone().spawn_blocking(move |c| self.inner.get_block_template(c, &miner_data)).await
     }
 
-    /// Returns realtime feerate estimations based on internal mempool state
+/// Returns realtime feerate estimations based on internal mempool state
     pub async fn get_realtime_feerate_estimations(self) -> FeerateEstimations {
         spawn_blocking(move || self.inner.get_realtime_feerate_estimations()).await.unwrap()
     }
 
-    /// Returns realtime feerate estimations based on internal mempool state with additional verbose data
+/// Returns realtime feerate estimations based on internal mempool state with additional verbose data
     pub async fn get_realtime_feerate_estimations_verbose(
         self,
         consensus: &ConsensusProxy,
@@ -912,13 +912,13 @@ impl MiningManagerProxy {
         consensus.clone().spawn_blocking(move |c| self.inner.get_realtime_feerate_estimations_verbose(c, prefix)).await
     }
 
-    /// Validates a transaction and adds it to the set of known transactions that have not yet been
-    /// added to any block.
-    ///
-    /// The validation is constrained by a Replace by fee policy applied
-    /// to double spends in the mempool. For more information, see [`RbfPolicy`].
-    ///
-    /// The returned transactions are references of objects owned by the mempool.
+/// Validates a transaction and adds it to the set of known transactions that have not yet been
+/// added to any block.
+/// ///
+/// The validation is constrained by a Replace by fee policy applied
+/// to double spends in the mempool. For more information, see [`RbfPolicy`].
+/// ///
+/// The returned transactions are references of objects owned by the mempool.
     pub async fn validate_and_insert_transaction(
         self,
         consensus: &ConsensusProxy,
@@ -933,14 +933,14 @@ impl MiningManagerProxy {
             .await
     }
 
-    /// Validates a batch of transactions, handling iteratively only the independent ones, and
-    /// adds those to the set of known transactions that have not yet been added to any block.
-    ///
-    /// The validation is constrained by a Replace by fee policy applied
-    /// to double spends in the mempool. For more information, see [`RbfPolicy`].
-    ///
-    /// Returns transactions that where unorphaned following the insertion of the provided
-    /// transactions. The returned transactions are references of objects owned by the mempool.
+/// Validates a batch of transactions, handling iteratively only the independent ones, and
+/// adds those to the set of known transactions that have not yet been added to any block.
+/// ///
+/// The validation is constrained by a Replace by fee policy applied
+/// to double spends in the mempool. For more information, see [`RbfPolicy`].
+/// ///
+/// Returns transactions that where unorphaned following the insertion of the provided
+/// transactions. The returned transactions are references of objects owned by the mempool.
     pub async fn validate_and_insert_transaction_batch(
         self,
         consensus: &ConsensusProxy,
@@ -979,14 +979,14 @@ impl MiningManagerProxy {
         consensus.clone().spawn_blocking(move |c| self.inner.revalidate_high_priority_transactions(c, transaction_ids_sender)).await;
     }
 
-    /// Try to return a mempool transaction by its id.
-    ///
-    /// Note: the transaction is an orphan if tx.is_fully_populated() returns false.
+/// Try to return a mempool transaction by its id.
+/// ///
+/// Note: the transaction is an orphan if tx.is_fully_populated() returns false.
     pub async fn get_transaction(self, transaction_id: TransactionId, query: TransactionQuery) -> Option<MutableTransaction> {
         spawn_blocking(move || self.inner.get_transaction(&transaction_id, query)).await.unwrap()
     }
 
-    /// Returns whether the mempool holds this transaction in any form.
+/// Returns whether the mempool holds this transaction in any form.
     pub async fn has_transaction(self, transaction_id: TransactionId, query: TransactionQuery) -> bool {
         spawn_blocking(move || self.inner.has_transaction(&transaction_id, query)).await.unwrap()
     }
@@ -999,10 +999,10 @@ impl MiningManagerProxy {
         spawn_blocking(move || self.inner.get_all_transactions(query)).await.unwrap()
     }
 
-    /// get_transactions_by_addresses returns the sending and receiving transactions for
-    /// a set of addresses.
-    ///
-    /// Note: a transaction is an orphan if tx.is_fully_populated() returns false.
+/// get_transactions_by_addresses returns the sending and receiving transactions for
+/// a set of addresses.
+/// ///
+/// Note: a transaction is an orphan if tx.is_fully_populated() returns false.
     pub async fn get_transactions_by_addresses(
         self,
         script_public_keys: ScriptPublicKeySet,
@@ -1011,26 +1011,26 @@ impl MiningManagerProxy {
         spawn_blocking(move || self.inner.get_transactions_by_addresses(&script_public_keys, query)).await.unwrap()
     }
 
-    /// Returns whether a transaction id was registered as accepted in the mempool, meaning
-    /// that the consensus accepted a block containing it and said block was handled by the
-    /// mempool.
-    ///
-    /// Registered transaction ids expire after a delay and are unregistered from the mempool.
-    /// So a returned value of true means with certitude that the transaction was accepted and
-    /// a false means either the transaction was never accepted or it was but beyond the expiration
-    /// delay.
+/// Returns whether a transaction id was registered as accepted in the mempool, meaning
+/// that the consensus accepted a block containing it and said block was handled by the
+/// mempool.
+/// ///
+/// Registered transaction ids expire after a delay and are unregistered from the mempool.
+/// So a returned value of true means with certitude that the transaction was accepted and
+/// a false means either the transaction was never accepted or it was but beyond the expiration
+/// delay.
     pub async fn has_accepted_transaction(self, transaction_id: TransactionId) -> bool {
         spawn_blocking(move || self.inner.has_accepted_transaction(&transaction_id)).await.unwrap()
     }
 
-    /// Returns a vector of unaccepted transactions.
-    /// For more details, see [`Self::has_accepted_transaction()`].
+/// Returns a vector of unaccepted transactions.
+/// For more details, see [`Self::has_accepted_transaction()`].
     pub async fn unaccepted_transactions(self, transactions: Vec<TransactionId>) -> Vec<TransactionId> {
         spawn_blocking(move || self.inner.unaccepted_transactions(transactions)).await.unwrap()
     }
 
-    /// Returns a vector with all transaction ids that are neither in the mempool, nor in the orphan pool
-    /// nor accepted.
+/// Returns a vector with all transaction ids that are neither in the mempool, nor in the orphan pool
+/// nor accepted.
     pub async fn unknown_transactions(self, transactions: Vec<TransactionId>) -> Vec<TransactionId> {
         spawn_blocking(move || self.inner.unknown_transactions(transactions)).await.unwrap()
     }
@@ -1043,8 +1043,8 @@ impl MiningManagerProxy {
         self.inner.counters.p2p_tx_count_sample()
     }
 
-    /// Returns a recent sample of transaction count which is not necessarily accurate
-    /// but is updated enough for being used as a stats/metric
+/// Returns a recent sample of transaction count which is not necessarily accurate
+/// but is updated enough for being used as a stats/metric
     pub fn transaction_count_sample(&self, query: TransactionQuery) -> u64 {
         let mut count = 0;
         if query.include_transaction_pool() {
@@ -1065,28 +1065,28 @@ impl MiningManagerProxy {
 
 /// Represents statistical information about fee rates of transactions.
 struct Stats {
-    /// The maximum fee rate observed.
+/// The maximum fee rate observed.
     max: f64,
-    /// The median fee rate observed.
+/// The median fee rate observed.
     median: f64,
-    /// The minimum fee rate observed.
+/// The minimum fee rate observed.
     min: f64,
 }
 /// Calculates the maximum, median, and minimum fee rates (fee per unit mass)
 /// for a set of transactions, excluding the first transaction which is assumed
 /// to be the coinbase transaction.
-///
+/// 
 /// # Arguments
-///
+/// 
 /// * `transactions` - A vector of `Transaction` objects. The first transaction
 ///   is assumed to be the coinbase transaction and is excluded from fee rate
 ///   calculations.
 /// * `calculated_fees` - A vector of fees associated with the transactions.
 ///   This vector should have one less element than the `transactions` vector
 ///   since the first transaction (coinbase) does not have a fee.
-///
+/// 
 /// # Returns
-///
+/// 
 /// Returns an `Option<Stats>` containing the maximum, median, and minimum fee
 /// rates if the input vectors are valid. Returns `None` if the vectors are
 /// empty or if the lengths are inconsistent.

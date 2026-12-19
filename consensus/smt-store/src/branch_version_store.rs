@@ -10,7 +10,7 @@ use crate::maybe_fork::{MaybeFork, Verified};
 use kaspa_smt::store::Node;
 
 /// Branch Versions.
-///
+/// 
 /// One immutable entry per `(branch, block)` pair where the branch value
 /// changed. Written once by `apply_block`, never modified.
 pub struct DbBranchVersionStore {
@@ -74,11 +74,11 @@ impl DbBranchVersionStore {
         Ok(count)
     }
 
-    /// Find the latest canonical version in `[min_blue_score, target_blue_score]`.
-    ///
-    /// Iterates via `get_at` from `target_blue_score` downward, stopping at
-    /// `min_blue_score`. Returns the first entry where `is_canonical(block_hash)`
-    /// is true.
+/// Find the latest canonical version in `[min_blue_score, target_blue_score]`.
+/// ///
+/// Iterates via `get_at` from `target_blue_score` downward, stopping at
+/// `min_blue_score`. Returns the first entry where `is_canonical(block_hash)`
+/// is true.
     pub fn get_at_canonical(
         &self,
         depth: u8,
@@ -96,7 +96,7 @@ impl DbBranchVersionStore {
         Ok(None)
     }
 
-    /// Test helper: unbounded-target variant of [`Self::get_at_canonical`].
+/// Test helper: unbounded-target variant of [`Self::get_at_canonical`].
     #[cfg(test)]
     pub fn get(
         &self,
@@ -108,11 +108,11 @@ impl DbBranchVersionStore {
         self.get_at_canonical(depth, node_key, u64::MAX, min_blue_score, is_canonical)
     }
 
-    /// Iterate versions for `(depth, node_key)` from `target_blue_score` downward.
-    ///
-    /// Returns `MaybeFork<Node>` carrying both `score` and
-    /// `block_hash` from the key. Caller verifies canonicality and
-    /// picks the first match.
+/// Iterate versions for `(depth, node_key)` from `target_blue_score` downward.
+/// ///
+/// Returns `MaybeFork<Node>` carrying both `score` and
+/// `block_hash` from the key. Caller verifies canonicality and
+/// picks the first match.
     pub fn get_at(
         &self,
         depth: u8,

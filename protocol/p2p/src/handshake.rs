@@ -5,7 +5,7 @@ use crate::{IncomingRoute, KaspadMessagePayloadType, Router};
 use crate::{common::ProtocolError, dequeue_with_timeout, make_message};
 use kaspa_core::debug;
 
-/// Implements the Kaspa peer-to-peer handshake protocol
+/// Implements the DNCoin peer-to-peer handshake protocol
 pub struct KaspadHandshake<'a> {
     router: &'a Router,
     version_receiver: IncomingRoute,
@@ -14,7 +14,7 @@ pub struct KaspadHandshake<'a> {
 }
 
 impl<'a> KaspadHandshake<'a> {
-    /// Builds the handshake object and subscribes to handshake messages
+/// Builds the handshake object and subscribes to handshake messages
     pub fn new(router: &'a Router) -> Self {
         Self {
             router,
@@ -53,8 +53,8 @@ impl<'a> KaspadHandshake<'a> {
         Ok(())
     }
 
-    /// Exchange `Ready` messages with the peer. This is the final step of the handshake protocol and should
-    /// only be called after all flows corresponding to the version exchange info are registered.
+/// Exchange `Ready` messages with the peer. This is the final step of the handshake protocol and should
+/// only be called after all flows corresponding to the version exchange info are registered.
     pub async fn exchange_ready_messages(&mut self) -> Result<(), ProtocolError> {
         debug!("starting ready flow");
 
@@ -67,7 +67,7 @@ impl<'a> KaspadHandshake<'a> {
         Ok(())
     }
 
-    /// Performs the handshake with the peer, essentially exchanging version messages
+/// Performs the handshake with the peer, essentially exchanging version messages
     pub async fn handshake(&mut self, self_version_message: VersionMessage) -> Result<VersionMessage, ProtocolError> {
         // Run both send and receive flows concurrently -- this is critical in order to avoid a handshake deadlock
         let (send_res, recv_res) = tokio::join!(

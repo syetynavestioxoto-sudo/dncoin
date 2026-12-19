@@ -6,13 +6,13 @@ use crate::imports::*;
 pub use kaspa_consensus_client::{TryIntoUtxoEntryReferences, UtxoEntryReference};
 
 pub enum Maturity {
-    /// Coinbase UTXO that has not reached stasis period.
+/// Coinbase UTXO that has not reached stasis period.
     Stasis,
-    /// Coinbase UTXO that has reached stasis period
-    /// but has not reached coinbase maturity period or
-    /// user UTXO that has not reached user maturity period.
+/// Coinbase UTXO that has reached stasis period
+/// but has not reached coinbase maturity period or
+/// user UTXO that has not reached user maturity period.
     Pending,
-    /// UTXO that has reached maturity period.
+/// UTXO that has reached maturity period.
     Confirmed,
 }
 

@@ -18,12 +18,12 @@ impl<'a, T: ReachabilityStore + ?Sized> ReindexOperationContext<'a, T> {
         Self { store, subtree_sizes: BlockHashMap::new(), _depth: depth, slack }
     }
 
-    /// Traverses the reachability subtree that's defined by the new child
-    /// block and reallocates reachability interval space
-    /// such that another reindexing is unlikely to occur shortly
-    /// thereafter. It does this by traversing down the reachability
-    /// tree until it finds a block with an interval size that's greater than
-    /// its subtree size. See `propagate_interval` for further details.
+/// Traverses the reachability subtree that's defined by the new child
+/// block and reallocates reachability interval space
+/// such that another reindexing is unlikely to occur shortly
+/// thereafter. It does this by traversing down the reachability
+/// tree until it finds a block with an interval size that's greater than
+/// its subtree size. See `propagate_interval` for further details.
     pub(super) fn reindex_intervals(&mut self, new_child: Hash, reindex_root: Hash) -> Result<()> {
         let mut current = new_child;
 
@@ -80,31 +80,31 @@ impl<'a, T: ReachabilityStore + ?Sized> ReindexOperationContext<'a, T> {
         self.propagate_interval(current)
     }
 
-    ///
-    /// Core (BFS) algorithms used during reindexing (see `count_subtrees` and `propagate_interval` below)
-    ///
-    ///
-    /// count_subtrees counts the size of each subtree under this block,
-    /// and populates self.subtree_sizes with the results.
-    /// It is equivalent to the following recursive implementation:
-    ///
-    /// fn count_subtrees(&mut self, block: Hash) -> Result<u64> {
-    ///     let mut subtree_size = 0u64;
-    ///     for child in self.store.get_children(block)?.iter().cloned() {
-    ///         subtree_size += self.count_subtrees(child)?;
-    ///     }
-    ///     self.subtree_sizes.insert(block, subtree_size + 1);
-    ///     Ok(subtree_size + 1)
-    /// }
-    ///
-    /// However, we are expecting (linearly) deep trees, and so a
-    /// recursive stack-based approach is inefficient and will hit
-    /// recursion limits. Instead, the same logic was implemented
-    /// using a (queue-based) BFS method. At a high level, the
-    /// algorithm uses BFS for reaching all leaves and pushes
-    /// intermediate updates from leaves via parent chains until all
-    /// size information is gathered at the root of the operation
-    /// (i.e. at block).
+/// ///
+/// Core (BFS) algorithms used during reindexing (see `count_subtrees` and `propagate_interval` below)
+/// ///
+/// ///
+/// count_subtrees counts the size of each subtree under this block,
+/// and populates self.subtree_sizes with the results.
+/// It is equivalent to the following recursive implementation:
+/// ///
+/// fn count_subtrees(&mut self, block: Hash) -> Result<u64> {
+///     let mut subtree_size = 0u64;
+///     for child in self.store.get_children(block)?.iter().cloned() {
+///         subtree_size += self.count_subtrees(child)?;
+///     }
+///     self.subtree_sizes.insert(block, subtree_size + 1);
+///     Ok(subtree_size + 1)
+/// }
+/// ///
+/// However, we are expecting (linearly) deep trees, and so a
+/// recursive stack-based approach is inefficient and will hit
+/// recursion limits. Instead, the same logic was implemented
+/// using a (queue-based) BFS method. At a high level, the
+/// algorithm uses BFS for reaching all leaves and pushes
+/// intermediate updates from leaves via parent chains until all
+/// size information is gathered at the root of the operation
+/// (i.e. at block).
     fn count_subtrees(&mut self, block: Hash) -> Result<()> {
         if self.subtree_sizes.contains_key(&block) {
             return Ok(());
@@ -151,9 +151,9 @@ impl<'a, T: ReachabilityStore + ?Sized> ReindexOperationContext<'a, T> {
         Ok(())
     }
 
-    /// Propagates a new interval using a BFS traversal.
-    /// Subtree intervals are recursively allocated according to subtree sizes and
-    /// the allocation rule in `Interval::split_exponential`.
+/// Propagates a new interval using a BFS traversal.
+/// Subtree intervals are recursively allocated according to subtree sizes and
+/// the allocation rule in `Interval::split_exponential`.
     fn propagate_interval(&mut self, block: Hash) -> Result<()> {
         // Make sure subtrees are counted before propagating
         self.count_subtrees(block)?;
@@ -174,10 +174,10 @@ impl<'a, T: ReachabilityStore + ?Sized> ReindexOperationContext<'a, T> {
         Ok(())
     }
 
-    /// This method implements the reindex algorithm for the case where the
-    /// new child node is not in reindex root's subtree. The function is expected to allocate
-    /// `required_allocation` to be added to interval of `allocation_block`. `common_ancestor` is
-    /// expected to be a direct parent of `allocation_block` and an ancestor of current `reindex_root`.
+/// This method implements the reindex algorithm for the case where the
+/// new child node is not in reindex root's subtree. The function is expected to allocate
+/// `required_allocation` to be added to interval of `allocation_block`. `common_ancestor` is
+/// expected to be a direct parent of `allocation_block` and an ancestor of current `reindex_root`.
     fn reindex_intervals_earlier_than_root(
         &mut self,
         allocation_block: Hash,
@@ -371,7 +371,7 @@ impl<'a, T: ReachabilityStore + ?Sized> ReindexOperationContext<'a, T> {
         Ok(())
     }
 
-    /// A method for handling reindex operations triggered by moving the reindex root
+/// A method for handling reindex operations triggered by moving the reindex root
     pub(super) fn concentrate_interval(&mut self, parent: Hash, child: Hash, is_final_reindex_root: bool) -> Result<()> {
         let children = self.store.get_children(parent)?;
 

@@ -89,8 +89,8 @@ impl RequestHeadersFlow {
         }
     }
 
-    /// Helper function to get a bunch of headers between `low` and `high`.
-    /// Returns the hash of the highest block obtained, to be used as `low` for the next call
+/// Helper function to get a bunch of headers between `low` and `high`.
+/// Returns the hash of the highest block obtained, to be used as `low` for the next call
     fn get_headers_between(
         consensus: &dyn ConsensusApi,
         low: Hash,

@@ -44,84 +44,84 @@ use std::{collections::VecDeque, sync::Arc, time::Duration};
 
 mod blocks_json;
 
-/// Kaspa Network Simulator
+/// DNCoin Network Simulator
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None)]
 struct Args {
-    /// Simulation blocks per second
+/// Simulation blocks per second
     #[arg(short, long, default_value_t = 1.0)]
     bps: f64,
 
-    /// Simulation delay (seconds)
+/// Simulation delay (seconds)
     #[arg(short, long, default_value_t = 2.0)]
     delay: f64,
 
-    /// Number of miners
+/// Number of miners
     #[arg(short, long, default_value_t = 1)]
     miners: u64,
 
-    /// Target transactions per block
+/// Target transactions per block
     #[arg(short, long, default_value_t = 200)]
     tpb: u64,
 
-    /// Target simulation time (seconds)
+/// Target simulation time (seconds)
     #[arg(short, long, default_value_t = 600)]
     sim_time: u64,
 
-    /// Target number of blocks the simulation should produce (overrides --sim-time if specified)
+/// Target number of blocks the simulation should produce (overrides --sim-time if specified)
     #[arg(short = 'n', long)]
     target_blocks: Option<u64>,
 
-    /// Number of pool-thread threads used by the header and body processors.
-    /// Defaults to the number of logical CPU cores.
+/// Number of pool-thread threads used by the header and body processors.
+/// Defaults to the number of logical CPU cores.
     #[arg(short, long)]
     processors_threads: Option<usize>,
 
-    /// Number of pool-thread threads used by the virtual processor (for parallel transaction verification).
-    /// Defaults to the number of logical CPU cores.
+/// Number of pool-thread threads used by the virtual processor (for parallel transaction verification).
+/// Defaults to the number of logical CPU cores.
     #[arg(short, long)]
     virtual_threads: Option<usize>,
 
-    /// If on, validates headers first before starting to validate block bodies
+/// If on, validates headers first before starting to validate block bodies
     #[arg(short = 'f', long, default_value_t = false)]
     headers_first: bool,
 
-    /// Applies a scale factor to memory allocation bounds
+/// Applies a scale factor to memory allocation bounds
     #[arg(long, default_value_t = 1.0)]
     ram_scale: f64,
 
-    /// Logging level for all subsystems {off, error, warn, info, debug, trace}
-    ///  -- You may also specify `<subsystem>=<level>,<subsystem2>=<level>,...` to set the log level for individual subsystems
+/// Logging level for all subsystems {off, error, warn, info, debug, trace}
+///  -- You may also specify `<subsystem>=<level>,<subsystem2>=<level>,...` to set the log level for individual subsystems
     #[arg(long = "loglevel", default_value = format!("info,{}=trace", env!("CARGO_PKG_NAME")))]
     log_level: String,
 
-    /// Output directory to save the simulation DB
+/// Output directory to save the simulation DB
     #[arg(short, long)]
     output_dir: Option<String>,
 
-    /// Input directory of a previous simulation DB (NOTE: simulation args must be compatible with the original run)
+/// Input directory of a previous simulation DB (NOTE: simulation args must be compatible with the original run)
     #[arg(short, long)]
     input_dir: Option<String>,
 
-    /// Indicates whether to test pruning. Currently this means we shorten the pruning constants and avoid validating
-    /// the DAG in a separate consensus following the simulation phase
+/// Indicates whether to test pruning. Currently this means we shorten the pruning constants and avoid validating
+/// the DAG in a separate consensus following the simulation phase
     #[arg(long, default_value_t = false)]
     test_pruning: bool,
 
-    /// Use the legacy full-window DAA mechanism (note: the size of this window scales with bps)
+/// Use the legacy full-window DAA mechanism (note: the size of this window scales with bps)
     #[arg(long, default_value_t = false)]
     daa_legacy: bool,
 
-    /// Use testnet-11 consensus params
+/// Use testnet-11 consensus params
     #[arg(long, default_value_t = false)]
     testnet11: bool,
-    /// Enable performance metrics: cpu, memory, disk io usage
+/// Enable performance metrics: cpu, memory, disk io usage
     #[arg(long, default_value_t = false)]
     perf_metrics: bool,
     #[arg(long, default_value_t = 10)]
     perf_metrics_interval_sec: u64,
 
-    /// Enable rocksdb statistics
+/// Enable rocksdb statistics
     #[arg(long, default_value_t = false)]
     rocksdb_stats: bool,
     #[arg(long)]

@@ -14,7 +14,7 @@ use std::time::Duration;
 async fn main() -> ExitCode {
     match check_node_status().await {
         Ok(_) => {
-            println!("Well done! You successfully completed your first client connection to Kaspa node!");
+            println!("Well done! You successfully completed your first client connection to DNCoin node!");
             ExitCode::SUCCESS
         }
         Err(error) => {

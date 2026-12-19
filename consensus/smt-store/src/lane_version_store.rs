@@ -22,10 +22,10 @@ self_cell!(
 );
 
 /// Lane Versions.
-///
+/// 
 /// One immutable entry per `(lane, block)` pair where the lane was
 /// touched. Written once, never modified.
-///
+/// 
 /// Value is just the lane tip hash (32 bytes). The lane_key is already
 /// in the DB key, and blue_score is encoded there as well.
 pub struct DbLaneVersionStore {
@@ -85,11 +85,11 @@ impl DbLaneVersionStore {
         Ok(count)
     }
 
-    /// Find the latest canonical version in `[min_blue_score, target_blue_score]`.
-    ///
-    /// Iterates via `get_at` from `target_blue_score` downward, stopping at
-    /// `min_blue_score`. Returns the first entry where `is_canonical(block_hash)`
-    /// is true.
+/// Find the latest canonical version in `[min_blue_score, target_blue_score]`.
+/// ///
+/// Iterates via `get_at` from `target_blue_score` downward, stopping at
+/// `min_blue_score`. Returns the first entry where `is_canonical(block_hash)`
+/// is true.
     pub fn get_at_canonical(
         &self,
         lane_key: Hash,
@@ -106,7 +106,7 @@ impl DbLaneVersionStore {
         Ok(None)
     }
 
-    /// Test helper: unbounded-target variant of [`Self::get_at_canonical`].
+/// Test helper: unbounded-target variant of [`Self::get_at_canonical`].
     #[cfg(test)]
     pub fn get(
         &self,
@@ -117,11 +117,11 @@ impl DbLaneVersionStore {
         self.get_at_canonical(lane_key, u64::MAX, min_blue_score, is_canonical)
     }
 
-    /// Iterate versions for `lane_key` from `target_blue_score` downward.
-    ///
-    /// Returns `MaybeFork<LaneTipHash>` carrying both `score` and
-    /// `block_hash` from the key. Caller verifies canonicality and
-    /// picks the first match.
+/// Iterate versions for `lane_key` from `target_blue_score` downward.
+/// ///
+/// Returns `MaybeFork<LaneTipHash>` carrying both `score` and
+/// `block_hash` from the key. Caller verifies canonicality and
+/// picks the first match.
     pub fn get_at(
         &self,
         lane_key: Hash,
@@ -190,21 +190,21 @@ impl DbLaneVersionStore {
             }
         })
     }
-    /// Iterate all lane_keys, yielding the latest canonical version per lane
-    /// whose `blue_score` is in `[min_blue_score, max_blue_score]`. Skips old
-    /// versions efficiently via seek. `max_blue_score = None` means unbounded
-    /// (`u64::MAX`) — equivalent to the pre-IBD behaviour and used by the
-    /// virtual processor's aggregation paths and the unit tests.
-    ///
-    /// If `from_lane_key` is `Some`, iteration starts strictly **after** the
-    /// given key (lexicographic successor). Combined with `.take(limit)` on
-    /// the returned iterator this yields a cursor-paged read whose underlying
-    /// RocksDB iterator (and implicit snapshot) is dropped as soon as the
-    /// caller finishes consuming it — so the pruning lock is only held for
-    /// bounded work.
-    ///
-    /// Uses a reacquiring iterator; callers must ensure compatible consistency
-    /// semantics for the scanned range while consuming the iterator.
+/// Iterate all lane_keys, yielding the latest canonical version per lane
+/// whose `blue_score` is in `[min_blue_score, max_blue_score]`. Skips old
+/// versions efficiently via seek. `max_blue_score = None` means unbounded
+/// (`u64::MAX`) — equivalent to the pre-IBD behaviour and used by the
+/// virtual processor's aggregation paths and the unit tests.
+/// ///
+/// If `from_lane_key` is `Some`, iteration starts strictly **after** the
+/// given key (lexicographic successor). Combined with `.take(limit)` on
+/// the returned iterator this yields a cursor-paged read whose underlying
+/// RocksDB iterator (and implicit snapshot) is dropped as soon as the
+/// caller finishes consuming it — so the pruning lock is only held for
+/// bounded work.
+/// ///
+/// Uses a reacquiring iterator; callers must ensure compatible consistency
+/// semantics for the scanned range while consuming the iterator.
     pub fn iter_all_canonical<'a>(
         &'a self,
         from_lane_key: Option<Hash>,
@@ -225,19 +225,19 @@ impl DbLaneVersionStore {
         std::iter::from_fn(move || advance_canonical_lane(&mut iter, prefix, min_blue_score, max_blue_score, &is_canonical, &mut done))
     }
 
-    /// Owned variant of [`Self::iter_all_canonical`]. The returned iterator
-    /// contains its own `Arc<DB>` + underlying RocksDB iterator bundled via
-    /// `self_cell`, so it can be moved across `spawn_blocking` boundaries
-    /// and driven without holding any borrow on `&self`.
-    ///
-    /// Used by the IBD SMT sender: one live cursor drives the entire stream,
-    /// so the O(non-canonical-entries) skip cost is paid once rather than on
-    /// every `SMT_CHUNK_SIZE` batch. `max_blue_score` lets the caller clip
-    /// the iteration to the pruning point's own blue score so versions from
-    /// blocks past the pruning point are never scanned.
-    ///
-    /// Uses a reacquiring iterator; callers must ensure compatible consistency
-    /// semantics for the scanned range while consuming the iterator.
+/// Owned variant of [`Self::iter_all_canonical`]. The returned iterator
+/// contains its own `Arc<DB>` + underlying RocksDB iterator bundled via
+/// `self_cell`, so it can be moved across `spawn_blocking` boundaries
+/// and driven without holding any borrow on `&self`.
+/// ///
+/// Used by the IBD SMT sender: one live cursor drives the entire stream,
+/// so the O(non-canonical-entries) skip cost is paid once rather than on
+/// every `SMT_CHUNK_SIZE` batch. `max_blue_score` lets the caller clip
+/// the iteration to the pruning point's own blue score so versions from
+/// blocks past the pruning point are never scanned.
+/// ///
+/// Uses a reacquiring iterator; callers must ensure compatible consistency
+/// semantics for the scanned range while consuming the iterator.
     pub fn iter_all_canonical_owned<F>(
         &self,
         from_lane_key: Option<Hash>,

@@ -15,7 +15,7 @@ pub type CollectorNotificationSender<T> = Sender<T>;
 pub type CollectorNotificationReceiver<T> = Receiver<T>;
 
 /// A notification collector, relaying notifications to a [`Notifier`](crate::notifier::Notifier).
-///
+/// 
 /// A collector is responsible for collecting notifications of a specific form from a specific source,
 /// convert them if necessary into `N`s and forward them to the [`Notifier`](crate::notifier::Notifier) provided
 /// to `Collector::start`.
@@ -24,10 +24,10 @@ pub trait Collector<N>: Send + Sync + Debug
 where
     N: Notification,
 {
-    /// Start collecting notifications for `notifier`
+/// Start collecting notifications for `notifier`
     fn start(self: Arc<Self>, notifier: DynNotify<N>);
-    /// Join notification collecting tasks. Assumes that the notification system is already
-    /// folding up by propagating channel closing from the notification root
+/// Join notification collecting tasks. Assumes that the notification system is already
+/// folding up by propagating channel closing from the notification root
     async fn join(self: Arc<Self>) -> Result<()>;
 }
 
@@ -44,10 +44,10 @@ where
     recv_channel: CollectorNotificationReceiver<C::Incoming>,
     converter: Arc<C>,
 
-    /// Has this collector been started?
+/// Has this collector been started?
     is_started: Arc<AtomicBool>,
 
-    /// Triggers when the collecting task exits
+/// Triggers when the collecting task exits
     collect_shutdown: Arc<SingleTrigger>,
 }
 

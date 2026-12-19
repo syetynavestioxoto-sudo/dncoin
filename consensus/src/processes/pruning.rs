@@ -20,10 +20,10 @@ use kaspa_hashes::Hash;
 use parking_lot::RwLock;
 
 pub struct PruningPointReply {
-    /// The most recent pruning sample from POV of the queried block (with distance up to ~F)
+/// The most recent pruning sample from POV of the queried block (with distance up to ~F)
     pub pruning_sample: Hash,
 
-    /// The pruning point of the queried block. I.e., the most recent pruning sample with depth P
+/// The pruning point of the queried block. I.e., the most recent pruning sample with depth P
     pub pruning_point: Hash,
 }
 
@@ -36,12 +36,12 @@ pub struct PruningPointManager<
     W: HeadersSelectedTipStoreReader,
     Y: PruningSamplesStore,
 > {
-    /// Pruning depth param. Throughout this file we use P to indicate this depth
+/// Pruning depth param. Throughout this file we use P to indicate this depth
     pruning_depth: u64,
 
-    /// Finality depth param. Throughout this file we use F to indicate this depth
-    /// Note that this quantity represents here the interval between pruning point samples and is not tightly coupled with the
-    /// actual concept of finality as used by virtual processor to reject deep reorgs   
+/// Finality depth param. Throughout this file we use F to indicate this depth
+/// Note that this quantity represents here the interval between pruning point samples and is not tightly coupled with the
+/// actual concept of finality as used by virtual processor to reject deep reorgs   
     finality_depth: u64,
 
     genesis_hash: Hash,
@@ -53,7 +53,7 @@ pub struct PruningPointManager<
     _header_selected_tip_store: Arc<RwLock<W>>,
     pruning_samples_store: Arc<Y>,
 
-    /// The number of hops to go through pruning samples in order to get the pruning point of a sample
+/// The number of hops to go through pruning samples in order to get the pruning point of a sample
     pruning_samples_steps: u64,
 }
 
@@ -93,15 +93,15 @@ impl<
         }
     }
 
-    /// The method for calculating the expected pruning point from some POV (header/virtual) using the
-    /// pruning samples store.
-    ///
-    /// Let B denote the current block (represented by `ghostdag_data`)
-    /// Assumptions:
-    ///     1. This method assumes that the current global pruning point is on B's chain, which
-    ///        is why it should be called only for chain candidates / sink / virtual
-    ///     2. All chain ancestors of B up to the pruning point are expected to have a
-    ///        `pruning_sample_from_pov` store entry    
+/// The method for calculating the expected pruning point from some POV (header/virtual) using the
+/// pruning samples store.
+/// ///
+/// Let B denote the current block (represented by `ghostdag_data`)
+/// Assumptions:
+///     1. This method assumes that the current global pruning point is on B's chain, which
+///        is why it should be called only for chain candidates / sink / virtual
+///     2. All chain ancestors of B up to the pruning point are expected to have a
+///        `pruning_sample_from_pov` store entry    
     pub fn expected_header_pruning_point(&self, ghostdag_data: CompactGhostdagData) -> PruningPointReply {
         //
         // Note that past pruning samples are only assumed to have a header store entry and a pruning sample
@@ -157,11 +157,11 @@ impl<
         PruningPointReply { pruning_sample, pruning_point }
     }
 
-    /// A block is a pruning sample *iff* its own finality score is larger than its pruning sample
-    /// finality score or its selected parent finality score (or any block in between them).
-    ///
-    /// To see why we can compare to any such block, observe that by definition all blocks in the range
-    /// `[pruning sample, selected parent]` must have the same finality score.
+/// A block is a pruning sample *iff* its own finality score is larger than its pruning sample
+/// finality score or its selected parent finality score (or any block in between them).
+/// ///
+/// To see why we can compare to any such block, observe that by definition all blocks in the range
+/// `[pruning sample, selected parent]` must have the same finality score.
     pub fn is_pruning_sample(&self, self_blue_score: u64, epoch_chain_ancestor_blue_score: u64, finality_depth: u64) -> bool {
         self.finality_score(epoch_chain_ancestor_blue_score, finality_depth) < self.finality_score(self_blue_score, finality_depth)
     }
@@ -200,8 +200,8 @@ impl<
         deque.into()
     }
 
-    /// Returns the floored integer division of blue score by finality depth.
-    /// The returned number represent the sampling epoch this blue score point belongs to.   
+/// Returns the floored integer division of blue score by finality depth.
+/// The returned number represent the sampling epoch this blue score point belongs to.   
     fn finality_score(&self, blue_score: u64, finality_depth: u64) -> u64 {
         blue_score / finality_depth
     }

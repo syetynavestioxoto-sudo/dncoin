@@ -257,7 +257,7 @@ impl IbdFlow {
             info!("current sink is:{}", sink);
             info!("current pruning point is:{}", pruning_point);
             if consensus.async_is_chain_ancestor_of(pruning_point, highest_known_syncer_chain_hash).await? {
-                /// Categorizes the syncer's pruning point position relative to local
+///             /// Categorizes the syncer's pruning point position relative to local
                 enum SyncerSkew {
                     Lagging,
                     Aligned,
@@ -355,9 +355,9 @@ impl IbdFlow {
         }
     }
 
-    /// This function is triggered when the syncer's pruning point is higher
-    /// than ours and we already processed its header before.
-    /// so we only need to sync more headers and set it to our new pruning point before proceeding with IBD
+/// This function is triggered when the syncer's pruning point is higher
+/// than ours and we already processed its header before.
+/// so we only need to sync more headers and set it to our new pruning point before proceeding with IBD
     async fn pruning_point_catchup(
         &mut self,
         consensus: &ConsensusProxy,

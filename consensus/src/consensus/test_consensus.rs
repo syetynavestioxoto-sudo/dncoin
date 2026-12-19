@@ -60,7 +60,7 @@ pub struct TestSeqCommitLaneProof {
 }
 
 impl TestConsensus {
-    /// Creates a test consensus instance based on `config` with the provided `db` and `notification_sender`
+/// Creates a test consensus instance based on `config` with the provided `db` and `notification_sender`
     pub fn with_db(db: Arc<DB>, config: &Config, notification_sender: Sender<Notification>) -> Self {
         let notification_root = Arc::new(ConsensusNotificationRoot::new(notification_sender));
         let counters = Default::default();
@@ -80,7 +80,7 @@ impl TestConsensus {
         Self { params: config.params.clone(), consensus, block_builder, _db_lifetime: Default::default() }
     }
 
-    /// Creates a test consensus instance based on `config` with a temp DB and the provided `notification_sender`
+/// Creates a test consensus instance based on `config` with a temp DB and the provided `notification_sender`
     pub fn with_notifier(config: &Config, notification_sender: Sender<Notification>, context: SubscriptionContext) -> Self {
         let (db_lifetime, db) = create_temp_db!(ConnBuilder::default().with_files_limit(10));
         let notification_root = Arc::new(ConsensusNotificationRoot::with_context(notification_sender, context));
@@ -101,7 +101,7 @@ impl TestConsensus {
         Self { consensus, block_builder, params: config.params.clone(), _db_lifetime: db_lifetime }
     }
 
-    /// Creates a test consensus instance based on `config` with a temp DB and no notifier
+/// Creates a test consensus instance based on `config` with a temp DB and no notifier
     pub fn new(config: &Config) -> Self {
         let (db_lifetime, db) = create_temp_db!(ConnBuilder::default().with_files_limit(10));
         let (dummy_notification_sender, _) = async_channel::unbounded();
@@ -123,7 +123,7 @@ impl TestConsensus {
         Self { consensus, block_builder, params: config.params.clone(), _db_lifetime: db_lifetime }
     }
 
-    /// Clone the inner consensus Arc. For general usage of the underlying consensus simply deref
+/// Clone the inner consensus Arc. For general usage of the underlying consensus simply deref
     pub fn consensus_clone(&self) -> Arc<Consensus> {
         self.consensus.clone()
     }
@@ -155,12 +155,12 @@ impl TestConsensus {
         self.validate_and_insert_block(self.build_header_only_block_with_parents(hash, parents).to_immutable()).virtual_state_task
     }
 
-    /// Adds a valid block with the given transactions and parents to the consensus.
-    ///
-    /// # Panics
-    ///
-    /// Panics if block builder validation rules are violated.
-    /// See `kaspa_consensus_core::errors::block::RuleError` for the complete list of possible validation rules.
+/// Adds a valid block with the given transactions and parents to the consensus.
+/// ///
+/// # Panics
+/// ///
+/// Panics if block builder validation rules are violated.
+/// See `kaspa_consensus_core::errors::block::RuleError` for the complete list of possible validation rules.
     pub fn add_utxo_valid_block_with_parents(
         &self,
         hash: Hash,
@@ -180,12 +180,12 @@ impl TestConsensus {
         self.add_utxo_valid_block_with_parents(hash, parents, vec![])
     }
 
-    /// Builds a valid block with the given transactions, parents, and miner data.
-    ///
-    /// # Panics
-    ///
-    /// Panics if block builder validation rules are violated.
-    /// See `kaspa_consensus_core::errors::block::RuleError` for the complete list of possible validation rules.
+/// Builds a valid block with the given transactions, parents, and miner data.
+/// ///
+/// # Panics
+/// ///
+/// Panics if block builder validation rules are violated.
+/// See `kaspa_consensus_core::errors::block::RuleError` for the complete list of possible validation rules.
     pub fn build_utxo_valid_block_with_parents(
         &self,
         hash: Hash,
@@ -221,7 +221,7 @@ impl TestConsensus {
         MutableBlock::from_header(self.build_header_with_parents(hash, parents))
     }
 
-    /// Read the stored SMT block metadata (KIP-21) for a block.
+/// Read the stored SMT block metadata (KIP-21) for a block.
     pub fn smt_block_metadata(&self, block_hash: Hash) -> crate::model::stores::smt_metadata::SmtBlockMetadata {
         self.consensus.storage.smt_metadata_store.get(block_hash).unwrap()
     }

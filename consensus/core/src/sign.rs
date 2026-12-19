@@ -34,7 +34,7 @@ pub enum Signed {
 }
 
 impl Signed {
-    /// Returns the transaction if it is fully signed, otherwise returns an error
+/// Returns the transaction if it is fully signed, otherwise returns an error
     pub fn fully_signed(self) -> std::result::Result<SignableTransaction, Error> {
         match self {
             Signed::Fully(tx) => Ok(tx),
@@ -42,8 +42,8 @@ impl Signed {
         }
     }
 
-    /// Returns the transaction if it is fully signed, otherwise returns the
-    /// transaction as an error `Err(tx)`.
+/// Returns the transaction if it is fully signed, otherwise returns the
+/// transaction as an error `Err(tx)`.
     #[allow(clippy::result_large_err)]
     pub fn try_fully_signed(self) -> std::result::Result<SignableTransaction, SignableTransaction> {
         match self {
@@ -52,7 +52,7 @@ impl Signed {
         }
     }
 
-    /// Returns the transaction if it is partially signed, otherwise fail with an error
+/// Returns the transaction if it is partially signed, otherwise fail with an error
     pub fn partially_signed(self) -> std::result::Result<SignableTransaction, Error> {
         match self {
             Signed::Fully(_) => Err(Error::FullySigned),
@@ -60,8 +60,8 @@ impl Signed {
         }
     }
 
-    /// Returns the transaction if it is partially signed, otherwise returns the
-    /// transaction as an error `Err(tx)`.
+/// Returns the transaction if it is partially signed, otherwise returns the
+/// transaction as an error `Err(tx)`.
     #[allow(clippy::result_large_err)]
     pub fn try_partially_signed(self) -> std::result::Result<SignableTransaction, SignableTransaction> {
         match self {
@@ -70,7 +70,7 @@ impl Signed {
         }
     }
 
-    /// Returns the transaction regardless of whether it is fully or partially signed
+/// Returns the transaction regardless of whether it is fully or partially signed
     pub fn unwrap(self) -> SignableTransaction {
         match self {
             Signed::Fully(tx) => tx,

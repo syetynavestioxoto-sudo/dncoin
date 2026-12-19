@@ -65,28 +65,28 @@ impl CachePolicyBuilder {
         self
     }
 
-    /// Use [`CachePolicy::Count`] mode
+/// Use [`CachePolicy::Count`] mode
     pub fn untracked(mut self) -> Self {
         self.tracked = false;
         self.mem_mode = MemMode::Undefined;
         self
     }
 
-    /// Use [`CachePolicy::Tracked`] mode with [`MemMode::Units`] mem mode
+/// Use [`CachePolicy::Tracked`] mode with [`MemMode::Units`] mem mode
     pub fn tracked_units(mut self) -> Self {
         self.tracked = true;
         self.mem_mode = MemMode::Units;
         self
     }
 
-    /// Use [`CachePolicy::Tracked`] mode with [`MemMode::Bytes`] mem mode
+/// Use [`CachePolicy::Tracked`] mode with [`MemMode::Bytes`] mem mode
     pub fn tracked_bytes(mut self) -> Self {
         self.tracked = true;
         self.mem_mode = MemMode::Bytes;
         self
     }
 
-    /// Downscale the upper-bound constants by a factor of `2^level`
+/// Downscale the upper-bound constants by a factor of `2^level`
     pub fn downscale(&self, level: u8) -> Self {
         // Downscale both upper-bound limits unless they have the initial MAX value.
         // The calc is equal to downscaled = budget / 2^level

@@ -38,7 +38,7 @@ impl<E: fmt::Debug> fmt::Display for StreamError<E> {
 }
 
 /// Describes a child node in a merge operation (for the sink to persist).
-///
+/// 
 /// `Collapsed.blue_score` carries the lane's own blue_score so the sink can
 /// version the persisted entry at the leaf's bs (not at the import-level
 /// pp_blue_score), matching the live processor's "node bs = max bs of
@@ -51,7 +51,7 @@ pub enum ChildInfo {
 }
 
 /// Callback interface for persisting SMT nodes produced by [`StreamingSmtBuilder`].
-///
+/// 
 /// Every persisted node carries a `blue_score`. For collapsed leaves, this is
 /// the lane's own blue_score; for internal nodes (whether produced by `merge`
 /// or by `merge_chain_with_empty`), it is the maximum blue_score of all
@@ -59,11 +59,11 @@ pub enum ChildInfo {
 pub trait MergeSink {
     type Error: fmt::Debug;
 
-    /// Merge two sibling subtrees into a parent node. Returns the parent hash.
-    ///
-    /// `parent_blue_score` is `max(left_max_bs, right_max_bs)` of the leaves
-    /// underneath this parent — the version that the live processor would
-    /// have produced at this branch position.
+/// Merge two sibling subtrees into a parent node. Returns the parent hash.
+/// ///
+/// `parent_blue_score` is `max(left_max_bs, right_max_bs)` of the leaves
+/// underneath this parent — the version that the live processor would
+/// have produced at this branch position.
     fn merge(
         &mut self,
         left: Hash,
@@ -74,11 +74,11 @@ pub trait MergeSink {
         parent_blue_score: u64,
     ) -> Result<Hash, Self::Error>;
 
-    /// Chain a subtree upward through empty siblings, from `from_depth` to `to_depth`.
-    ///
-    /// `blue_score` is the max blue_score of all leaves in the chained
-    /// subtree; every intermediate Internal node written during the chain
-    /// inherits it.
+/// Chain a subtree upward through empty siblings, from `from_depth` to `to_depth`.
+/// ///
+/// `blue_score` is the max blue_score of all leaves in the chained
+/// subtree; every intermediate Internal node written during the chain
+/// inherits it.
     fn merge_chain_with_empty(
         &mut self,
         hash: Hash,
@@ -88,18 +88,18 @@ pub trait MergeSink {
         blue_score: u64,
     ) -> Result<Hash, Self::Error>;
 
-    /// Write a collapsed single-leaf subtree at the given position.
+/// Write a collapsed single-leaf subtree at the given position.
     fn write_collapsed(&mut self, branch_key: BranchKey, leaf: CollapsedLeaf, blue_score: u64) -> Result<(), Self::Error>;
 
-    /// Called once per leaf, when the leaf's stack position is fixed.
-    /// Fires exactly once from `chain_up`'s Collapsed branch — either when
-    /// the leaf is being aligned right before its first `merge_pair`, or
-    /// when it's settling onto the stack via the after-loop `chain_up` (the
-    /// "stays on stack until popped later" case). `seal_depth` is
-    /// `target_depth + 1` clamped to `DEPTH - 1`, equal to where the leaf's
-    /// collapsed-leaf write will land when something later pops it.
-    ///
-    /// Default no-op so test sinks need not implement it.
+/// Called once per leaf, when the leaf's stack position is fixed.
+/// Fires exactly once from `chain_up`'s Collapsed branch — either when
+/// the leaf is being aligned right before its first `merge_pair`, or
+/// when it's settling onto the stack via the after-loop `chain_up` (the
+/// "stays on stack until popped later" case). `seal_depth` is
+/// `target_depth + 1` clamped to `DEPTH - 1`, equal to where the leaf's
+/// collapsed-leaf write will land when something later pops it.
+/// ///
+/// Default no-op so test sinks need not implement it.
     fn record_seal(&mut self, _lane_key: Hash, _seal_depth: u8) {}
 }
 
@@ -115,11 +115,11 @@ struct StackEntry {
     hash: Hash,
     representative_key: Hash,
     kind: EntryKind,
-    /// Maximum blue_score among all leaves contained in this subtree.
-    /// For a `Collapsed` entry it is the leaf's own bs. For an `Internal`
-    /// entry it is the max over both child subtrees, propagated via
-    /// `merge_pair`. Used by the sink to version persisted nodes at the
-    /// blue_score the live processor would have written.
+/// Maximum blue_score among all leaves contained in this subtree.
+/// For a `Collapsed` entry it is the leaf's own bs. For an `Internal`
+/// entry it is the max over both child subtrees, propagated via
+/// `merge_pair`. Used by the sink to version persisted nodes at the
+/// blue_score the live processor would have written.
     max_blue_score: u64,
 }
 
@@ -137,7 +137,7 @@ impl StackEntry {
 }
 
 /// Streaming SMT builder that processes sorted leaves one at a time.
-///
+/// 
 /// Maintains a bounded stack (max depth 256). Each [`feed`](Self::feed) call
 /// triggers merges for completed subtrees and writes nodes via the [`MergeSink`].
 /// After all leaves are fed, call [`finish`](Self::finish) to get the root hash.
@@ -145,7 +145,7 @@ pub struct StreamingSmtBuilder<H: SmtHasher, S: MergeSink> {
     stack: Vec<StackEntry>,
     current: Option<StackEntry>,
     remaining: u64,
-    /// `None` while feeding, `Some` once finalized.
+/// `None` while feeding, `Some` once finalized.
     root: Option<Hash>,
     root_written: bool,
     sink: S,
@@ -166,12 +166,12 @@ impl<H: SmtHasher, S: MergeSink> StreamingSmtBuilder<H, S> {
         }
     }
 
-    /// Feed the next leaf (must be in strictly ascending key order).
-    /// Automatically finalizes when `total_count` leaves have been fed.
-    ///
-    /// `blue_score` is the lane's own blue_score; it propagates upward through
-    /// merges as `max_blue_score` so internal nodes are written at the bs the
-    /// live processor would have produced (max bs of leaves underneath).
+/// Feed the next leaf (must be in strictly ascending key order).
+/// Automatically finalizes when `total_count` leaves have been fed.
+/// ///
+/// `blue_score` is the lane's own blue_score; it propagates upward through
+/// merges as `max_blue_score` so internal nodes are written at the bs the
+/// live processor would have produced (max bs of leaves underneath).
     pub fn feed(&mut self, lane_key: Hash, leaf_hash: Hash, blue_score: u64) -> Result<(), StreamError<S::Error>> {
         if self.root.is_some() {
             return Err(StreamError::AlreadyFinalized);
@@ -208,7 +208,7 @@ impl<H: SmtHasher, S: MergeSink> StreamingSmtBuilder<H, S> {
         Ok(())
     }
 
-    /// Consume the builder, returning the root hash and the sink.
+/// Consume the builder, returning the root hash and the sink.
     pub fn finish(self) -> Result<(Hash, S), StreamError<S::Error>> {
         match self.root {
             Some(root) => Ok((root, self.sink)),
@@ -241,8 +241,8 @@ impl<H: SmtHasher, S: MergeSink> StreamingSmtBuilder<H, S> {
         Ok(())
     }
 
-    /// Chain `current` upward to `target_depth` by merging with empty siblings.
-    /// Collapsed entries just update depth; internal entries write intermediate nodes.
+/// Chain `current` upward to `target_depth` by merging with empty siblings.
+/// Collapsed entries just update depth; internal entries write intermediate nodes.
     fn chain_up(&mut self, current: &mut StackEntry, target_depth: usize) -> Result<(), StreamError<S::Error>> {
         if current.depth <= target_depth {
             return Ok(());

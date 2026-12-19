@@ -86,7 +86,7 @@ pub enum DatabaseStorePrefixes {
     SmtSeqCommitMeta = 76,
 
     // ---- Separator ----
-    /// Reserved as a separator
+/// Reserved as a separator
     Separator = SEPARATOR,
 }
 
